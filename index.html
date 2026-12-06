@@ -240,11 +240,80 @@ details.how li{margin:5px 0}
 .rt button.sk{color:var(--dim)}
 .leg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700;margin:-4px 2px 10px}
 .cr td.nm{max-width:170px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* заставка */
+#intro{position:fixed;inset:0;z-index:100;cursor:pointer;background:radial-gradient(120% 90% at 50% 40%,#12805c 0%,#0b3d2e 55%,#062a20 100%);animation:iout .5s 3.15s forwards}
+#intro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#intro .skip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.3px}
+@keyframes iout{to{opacity:0;visibility:hidden}}
+#intro .pitch *{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease-out .1s forwards}
+#intro .pitch .gl{stroke:#f0c35a;stroke-opacity:.7;stroke-width:2.5;animation-delay:.25s}
+@keyframes dr{to{stroke-dashoffset:0}}
+#intro .fig line,#intro .fig polyline{stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#intro .fig .tr{stroke:#f0c35a;stroke-width:13}
+#intro .fig,#intro .fig *{transform-origin:0 0}
+#intro .fig{animation:fig 1.5s .35s both}
+#intro .kl{animation:kl 1.5s .35s both}
+#intro .shin{transform-origin:0 20px!important;animation:shin 1.5s .35s both}
+#intro .sl{animation:sl 1.5s .35s both}
+#intro .a1,#intro .a2{transform-origin:0 -30px!important}
+#intro .a1{animation:a1 1.5s .35s both}
+#intro .a2{animation:a2 1.5s .35s both}
+@keyframes fig{0%{transform:translate(0,0) rotate(0)}15%{transform:translate(0,8px) rotate(6deg)}55%{transform:translate(0,-62px) rotate(-112deg)}100%{transform:translate(0,38px) rotate(-96deg)}}
+@keyframes kl{0%{transform:rotate(0)}30%{transform:rotate(26deg)}55%{transform:rotate(-48deg)}100%{transform:rotate(-8deg)}}
+@keyframes shin{0%{transform:rotate(0)}30%{transform:rotate(55deg)}55%{transform:rotate(0)}100%{transform:rotate(12deg)}}
+@keyframes sl{0%{transform:rotate(0)}55%{transform:rotate(32deg)}100%{transform:rotate(14deg)}}
+@keyframes a1{0%{transform:rotate(14deg)}55%{transform:rotate(-125deg)}100%{transform:rotate(-60deg)}}
+@keyframes a2{0%{transform:rotate(-12deg)}55%{transform:rotate(75deg)}100%{transform:rotate(40deg)}}
+#intro .shd{transform-box:fill-box;transform-origin:center;animation:shd 1.5s .35s both}
+@keyframes shd{0%{transform:scale(1);opacity:.28}55%{transform:scale(.5,.8);opacity:.1}100%{transform:scale(1.4,1);opacity:.28}}
+#intro .bx{animation:bxk 2.3s .1s linear both}
+#intro .by{animation:byk 2.3s .1s both}
+#intro .bs{animation:bsp 2.3s .1s linear both;transform-origin:0 0}
+@keyframes bxk{0%{transform:translateX(40px)}46.7%{transform:translateX(166px)}84.8%{transform:translateX(302px)}100%{transform:translateX(306px)}}
+@keyframes byk{0%{transform:translateY(-30px);animation-timing-function:cubic-bezier(.45,0,.95,.55)}46.7%{transform:translateY(358px);animation-timing-function:cubic-bezier(.05,.55,.35,1)}84.8%{transform:translateY(104px);animation-timing-function:ease-out}100%{transform:translateY(114px)}}
+@keyframes bsp{to{transform:rotate(900deg)}}
+#intro .ring{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring .55s 1.175s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(3.2);opacity:0}}
+#intro .goal{transform-box:fill-box;transform-origin:center;animation:gp .5s 2.05s}
+@keyframes gp{40%{transform:scale(1.1,.92)}}
+#intro .gol{opacity:0;font:800 30px/1 var(--sans);fill:#f0c35a;transform-box:fill-box;transform-origin:center;animation:golk .55s 2.05s ease-out forwards;filter:drop-shadow(0 0 8px rgba(240,195,90,.7))}
+@keyframes golk{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+#intro .cf{opacity:0;animation:cfk .9s 2.05s ease-out forwards}
+@keyframes cfk{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#intro .dst{opacity:0;transform-box:fill-box;transform-origin:center;animation:dstk .7s 1.75s ease-out forwards}
+@keyframes dstk{0%{transform:scale(.4);opacity:.5}100%{transform:scale(2.2);opacity:0}}
+#intro .wm{opacity:0;font:800 42px/1 var(--sans);fill:#fff;letter-spacing:.3px;animation:wmk .6s 2.2s ease-out forwards;filter:drop-shadow(0 0 10px rgba(240,195,90,.35))}
+#intro .wm tspan{fill:#f0c35a}
+#intro .st{opacity:0;font:700 11px/1 var(--sans);fill:rgba(255,255,255,.72);letter-spacing:3px;animation:wmk .6s 2.45s ease-out forwards}
+@keyframes wmk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#intro{display:none!important}*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.hn b{font-size:36px}.tiles{gap:6px}.tile b{font-size:21px}}
 </style>
 </head>
 <body>
+<div id="intro" onclick="this.remove()" aria-hidden="true">
+<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet">
+<g class="pitch"><rect pathLength="1" x="20" y="40" width="320" height="560" rx="6"/><path pathLength="1" d="M20 320H340"/><circle pathLength="1" cx="180" cy="320" r="52"/><path class="gl" pathLength="1" d="M20 500H340"/></g>
+<g class="goal"><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"><path d="M274 76V134"/><path d="M286 76V134"/><path d="M298 76V134"/><path d="M310 76V134"/><path d="M322 76V134"/><path d="M334 76V134"/><path d="M262 88H344"/><path d="M262 100H344"/><path d="M262 112H344"/><path d="M262 124H344"/></g><path d="M262 134V76H344V134" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<ellipse class="shd" cx="150" cy="503" rx="26" ry="5" fill="#000"/>
+<g transform="translate(150 460)"><g class="fig">
+<g class="sl"><line x1="0" y1="0" x2="0" y2="40"/><circle cx="1" cy="42" r="3.8" fill="#f0c35a"/></g>
+<line class="tr" x1="0" y1="0" x2="0" y2="-30"/>
+<g class="a1"><polyline points="0,-30 2,-16 0,-3"/></g><g class="a2"><polyline points="0,-30 -2,-16 0,-3"/></g>
+<g class="kl"><line x1="0" y1="0" x2="0" y2="20"/><g class="shin"><line x1="0" y1="20" x2="0" y2="40"/><circle cx="1" cy="42" r="3.8" fill="#f0c35a" stroke="none"/></g></g>
+<circle cx="0" cy="-46" r="8.5" fill="#fff"/>
+</g></g>
+<circle class="dst" cx="132" cy="506" r="8" fill="#fff"/><circle class="dst" cx="176" cy="506" r="6" fill="#fff"/>
+<circle class="ring" cx="166" cy="358" r="10" fill="none" stroke="#f0c35a" stroke-width="3"/>
+<g class="bx"><g class="by"><g class="bs"><circle r="9" fill="#fff"/><path d="M0-4.2l4 2.9-1.5 4.7h-5L-4-1.300z" fill="#0b3d2e"/><path d="M0-9v4.800M8.600-2.800L4-1.300M5.300 7.300L2.500 3.400M-5.300 7.300L-2.500 3.400M-8.600-2.800L-4-1.300" stroke="#0b3d2e" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g></g>
+<circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-70px;--dy:38px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-40px;--dy:70px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d1432f" style="--dx:-95px;--dy:10px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-20px;--dy:-30px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-60px;--dy:-45px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-90px;--dy:60px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d9a21b" style="--dx:-30px;--dy:90px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-110px;--dy:35px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-5px;--dy:55px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-75px;--dy:-15px"/><circle class="cf" cx="302" cy="104" r="4" fill="#fff" style="--dx:-50px;--dy:15px"/><circle class="cf" cx="302" cy="104" r="3" fill="#d1432f" style="--dx:-15px;--dy:25px"/>
+<text class="gol" x="226" y="172" text-anchor="middle">ГОЛ!</text>
+<text class="wm" x="180" y="572" text-anchor="middle">Game<tspan>Day</tspan></text>
+<text class="st" x="180" y="598" text-anchor="middle">СУББОТНИЙ ФУТБОЛ</text>
+</svg>
+<div class="skip">нажмите, чтобы пропустить</div>
+</div>
+<script>try{if(sessionStorage.getItem('gd.intro'))document.getElementById('intro').remove()}catch(e){}</script>
 <header class="top"><div class="bx">
   <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f0c35a"/><circle cx="16" cy="16" r="14" fill="none" stroke="#0b3d2e" stroke-width="2"/><path d="M16 9.5l5.2 3.8-2 6.1h-6.4l-2-6.1z" fill="#0b3d2e"/><path d="M16 9.5V3M21.2 13.3l6-1.9M19.2 19.4l3.8 5.2M12.8 19.4L9 24.6M10.8 13.3l-6-1.9" stroke="#0b3d2e" stroke-width="2" stroke-linecap="round"/></svg>
   <b>Game<i>Day</i></b><span class="sp"></span>
@@ -586,10 +655,16 @@ function vMore(){
   return h+'<div class="foot">GameDay · данные на этом устройстве</div>';
 }
 
+var SU=null;
+function suHtml(){
+  if(!SU)return '';
+  if(!SU.length)return '<div class="note">Новых заявок нет</div>';
+  return '<div style="margin:6px 0 4px">'+SU.map(function(x){return '<div class="rule"><b>'+esc(x.name)+'</b><span class="x" style="display:flex;gap:6px"><button class="btn primary sm" data-act="suok" data-id="'+x.id+'">Добавить</button><button class="btn danger sm" data-act="suno" data-id="'+x.id+'">Отклонить</button></span></div>'}).join('')+'</div>';
+}
 function crowdCard(){
   var signed=!!FA.refresh,ready=0,h='<div class="card"><h3>Оценки от группы</h3><div class="sub">Каждый игрок сам оценивает остальных по ссылке. Вы видите только среднее — и только когда оценили минимум 3 человека.</div>';
   h+='<div class="setrow"><div>Вход организатора<small>'+(signed?esc(FA.email||'выполнен'):'не выполнен')+'</small></div><div class="tg">'+(signed?'<button data-act="fbout">Выйти</button>':'<button data-act="fbsign">Войти</button>')+'</div></div>';
-  h+='<div class="acts"><button class="btn" data-act="fbpub"'+(signed&&S.players.length?'':' disabled')+'>1. Опубликовать игроков</button><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>2. Загрузить оценки</button></div>';
+  h+='<div class="acts"><button class="btn" data-act="fbpub"'+(signed&&S.players.length?'':' disabled')+'>1. Опубликовать игроков</button><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>2. Загрузить оценки</button></div><div class="acts"><button class="btn" data-act="fbsu"'+(signed?'':' disabled')+'>3. Заявки новых игроков'+(SU&&SU.length?' ('+SU.length+')':'')+'</button></div>'+suHtml();
   h+='<div class="acts"><button class="btn wa" data-act="rwa">Ссылку в WhatsApp</button><button class="btn" data-act="rcopy">Скопировать ссылку</button></div>';
   if(S.crowdAt){
     var rows=S.players.map(function(p){var c=S.crowd[p.id];return{p:p,avg:c?c.avg:0,n:c?c.n:0}});
@@ -651,7 +726,7 @@ function demo(){
   var names=['Айбек','Данияр','Ерлан','Нурлан','Руслан','Сергей','Андрей','Артур','Тимур','Дастан','Алмас','Олжас','Виктор','Денис','Бауыржан'];
   var lv=[4,3,5,2,3,4,2,3,1,4,3,2,5,3,3];
   S=blank();
-  S.players=names.map(function(n,i){return{id:uid()+i,name:n,lvl:lv[i],adj:0,gk:i===5||i===11,newbie:i===9||i===14,games:0}});
+  S.players=names.map(function(n,i){return{id:uid()+i,demo:true,name:n,lvl:lv[i],adj:0,gk:i===5||i===11,newbie:i===9||i===14,games:0}});
   S.cur.present=S.players.map(function(p){return p.id});
 }
 
@@ -806,17 +881,42 @@ A.fbapply=function(){
   ids.forEach(function(p){p.lvl=Math.max(1,Math.min(5,Math.round(S.crowd[p.id].avg*10)/10))});
   S.cur.variants=null;commit();toast('Уровни обновлены: '+ids.length);
 };
+A.fbsu=function(){
+  fbReq('GET','signup',undefined,true).then(function(d){
+    SU=Object.keys(d||{}).map(function(k){return{id:k,name:String(d[k])}});render();toast(SU.length?'Заявок: '+SU.length:'Новых заявок нет');
+  }).catch(function(e){toast(fbErr(e))});
+};
+A.suok=function(el){
+  var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
+  var dup=S.players.some(function(p){return p.name.toLowerCase()===x.name.toLowerCase()});
+  if(dup){toast('Игрок с таким именем уже есть — заявку не добавляем');return}
+  S.players.push({id:x.id,name:x.name,lvl:3,adj:0,gk:false,newbie:true,games:0});
+  SU=SU.filter(function(z){return z!==x});S.cur.variants=null;save();
+  var r={};S.players.forEach(function(p){r[p.id]=p.name});
+  fbReq('PUT','roster',r,true).then(function(){return fbReq('DELETE','signup/'+x.id,undefined,true)}).then(function(){commit();toast('Добавлен: '+x.name+' · список обновлён')}).catch(function(e){commit();toast('Добавлен локально, но '+fbErr(e).toLowerCase()+'. Нажмите «Опубликовать игроков»')});
+};
+A.suno=function(el){
+  var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
+  fbReq('DELETE','signup/'+x.id,undefined,true).then(function(){SU=SU.filter(function(z){return z!==x});render();toast('Заявка отклонена')}).catch(function(e){toast(fbErr(e))});
+};
 A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Ваши оценки другие игроки не увидят:\n'+rateUrl()),'_blank')};
 A.rcopy=function(){copyText(rateUrl()).then(function(ok){toast(ok?'Ссылка скопирована':'Не удалось скопировать')})};
 
 /* --- страница игрока: ?rate --- */
-var RS={me:null,roster:null,my:{},state:'load'};
+var RS={me:null,roster:null,my:{},state:'load',pending:null,adding:false};
+function rateAdd(){
+  if(RS.pending)return '<div class="card"><b>Заявка отправлена</b><div class="sub">«'+esc(RS.pending.name)+'» — организатор добавит вас в список. Потом откройте эту ссылку снова.</div></div>';
+  if(RS.adding)return '<div class="card"><h3>Новый игрок</h3><div class="fld"><label>Ваше имя</label><input class="in" id="sname" maxlength="30" autocomplete="off"></div><div class="srow"><button class="btn" data-act="radd0">Отмена</button><button class="btn primary" data-act="rsend">Отправить заявку</button></div></div>';
+  return '<div class="acts"><button class="btn" data-act="radd">Меня нет в списке</button></div>';
+}
 function rateSaveLocal(){try{localStorage.setItem('gd.my',JSON.stringify(RS.my));if(RS.me)localStorage.setItem('gd.me',RS.me)}catch(e){}}
 function rateStart(){
   document.body.classList.add('rate');document.title='GameDay — оценки';
-  try{RS.me=localStorage.getItem('gd.me')||null;RS.my=JSON.parse(localStorage.getItem('gd.my')||'{}')||{}}catch(e){}
+  try{RS.me=localStorage.getItem('gd.me')||null;RS.my=JSON.parse(localStorage.getItem('gd.my')||'{}')||{};RS.pending=JSON.parse(localStorage.getItem('gd.pending')||'null')}catch(e){}
   rateRender();
-  fbReq('GET','roster').then(function(r){RS.roster=r||{};if(RS.me&&!RS.roster[RS.me])RS.me=null;RS.state='ok';rateRender()}).catch(function(){RS.state='err';rateRender()});
+  fbReq('GET','roster').then(function(r){RS.roster=r||{};
+    if(RS.pending&&RS.roster[RS.pending.id]){RS.me=RS.pending.id;RS.pending=null;try{localStorage.removeItem('gd.pending')}catch(e){}rateSaveLocal()}
+    if(RS.me&&!RS.roster[RS.me])RS.me=null;RS.state='ok';rateRender()}).catch(function(){RS.state='err';rateRender()});
 }
 function rateRender(){
   var v=$('#view'),ids=RS.roster?Object.keys(RS.roster):[],h='';
@@ -826,7 +926,7 @@ function rateRender(){
   else if(!ids.length)h='<div class="card empty"><b>Список ещё не готов</b>Организатор пока не опубликовал игроков. Попробуйте позже.</div>';
   else if(!RS.me||!RS.roster[RS.me]){
     h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Кто вы?</div><div class="hh">Выберите своё имя — себя оценивать не нужно</div></section><div class="card"><div class="chips">'+
-      ids.sort(byName).map(function(id){return '<button class="pc" data-act="rme" data-id="'+id+'">'+esc(RS.roster[id])+'</button>'}).join('')+'</div></div>';
+      ids.sort(byName).map(function(id){return '<button class="pc" data-act="rme" data-id="'+id+'">'+esc(RS.roster[id])+'</button>'}).join('')+'</div></div>'+rateAdd();
   }else{
     var others=ids.filter(function(i){return i!==RS.me}).sort(byName),done=others.filter(function(i){return RS.my[i]}).length,pct=others.length?Math.round(done/others.length*100):0;
     h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">'+esc(RS.roster[RS.me])+', привет!</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
@@ -841,6 +941,16 @@ function rateRender(){
   }
   v.innerHTML=h;
 }
+A.radd=function(){RS.adding=true;rateRender();var f=$('#sname');if(f)f.focus()};
+A.radd0=function(){RS.adding=false;rateRender()};
+A.rsend=function(){
+  var nm=($('#sname').value||'').trim().replace(/\s+/g,' ');
+  if(nm.length<2){toast('Введите имя');return}
+  var id=uid();
+  fbReq('PUT','signup/'+id,nm).then(function(){
+    RS.pending={id:id,name:nm};RS.adding=false;try{localStorage.setItem('gd.pending',JSON.stringify(RS.pending))}catch(e){}rateRender();
+  }).catch(function(){toast('Нет связи — заявка не отправлена')});
+};
 A.rme=function(el){RS.me=el.dataset.id;rateSaveLocal();rateRender();window.scrollTo(0,0)};
 A.rnot=function(){RS.me=null;try{localStorage.removeItem('gd.me')}catch(e){}rateRender();window.scrollTo(0,0)};
 A.rset=function(el){
@@ -893,6 +1003,23 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&sheetOpen&&e.target.id==='pin'){A.pinok()}
   if(e.key==='Enter'&&sheetOpen&&(e.target.id==='fbp'||e.target.id==='fbk')){A.fbgo()}
 });
+
+/* заставка: один раз за сессию */
+try{sessionStorage.setItem('gd.intro','1')}catch(e){}
+setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},3800);
+
+/* стартовый список игроков (один раз на устройстве) */
+var SEED_NAMES=['Талғат','Даурен Елбаев ХанАта','Абыл Сноу','Данияр','Диас','Нұрым','Нұрболат','Мерей','Наурызбек','Бауыржан','Ибрагим','Арман'];
+(function(){
+  if(RATE)return;var K='gameday.seed';
+  try{if(localStorage.getItem(K)==='1')return;localStorage.setItem(K,'1')}catch(e){return}
+  S.players=S.players.filter(function(p){return !p.demo});
+  addPlayers(SEED_NAMES);
+  var keep={};S.players.forEach(function(p){keep[p.id]=1});
+  S.cur.present=S.cur.present.filter(function(id){return keep[id]});S.cur.variants=null;
+  if(!S.cur.present.length){var by={};S.players.forEach(function(p){by[p.name]=p.id});S.cur.present=SEED_NAMES.map(function(n){return by[n]}).filter(Boolean)}
+  save();
+})();
 
 if(RATE)rateStart();else render();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}

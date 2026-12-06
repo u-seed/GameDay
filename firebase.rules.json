@@ -14,6 +14,13 @@
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && $rater != $target && root.child('roster').hasChild($rater) && root.child('roster').hasChild($target)"
         }
       }
+    },
+    "signup": {
+      ".read": "auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'",
+      "$id": {
+        ".write": "!data.exists() || auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'",
+        ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30"
+      }
     }
   }
 }
