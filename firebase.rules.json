@@ -18,7 +18,7 @@
       "present": {
         ".write": true,
         "$id": {
-          ".validate": "root.child('pub/players').hasChild($id) && newData.val() === true"
+          ".validate": "newData.parent().parent().child('players').hasChild($id) && newData.val() === true"
         }
       }
     },

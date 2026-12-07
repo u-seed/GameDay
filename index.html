@@ -493,7 +493,7 @@ function fbToken(){
 function fbReq(method,path,body,auth){
   return (auth?fbToken():Promise.resolve(null)).then(function(t){
     return fetch(FB.db+'/'+path+'.json'+(t?'?auth='+encodeURIComponent(t):''),{method:method,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
-  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' '+method+' '+path);return r.json()});
 }
 function fbErr(e){
   var m=String(e&&e.message||e);
@@ -594,7 +594,7 @@ function pushNow(){
     SY.pend=false;SY.warned=false;
   }).catch(function(e){
     if(dp)SY.dirtyP=true;
-    if(!SY.warned){SY.warned=true;toast('Не удалось сохранить в общую базу — повторим')}
+    if(!SY.warned){SY.warned=true;toast('Не удалось сохранить: '+String(e&&e.message||e).replace('HTTP ','код ')+'. Повторим')}
     clearTimeout(SY.t);SY.t=setTimeout(pushNow,6000);
   });
 }
