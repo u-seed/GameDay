@@ -642,11 +642,17 @@ function applyPub(pub,lv){
   if(pub.date)S.cur.date=pub.date;
   S.cur.draft=pub.draft||null;
   S.cur.sid=pub.sid&&ss.some(function(x){return x.id===pub.sid})?pub.sid:null;
+  if(S.cur.date&&S.cur.date<iso(new Date()))rollover();
   if(S.cur.variants&&(presChanged||S.cur.sid))S.cur.variants=null;
   SY.sig=sig;
   if(adm&&!SY.ready){SY.ready=true;if(!S.cfg.rseed){adminDefaults();SY.applying=false;save();SY.applying=true}}
   save();SY.applying=false;
   if(busyUI())SY.late=true;else{SY.late=false;render()}
+}
+function rollover(){
+  var d=nextSat(),au=isAdmin();
+  S.cur.date=d;S.cur.present=[];S.cur.sid=null;S.cur.draft=null;S.cur.variants=null;SY.sig='';
+  fbReq('DELETE','pub/present',undefined,au).then(function(){return fbReq('DELETE','pub/sid',undefined,au)}).then(function(){return fbReq('DELETE','pub/draft',undefined,au)}).then(function(){return fbReq('PUT','pub/date',d,au)}).catch(function(){});
 }
 function pull(){
   if(RATE||SY.pulling)return;

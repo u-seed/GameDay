@@ -8,10 +8,17 @@
       "draft": {
         ".write": true
       },
+      "date": {
+        ".write": true,
+        ".validate": "newData.isString() && newData.val().length === 10"
+      },
+      "sid": {
+        ".write": true
+      },
       "present": {
+        ".write": true,
         "$id": {
-          ".write": "root.child('pub/players').hasChild($id)",
-          ".validate": "newData.val() === true"
+          ".validate": "root.child('pub/players').hasChild($id) && newData.val() === true"
         }
       }
     },
