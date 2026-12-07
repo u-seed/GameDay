@@ -4,7 +4,7 @@
     ".write": false,
     "pub": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
+      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
       "present": {
         "$id": {
           ".write": "root.child('pub/players').hasChild($id)",
@@ -13,15 +13,18 @@
       }
     },
     "priv": {
-      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
-      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'"
+      ".read": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
+      ".write": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
+      "levels": {
+        ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')"
+      }
     },
     "roster": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'"
+      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')"
     },
     "ratings": {
-      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
+      ".read": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
       "$rater": {
         "$target": {
           ".write": true,
@@ -30,9 +33,9 @@
       }
     },
     "signup": {
-      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
+      ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
       "$id": {
-        ".write": "!data.exists() || (auth != null && auth.token.email === 'gd-admin@gameday.app')",
+        ".write": "!data.exists() || (auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app'))",
         ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30"
       }
     }
