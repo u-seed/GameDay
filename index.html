@@ -125,6 +125,8 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .lvbig b{font-size:34px;min-width:84px;text-align:center}
 .lvbig button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
 .pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
+.khan{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.khan:first-child{border-top:0}.khan b{min-width:54px}.khan span{flex:1;font-weight:700}.khan i{color:var(--mut);font-weight:500}.btn.sm,.in.sm{padding:6px 10px;font-size:13px;min-height:0;border-radius:10px}
+.turn{margin-top:10px;font-size:15px}.pc.ro{opacity:.75;pointer-events:none}.card.mode{margin-top:10px}.draft .chips{display:flex;flex-wrap:wrap;gap:8px}
 /* кнопки и поля */
 .btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn.primary{background:var(--em);border-color:var(--em);color:#fff}
@@ -329,8 +331,6 @@ details.how li{margin:5px 0}
 @keyframes fh{0%{opacity:.55}100%{opacity:0}}
 #intro .cam{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.9);opacity:0;pointer-events:none;animation:cam .35s var(--d) 1 both}
 @keyframes cam{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(.6)}}
-#intro .ecg{fill:none;stroke:#f0c35a;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(240,195,90,.9));animation:dr 1.6s .2s ease-in-out forwards}
-#intro .pitch .gl{stroke-opacity:0!important}
 #intro .tw{opacity:0;transform-box:fill-box;transform-origin:center;animation:twk .9s var(--d) ease-out forwards}
 @keyframes twk{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none!important}*{animation:none!important;transition:none!important}}
@@ -342,7 +342,6 @@ details.how li{margin:5px 0}
 <i class="fl a"></i><i class="fl b"></i><i class="fl c"></i>
 <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet">
 <g class="pitch"><rect pathLength="1" x="20" y="40" width="320" height="560" rx="6"/><path pathLength="1" d="M20 320H340"/><circle pathLength="1" cx="180" cy="320" r="52"/><path class="gl" pathLength="1" d="M20 500H340"/></g>
-<path class="ecg" pathLength="1" d="M20 500H70L82 500L90 478L100 524L110 488L118 500H210L222 500L231 470L243 530L252 500H340"/><circle r="4.5" fill="#fff" style="filter:drop-shadow(0 0 8px #f0c35a)"><animateMotion dur="1.6s" begin="0.2s" fill="remove" keyPoints="0;1" keyTimes="0;1" calcMode="linear" path="M20 500H70L82 500L90 478L100 524L110 488L118 500H210L222 500L231 470L243 530L252 500H340"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.02;.97;1" dur="1.6s" begin="0.2s" fill="freeze"/></circle>
 <g class="goal"><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"><path d="M274 76V134"/><path d="M286 76V134"/><path d="M298 76V134"/><path d="M310 76V134"/><path d="M322 76V134"/><path d="M334 76V134"/><path d="M262 88H344"/><path d="M262 100H344"/><path d="M262 112H344"/><path d="M262 124H344"/></g><path d="M262 134V76H344V134" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
 <ellipse class="shd" cx="150" cy="503" rx="26" ry="5" fill="#000"/>
 <g transform="translate(150 460)"><g class="fig">
@@ -357,9 +356,9 @@ details.how li{margin:5px 0}
 <g class="bx"><g class="by"><g class="bs"><circle r="9" fill="#fff"/><path d="M0-4.2l4 2.9-1.5 4.7h-5L-4-1.300z" fill="#0b3d2e"/><path d="M0-9v4.800M8.600-2.800L4-1.300M5.300 7.300L2.500 3.400M-5.300 7.300L-2.500 3.400M-8.600-2.800L-4-1.300" stroke="#0b3d2e" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g></g>
 <circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-70px;--dy:38px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-40px;--dy:70px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d1432f" style="--dx:-95px;--dy:10px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-20px;--dy:-30px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-60px;--dy:-45px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-90px;--dy:60px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d9a21b" style="--dx:-30px;--dy:90px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-110px;--dy:35px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-5px;--dy:55px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-75px;--dy:-15px"/><circle class="cf" cx="302" cy="104" r="4" fill="#fff" style="--dx:-50px;--dy:15px"/><circle class="cf" cx="302" cy="104" r="3" fill="#d1432f" style="--dx:-15px;--dy:25px"/>
 <text class="gol" x="226" y="172" text-anchor="middle">ГОЛ!</text>
-<path class="tw" style="--d:2.50s" d="M52 552l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.75s" d="M300 556l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.00s" d="M240 540l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.10s" d="M110 606l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.65s" d="M285 610l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><defs><linearGradient id="shn" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="-20" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="480 0" dur="0.9s" begin="2.9s" fill="freeze"/></linearGradient></defs><text class="wm" x="180" y="572" text-anchor="middle">Game<tspan>Day</tspan></text>
-<text class="wm2" x="180" y="572" text-anchor="middle" style="font:800 42px/1 var(--sans);fill:url(#shn);letter-spacing:.3px">Game<tspan>Day</tspan></text>
-<text class="st" x="180" y="598" text-anchor="middle">СУББОТНИЙ ФУТБОЛ</text>
+<path class="tw" style="--d:2.50s" d="M86 296l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.75s" d="M272 300l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.00s" d="M238 276l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.10s" d="M112 372l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.65s" d="M264 376l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><defs><linearGradient id="shn" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="-20" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="480 0" dur="0.9s" begin="2.9s" fill="freeze"/></linearGradient></defs><text class="wm" x="180" y="336" text-anchor="middle">Game<tspan>Day</tspan></text>
+<text class="wm2" x="180" y="336" text-anchor="middle" style="font:800 42px/1 var(--sans);fill:url(#shn);letter-spacing:.3px">Game<tspan>Day</tspan></text>
+<text class="st" x="180" y="362" text-anchor="middle">СУББОТНИЙ ФУТБОЛ</text>
 </svg>
 <i class="cam" style="left:45%;top:4%;--d:2.12s"></i><i class="cam" style="left:72%;top:3%;--d:3.55s"></i><i class="cam" style="left:31%;top:90%;--d:2.71s"></i><i class="cam" style="left:34%;top:94%;--d:2.10s"></i><i class="cam" style="left:76%;top:3%;--d:2.98s"></i><i class="cam" style="left:54%;top:2%;--d:2.95s"></i><i class="cam" style="left:21%;top:6%;--d:2.92s"></i><i class="cam" style="left:77%;top:6%;--d:2.18s"></i><i class="cam" style="left:77%;top:5%;--d:2.93s"></i><i class="cam" style="left:12%;top:2%;--d:2.84s"></i><i class="cam" style="left:72%;top:96%;--d:2.79s"></i><i class="cam" style="left:62%;top:7%;--d:3.35s"></i><i class="cam" style="left:93%;top:90%;--d:2.89s"></i><i class="cam" style="left:47%;top:9%;--d:2.20s"></i><i class="cam" style="left:57%;top:96%;--d:2.26s"></i><i class="cam" style="left:66%;top:8%;--d:3.30s"></i><i class="cam" style="left:77%;top:92%;--d:3.01s"></i><i class="cam" style="left:78%;top:9%;--d:3.61s"></i><i class="cam" style="left:64%;top:90%;--d:3.10s"></i><i class="cam" style="left:91%;top:92%;--d:3.51s"></i><i class="cam" style="left:48%;top:93%;--d:2.29s"></i><i class="cam" style="left:18%;top:9%;--d:3.31s"></i><div class="flash"></div><div class="skip">нажмите, чтобы пропустить</div>
 </div>
@@ -641,6 +640,7 @@ function applyPub(pub,lv){
   var presChanged=pres.slice().sort().join()!==S.cur.present.slice().sort().join();
   S.cur.present=pres;
   if(pub.date)S.cur.date=pub.date;
+  S.cur.draft=pub.draft||null;
   S.cur.sid=pub.sid&&ss.some(function(x){return x.id===pub.sid})?pub.sid:null;
   if(S.cur.variants&&(presChanged||S.cur.sid))S.cur.variants=null;
   SY.sig=sig;
@@ -655,6 +655,60 @@ function pull(){
   var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).catch(function(){return null}):Promise.resolve(null);
   Promise.all([p1,p2]).then(function(a){SY.pulling=false;applyPub(a[0],a[1])}).catch(function(){SY.pulling=false});
 }
+
+
+/* ---------- выбор ханами ---------- */
+var dsel=1;
+var DSCH={1:['1 · 2 · 3, потом снова 1 · 2 · 3','Обычный порядок по кругу.'],2:['1 · 2 · 3, потом 3 · 2 · 1','«Змейка»: после третьего снова выбирает третий, затем второй и первый.'],3:['1·2·3, 3·2·1, 2·1·3, 3·1·2 …','Порядок каждый круг меняется, чтобы никому не доставался вечный первый выбор.']};
+function dv(o,i){return o==null?null:(o[i]!=null?o[i]:null)}
+function draftOrder(sch,k,count){
+  var out=[],r=0,base=[],i;for(i=0;i<k;i++)base.push(i);
+  while(out.length<count){
+    var rd;
+    if(sch===1)rd=base.slice();
+    else if(sch===2)rd=r%2?base.slice().reverse():base.slice();
+    else{var m=r%4;rd=m===0?base.slice():m===1?base.slice().reverse():(function(){var x=base.slice();if(x.length>1){var t=x[0];x[0]=x[1];x[1]=t}return m===2?x:x.reverse()})()}
+    out=out.concat(rd);r++;
+  }
+  return out.slice(0,count);
+}
+function draftState(){
+  var d=S.cur.draft;if(!d||!d.a||S.cur.sid)return null;
+  var k=S.cfg.k,ks=[],ps=[],i,x;
+  for(i=0;i<k;i++)ks.push(dv(d.k,i));
+  for(i=0;i<200;i++){x=dv(d.p,i);if(x==null)break;ps.push(x)}
+  var present=S.cur.present.filter(function(id){return P(id)}),taken={};
+  ks.concat(ps).forEach(function(id){if(id)taken[id]=1});
+  var pool=sorted().filter(function(p){return present.indexOf(p.id)>=0&&!taken[p.id]}).map(function(p){return p.id});
+  var ready=ks.every(Boolean),need=Math.max(0,present.length-k),order=draftOrder(d.s||1,k,need);
+  var teams=ks.map(function(id){return id?[id]:[]});
+  if(ready)ps.forEach(function(id,j){if(order[j]!=null)teams[order[j]].push(id)});
+  return{d:d,ks:ks,ps:ps,pool:pool,ready:ready,need:need,order:order,teams:teams,turn:ready&&ps.length<need?order[ps.length]:-1,done:ready&&ps.length>=need&&need>0,present:present};
+}
+function draftHtml(){
+  var ds=draftState();if(!ds)return '';
+  var me=myId(),adm=isAdmin(),k=S.cfg.k,sch=ds.d.s||1;
+  var h='<div class="card draft"><div class="ch" style="margin-bottom:4px"><h3>👑 Выбор ханами</h3><span class="chip">схема '+sch+'</span></div><div class="sub">'+DSCH[sch][0]+'</div><div style="margin-top:10px">';
+  ds.ks.forEach(function(id,i){
+    var mine=me&&ds.present.indexOf(me)>=0&&ds.ks.indexOf(me)<0;
+    h+='<div class="khan"><b style="color:'+tcol(i)+'">Хан '+(i+1)+'</b><span>'+(id?esc(nameOf(id)):'<i>свободно</i>')+'</span>'+
+      (!id&&mine?'<button class="btn primary sm" data-act="draftclaim" data-slot="'+i+'">Я — хан '+(i+1)+'</button>':'')+
+      (!id&&adm?'<select class="in sm" data-act="draftassign" data-slot="'+i+'"><option value="">назначить…</option>'+ds.present.filter(function(x){return ds.ks.indexOf(x)<0}).map(function(x){return '<option value="'+x+'">'+esc(nameOf(x))+'</option>'}).join('')+'</select>':'')+'</div>';
+  });
+  h+='</div>';
+  if(!ds.ready)h+='<div class="note">Ждём всех ханов. Хан — отмеченный игрок: найдите себя на вкладке «Игроки», затем нажмите «Я — хан».</div>';
+  else if(!ds.done){
+    var kid=ds.ks[ds.turn],can=adm||(me&&me===kid);
+    h+='<div class="turn">Сейчас выбирает: <b style="color:'+tcol(ds.turn)+'">'+esc(nameOf(kid))+'</b> (хан '+(ds.turn+1)+') · выбор '+(ds.ps.length+1)+' из '+ds.need+'</div><div class="chips" style="margin-top:8px">'+
+      ds.pool.map(function(id){var p=P(id);return can?'<button class="pc" data-act="draftpick" data-id="'+id+'">'+esc(p.name)+(p.gk?' 🧤':'')+'</button>':'<span class="pc ro">'+esc(p.name)+(p.gk?' 🧤':'')+'</span>'}).join('')+'</div>'+
+      (can?'':'<div class="note">Ждём выбор хана…</div>');
+  }else h+='<div class="turn">Все выбраны ✅</div>';
+  h+='</div>'+teamsHtml(ds.teams,false,null);
+  if(adm)h+='<div class="acts">'+(ds.done?'<button class="btn primary big" data-act="draftlock">Зафиксировать составы</button>':'')+(ds.ps.length?'<button class="btn" data-act="draftundo">↩︎ Отменить последний</button>':'')+'<button class="btn danger" data-act="draftreset">Сбросить выбор</button></div>';
+  else if(ds.done)h+='<div class="note">Ждём, пока организатор зафиксирует составы</div>';
+  return h;
+}
+function draftW(path,val,staff){return fbReq(val===undefined?'DELETE':'PUT','pub/'+path,val,!!staff).catch(function(){toast('Нет связи — выбор не сохранился')})}
 
 /* ---------- статистика ---------- */
 function attMap(){var m={};S.sessions.forEach(function(s){s.teams.forEach(function(t){t.forEach(function(id){m[id]=(m[id]||0)+1})})});return m}
@@ -704,14 +758,15 @@ function confetti(){
     if(t<2600)requestAnimationFrame(f);else c.remove();
   })();
 }
+function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
 function vGame(){
   var k=S.cfg.k,per=S.cfg.per,target=k*per,ses=S.cur.sid?SES(S.cur.sid):null;
   var n=ses?ses.teams.reduce(function(a,t){return a+t.length},0):S.cur.present.length;
   var pct=Math.min(100,Math.round(n/target*100)),hint;
   if(ses)hint='Составы зафиксированы';
-  else if(n<k*2)hint='Нужно минимум '+(k*2)+' игроков';
+  else if(n<k*2&&isAdmin())hint='Нужно минимум '+(k*2)+' игроков';
   else if(n===target)hint='Полный состав: '+k+' × '+per;
-  else if(n<target)hint='Не хватает '+(target-n)+' до полного состава';
+  else if(n<target)hint='Ещё '+plural(target-n,'место','места','мест')+' до полного состава';
   else hint='Будет '+B.teamSizes(n,k,function(){return .5}).sort(function(a,b){return b-a}).join(' + ');
   var date=ses?ses.date:S.cur.date;
   var h='<section class="hero"><div class="hk">'+(ses?'Игра':'Ближайшая игра')+'</div><div class="hd">'+fd(date)+'</div>'+
@@ -724,21 +779,26 @@ function vGame(){
     return h+'<div class="card empty">'+ballSvg()+'<b>Пока нет игроков</b>Добавьте игроков — по одному или списком из WhatsApp.<br><button class="btn primary" data-act="tab" data-t="players">Добавить игроков</button></div>';
   }
   if(!isAdmin()){
-    var on0={};S.cur.present.forEach(function(id){on0[id]=1});var me0=myId();
-    h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><span class="sub">'+n+' из '+target+'</span></div>'+
-      '<div class="sub" style="padding:2px 10px 8px">'+(me0?'Вы — <b>'+esc(nameOf(me0))+'</b>. Нажмите на свою строку, чтобы отметиться или убрать себя. <button class="lnk" data-act="notme">это не я</button>':'Нажмите на своё имя — и сможете отметиться.')+'</div>'+
-      sorted().map(function(p,i){
-        var row='<span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span>',cl='pr'+(on0[p.id]?' on':'')+(p.id===me0?' me':'');
-        if(p.id===me0)return '<button class="'+cl+'" data-act="me2">'+row+'</button>';
-        if(!me0)return '<button class="'+cl+'" data-act="who" data-id="'+p.id+'">'+row+'</button>';
-        return '<div class="'+cl+' ro">'+row+'</div>';
-      }).join('')+'</div>';
-    return h+'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>';
+    var me0=myId(),going=sorted().filter(function(p){return S.cur.present.indexOf(p.id)>=0}),free=target-n;
+    if(draftState())h+=draftHtml();
+    h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто едет</h3><span class="sub">'+(free>0?'ещё '+plural(free,'место','места','мест'):(free===0?'полный состав':'есть запасные'))+'</span></div>'+
+      (going.length?going.map(function(p,i){return '<div class="pr on ro'+(p.id===me0?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span></div>'}).join(''):'<div class="note">Пока никто не записался. Будьте первым!</div>')+'</div>';
+    var inme=me0&&S.cur.present.indexOf(me0)>=0;
+    h+='<div class="cta"><button class="btn primary big" data-act="signup">'+(inme?'✅ Вы едете · изменить':'➕ Записаться на '+fdShort(S.cur.date))+'</button></div>';
+    return h+(draftState()?'':'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
   }
   var pl=sorted(),on={};S.cur.present.forEach(function(id){on[id]=1});
   h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><div class="mini"><button data-act="all">Все</button><button data-act="none">Сбросить</button></div></div>'+
     pl.map(function(p,i){return '<button class="pr'+(on[p.id]?' on':'')+'" data-act="tog" data-id="'+p.id+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.gk?' <i>🧤</i>':'')+(B.isNewbie(p)?' <i>🆕</i>':'')+'</span><span class="ck">✓</span></button>'}).join('')+'</div>';
-  h+='<div class="cta"><button class="btn primary big" data-act="split"'+(n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
+  var ds=draftState();
+  if(ds)return h+draftHtml()+(S.cur.variants?vVariants():'');
+  h+='<div class="sec">Как делим на команды</div>'+
+    '<div class="card mode"><h3>👑 Выбор ханами</h3><div class="sub">Три хана сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
+    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+    '<div class="sub" style="margin-bottom:10px"><b>'+DSCH[dsel][0]+'</b><br>'+DSCH[dsel][1]+'</div>'+
+    '<button class="btn big" style="width:100%" data-act="draftstart"'+(n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
+    '<div class="card mode"><h3>⚖️ Автоперемешка</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.</div>'+
+    '<button class="btn primary big" style="width:100%;margin-top:10px" data-act="split"'+(n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
   if(!S.cur.variants)h+='<div class="note">Состав каждый раз получается разным, но силы команд — ровные</div>';
   return h+vVariants();
 }
@@ -796,12 +856,18 @@ function vLocked(ses){
 /* ---------- Игроки ---------- */
 function vPlayers(){
   if(isAdmin())return vPlayersAdmin();
-  var list=sorted(),att=attMap();
-  var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div></div>';
+  var list=sorted(),att=attMap(),me=myId(),going=me&&S.cur.present.indexOf(me)>=0,pend='';
+  try{pend=localStorage.getItem('gd.reqd')||''}catch(e){}
+  var h='<div class="card"><h3>Записаться на '+fdShort(S.cur.date)+'</h3>';
+  if(me)h+='<div class="sub" style="margin:4px 0 10px">Вы — <b>'+esc(nameOf(me))+'</b>. '+(going?'Вы записаны ✅':'Вас пока нет в списке «Кто едет».')+' <button class="lnk" data-act="notme">это не я</button></div><button class="btn '+(going?'':'primary ')+'big" style="width:100%" data-act="me2">'+(going?'Не смогу — убрать меня':'✅ Я приду')+'</button>';
+  else h+='<div class="sub" style="margin:4px 0 10px">Найдите своё имя в списке ниже и нажмите на него. Если вас там нет — подайте заявку.</div><button class="btn big" style="width:100%" data-act="reqform">Меня нет в списке — подать заявку</button>';
+  if(pend)h+='<div class="note">Заявка «'+esc(pend)+'» отправлена. Организатор подтвердит — и вы появитесь в списке «Кто едет».</div>';
+  h+='</div>';
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Организатор ещё не добавил игроков.</div>';
-  return h+'<div class="card list">'+list.map(function(p,idx){
+  return h+'<div class="card list"><div class="ch" style="margin:2px 8px 0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+list.map(function(p,idx){
     var sub=['суббот: '+(att[p.id]||0)];if(p.gk)sub.push('🧤 вратарь');
-    return '<div class="row"><span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b><small>'+sub.join(' · ')+'</small></span></div>';
+    var inner='<span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+(p.id===me?' (вы)':'')+'</b><small>'+sub.join(' · ')+'</small></span>'+(S.cur.present.indexOf(p.id)>=0?'<span class="chip g">едет</span>':'');
+    return me?'<div class="row">'+inner+'</div>':'<button class="row" data-act="who" data-id="'+p.id+'">'+inner+'</button>';
   }).join('')+'</div>';
 }
 function vPlayersAdmin(){
@@ -1035,7 +1101,7 @@ var A={
     var ses={id:uid(),date:S.cur.date,k:S.cfg.k,teams:v.teams.map(function(t){return t.slice()}),names:S.cfg.names.slice(0,S.cfg.k),pn:pn,games:[]};
     S.sessions.push(ses);S.cur.sid=ses.id;S.cur.variants=null;S.cur.sel=null;commit();toast('Составы зафиксированы');
   },
-  newgame:function(){SY.dirtyP=true;S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
+  newgame:function(){SY.dirtyP=true;if(S.cur.draft)draftW('draft',undefined,true);S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
   addgame:function(){
     var ses=SES(S.cur.sid);if(!ses)return;
     var a=+$('#ga').value,b=+$('#gb').value,sa=parseInt($('#gsa').value,10),sb=parseInt($('#gsb').value,10);
@@ -1056,6 +1122,22 @@ var A={
   },
   range:function(el){statRange=el.dataset.r;render()},
   lockbtn:function(){if(isAdmin())adminSheet();else askCode()},
+  signup:function(){tab='players';window.scrollTo(0,0);render()},
+  dscheme:function(el){dsel=+el.dataset.s;render()},
+  draftstart:function(){var n=S.cur.present.length;if(n<S.cfg.k){toast('Нужно хотя бы '+S.cfg.k+' игрока');return}S.cur.draft={a:1,s:dsel};S.cur.variants=null;render();draftW('draft',{a:1,s:dsel},true)},
+  draftreset:function(){if(!confirm('Сбросить выбор ханами?'))return;S.cur.draft=null;render();draftW('draft',undefined,true)},
+  draftundo:function(){var ds=draftState();if(!ds||!ds.ps.length)return;var i=ds.ps.length-1;delete S.cur.draft.p[i];render();draftW('draft/p/'+i,undefined,true)},
+  draftclaim:function(el){var ds=draftState(),me=myId(),i=+el.dataset.slot;if(!ds||!me||ds.ks[i]||ds.ks.indexOf(me)>=0)return;S.cur.draft.k=S.cur.draft.k||{};S.cur.draft.k[i]=me;render();draftW('draft/k/'+i,me)},
+  draftpick:function(el){
+    var ds=draftState();if(!ds||!ds.ready||ds.done)return;
+    var me=myId(),kid=ds.ks[ds.turn];if(!(isAdmin()||me===kid))return;
+    var i=ds.ps.length;S.cur.draft.p=S.cur.draft.p||{};S.cur.draft.p[i]=el.dataset.id;render();draftW('draft/p/'+i,el.dataset.id,isAdmin());
+  },
+  draftlock:function(){
+    var ds=draftState();if(!ds||!ds.done)return;
+    S.cur.variants=[{teams:ds.teams.map(function(t){return t.slice()}),label:'Выбор ханами',grade:null}];S.cur.vi=0;
+    A.lock();S.cur.draft=null;draftW('draft',undefined,true);
+  },
   codeok:function(){var v=codeVal();if(!v)return;adminLogin(v).then(afterLogin).catch(codeFail)},
   codenew:function(){var v=codeVal();if(!v)return;adminCreate(v).then(function(){afterLogin();toast('Код владельца создан. Запомните его')}).catch(codeFail)},
   codechg:function(){closeSheet();setTimeout(function(){codeSheet('Мой новый код','4 цифры. Прежний код перестанет работать.','codechgok')},240)},
@@ -1069,6 +1151,13 @@ var A={
   lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
   adminout:function(){closeSheet();adminOut();render();toast('Вы вышли')},
   cloudpush:function(){if(!confirm('Записать данные с этого устройства в общую базу? То, что там сейчас, будет заменено.'))return;closeSheet();SY.ready=true;SY.dirtyP=true;pushNow();toast('Данные записаны в общую базу')},
+  reqform:function(){sheet('<h3>Заявка на субботу</h3><div class="sub">Напишите имя — организатор подтвердит, и вы появитесь в списке «Кто едет» на '+fdShort(S.cur.date)+'.</div><div class="fld"><input class="in" id="reqn" maxlength="30" autocomplete="off" placeholder="Ваше имя"></div><div class="note" id="reqm"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="reqsend">Отправить</button></div>')},
+  reqsend:function(){
+    var v=($('#reqn').value||'').trim().replace(/\s+/g,' ');
+    if(v.length<2){$('#reqm').textContent='Введите имя';return}
+    if(S.players.some(function(p){return p.name.toLowerCase()===v.toLowerCase()})){$('#reqm').textContent='Такое имя уже есть — найдите себя в списке';return}
+    fbReq('PUT','signup/'+uid(),v).then(function(){try{localStorage.setItem('gd.reqd',v)}catch(e){}closeSheet();render();toast('Заявка отправлена')}).catch(function(){$('#reqm').textContent='Нет связи, попробуйте ещё раз'});
+  },
   who:function(el){var p=P(el.dataset.id);if(!p)return;sheet('<h3>Вы — '+esc(p.name)+'?</h3><div class="sub">Запомним на этом телефоне. Потом вы сами отмечаете, придёте ли.</div><div class="srow"><button class="btn" data-act="closesheet">Нет</button><button class="btn primary" data-act="iamok" data-id="'+p.id+'">Да, это я</button></div>')},
   iamok:function(el){try{localStorage.setItem('gd.me',el.dataset.id)}catch(e){}closeSheet();if(S.cur.present.indexOf(el.dataset.id)<0)A.me2();else render()},
   notme:function(){try{localStorage.removeItem('gd.me')}catch(e){}render()},
@@ -1152,9 +1241,9 @@ A.suok=function(el){
   var dup=S.players.some(function(p){return p.name.toLowerCase()===x.name.toLowerCase()});
   if(dup){toast('Игрок с таким именем уже есть — заявку не добавляем');return}
   S.players.push({id:x.id,name:x.name,lvl:3,adj:0,gk:false,newbie:true,games:0});
-  SU=SU.filter(function(z){return z!==x});S.cur.variants=null;save();
+  SU=SU.filter(function(z){return z!==x});S.cur.variants=null;if(S.cur.present.indexOf(x.id)<0)S.cur.present.push(x.id);save();
   var r={};S.players.forEach(function(p){r[p.id]=p.name});
-  fbReq('PUT','roster',r,true).then(function(){return fbReq('DELETE','signup/'+x.id,undefined,true)}).then(function(){commit();toast('Добавлен: '+x.name+' · список обновлён')}).catch(function(e){commit();toast('Добавлен локально, но '+fbErr(e).toLowerCase()+'. Нажмите «Опубликовать игроков»')});
+  fbReq('PUT','roster',r,true).then(function(){return fbReq('DELETE','signup/'+x.id,undefined,true)}).then(function(){setTimeout(function(){cloudPresent(x.id,true)},900)}).then(function(){commit();toast('Добавлен: '+x.name+' · список обновлён')}).catch(function(e){commit();toast('Добавлен локально, но '+fbErr(e).toLowerCase()+'. Нажмите «Опубликовать игроков»')});
 };
 A.suno=function(el){
   var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
@@ -1226,7 +1315,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'dscheme draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
@@ -1265,6 +1354,11 @@ document.addEventListener('submit',function(e){
     S.rules.push({a:a,b:b,type:t});S.cur.variants=null;commit();
   }
 });
+document.addEventListener('change',function(e){
+  var el=e.target;if(!el||!el.dataset||el.dataset.act!=='draftassign'||!el.value)return;
+  if(!isAdmin())return;var ds=draftState(),i=+el.dataset.slot;if(!ds||ds.ks[i])return;
+  S.cur.draft.k=S.cur.draft.k||{};S.cur.draft.k[i]=el.value;render();draftW('draft/k/'+i,el.value,true);
+});
 document.addEventListener('input',function(e){
   var el=e.target;if(!el||!el.dataset||!el.dataset.go)return;
   var v=el.value.replace(/\D/g,'').slice(0,4);if(v!==el.value)el.value=v;
@@ -1283,6 +1377,7 @@ if(FA.refresh&&!(FA.admin&&FA.role)){FA={key:FA.key};faSave()}
 if(RATE)rateStart();else{
   render();pull();
   setInterval(function(){if(!document.hidden){if(SY.late&&!busyUI()){SY.late=false;render()}pull()}},10000);
+  setInterval(function(){if(!document.hidden&&S.cur.draft&&S.cur.draft.a&&!S.cur.sid)pull()},3000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
   if(isAdmin())fbToken().catch(function(e){if(/TOKEN|REFRESH|USER_|INVALID/i.test(String(e&&e.message))){FA={key:FA.key};faSave();render()}});
 }

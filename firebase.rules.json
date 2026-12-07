@@ -5,6 +5,9 @@
     "pub": {
       ".read": true,
       ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
+      "draft": {
+        ".write": true
+      },
       "present": {
         "$id": {
           ".write": "root.child('pub/players').hasChild($id)",
