@@ -127,6 +127,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
 .khan{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.khan:first-child{border-top:0}.khan b{min-width:54px}.khan span{flex:1;font-weight:700}.khan i{color:var(--mut);font-weight:500}.btn.sm,.in.sm{padding:6px 10px;font-size:13px;min-height:0;border-radius:10px}
 .turn{margin-top:10px;font-size:15px}.pc.ro{opacity:.75;pointer-events:none}.card.mode{margin-top:10px}.draft .chips{display:flex;flex-wrap:wrap;gap:8px}
+.team .tp{flex-direction:column;flex-wrap:nowrap;gap:6px}.team .pl{display:flex;width:100%;border-radius:10px;padding:8px 12px}.team .pl .lvt{margin-left:auto}
 /* кнопки и поля */
 .btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn.primary{background:var(--em);border-color:var(--em);color:#fff}
@@ -850,7 +851,7 @@ function vLocked(ses){
   var adm=isAdmin(),opts=ses.teams.map(function(_,i){return '<option value="'+i+'">'+esc(tname(i,ses))+'</option>'}).join('');
   var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,false,ses)+
    '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
-   (adm?'<button class="btn" style="width:100%;margin-top:8px" data-act="newgame">Новая игра</button>':'');
+   (adm?'<div class="acts"><button class="btn" data-act="unfix">↩︎ Отменить фиксацию</button><button class="btn" data-act="newgame">Новая игра</button></div>':'');
   if(adm||ses.games.length){
     h+='<div class="sec">Матчи</div><div class="card">'+(adm?'<div class="gf" id="gf"><select class="in" id="ga">'+opts+'</select><div class="sc"><input class="in" id="gsa" type="number" inputmode="numeric" min="0" max="99" value="0"><b>:</b><input class="in" id="gsb" type="number" inputmode="numeric" min="0" max="99" value="0"></div><select class="in" id="gb">'+opts+'</select></div><button class="btn primary big gfb" data-act="addgame">Записать матч</button>':'')+
      (ses.games.length?'<div style="margin-top:8px">'+ses.games.map(function(g){return gameRow(g,ses)}).join('')+'</div>':'<div class="note">Пока нет матчей. Выберите две команды и счёт.</div>')+'</div>'+
@@ -1121,6 +1122,13 @@ var A={
     var ses=SES(el.dataset.sid);if(!ses)return;var i=ses.games.findIndex(function(g){return g.id===el.dataset.id});if(i<0)return;
     revertGame(ses.games[i],ses);ses.games.splice(i,1);commit();
   },
+  unfix:function(){
+    var ses=SES(S.cur.sid);if(!ses)return;
+    if(!confirm('Отменить фиксацию? Составы и записанные матчи этой игры будут удалены, и можно делить заново.'))return;
+    ses.games.forEach(function(g){revertGame(g,ses)});
+    S.sessions=S.sessions.filter(function(x){return x!==ses});S.cur.sid=null;S.cur.variants=null;S.cur.draft=null;S.cur.sel=null;
+    commit();window.scrollTo(0,0);toast('Фиксация отменена — делите заново');
+  },
   delses:function(el){
     var ses=SES(el.dataset.id);if(!ses||!confirm('Удалить субботу '+fd(ses.date,1)+' со всеми матчами?'))return;
     ses.games.forEach(function(g){revertGame(g,ses)});
@@ -1321,7 +1329,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'dscheme draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'unfix dscheme draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
