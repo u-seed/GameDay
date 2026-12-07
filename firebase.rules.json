@@ -5,6 +5,12 @@
     "pub": {
       ".read": true,
       ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
+      "players": {
+        "$id": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['n', 'o']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 40"
+        }
+      },
       "draft": {
         ".write": true
       },
@@ -31,6 +37,10 @@
     },
     "roster": {
       ".read": true,
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"
+      },
       ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')"
     },
     "ratings": {

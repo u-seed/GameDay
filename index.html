@@ -765,6 +765,12 @@ function confetti(){
     if(t<2600)requestAnimationFrame(f);else c.remove();
   })();
 }
+function meBox(){
+  var me=myId(),going=me&&S.cur.present.indexOf(me)>=0,d=fdShort(S.cur.date);
+  if(me&&going)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> · записаны на '+d+' ✅ <button class="lnk" data-act="notme">это не я</button></div><button class="btn big" style="width:100%;margin-top:8px" data-act="me2">Не смогу — убрать меня</button></div>';
+  if(me)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> <button class="lnk" data-act="notme">это не я</button></div><button class="btn primary big" style="width:100%;margin-top:8px" data-act="me2">✅ Я приду на '+d+'</button></div>';
+  return '<div class="card meb"><button class="btn primary big" style="width:100%" data-act="join">✅ Я приду на '+d+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите себя из списка или добавьте, если вы новичок</div></div>';
+}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
 function vGame(){
   var k=S.cfg.k,per=S.cfg.per,target=k*per,ses=S.cur.sid?SES(S.cur.sid):null;
@@ -787,11 +793,10 @@ function vGame(){
   }
   if(!isAdmin()){
     var me0=myId(),going=sorted().filter(function(p){return S.cur.present.indexOf(p.id)>=0}),free=target-n;
+    h+=meBox();
     if(draftState())h+=draftHtml();
     h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто едет</h3><span class="sub">'+(free>0?'ещё '+plural(free,'место','места','мест'):(free===0?'полный состав':'есть запасные'))+'</span></div>'+
       (going.length?going.map(function(p,i){return '<div class="pr on ro'+(p.id===me0?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span></div>'}).join(''):'<div class="note">Пока никто не записался. Будьте первым!</div>')+'</div>';
-    var inme=me0&&S.cur.present.indexOf(me0)>=0;
-    h+='<div class="cta"><button class="btn primary big" data-act="signup">'+(inme?'✅ Вы едете · изменить':'➕ Записаться на '+fdShort(S.cur.date))+'</button></div>';
     return h+(draftState()?'':'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
   }
   var pl=sorted(),on={};S.cur.present.forEach(function(id){on[id]=1});
@@ -865,11 +870,7 @@ function vPlayers(){
   if(isAdmin())return vPlayersAdmin();
   var list=sorted(),att=attMap(),me=myId(),going=me&&S.cur.present.indexOf(me)>=0,pend='';
   try{pend=localStorage.getItem('gd.reqd')||''}catch(e){}
-  var h='<div class="card"><h3>Записаться на '+fdShort(S.cur.date)+'</h3>';
-  if(me)h+='<div class="sub" style="margin:4px 0 10px">Вы — <b>'+esc(nameOf(me))+'</b>. '+(going?'Вы записаны ✅':'Вас пока нет в списке «Кто едет».')+' <button class="lnk" data-act="notme">это не я</button></div><button class="btn '+(going?'':'primary ')+'big" style="width:100%" data-act="me2">'+(going?'Не смогу — убрать меня':'✅ Я приду')+'</button>';
-  else h+='<div class="sub" style="margin:4px 0 10px">Найдите своё имя в списке ниже и нажмите на него. Если вас там нет — подайте заявку.</div><button class="btn big" style="width:100%" data-act="reqform">Меня нет в списке — подать заявку</button>';
-  if(pend)h+='<div class="note">Заявка «'+esc(pend)+'» отправлена. Организатор подтвердит — и вы появитесь в списке «Кто едет».</div>';
-  h+='</div>';
+  var h=meBox();
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Организатор ещё не добавил игроков.</div>';
   return h+'<div class="card list"><div class="ch" style="margin:2px 8px 0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+list.map(function(p,idx){
     var sub=['суббот: '+(att[p.id]||0)];if(p.gk)sub.push('🧤 вратарь');
@@ -1165,6 +1166,22 @@ var A={
   lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
   adminout:function(){closeSheet();adminOut();render();toast('Вы вышли')},
   cloudpush:function(){if(!confirm('Записать данные с этого устройства в общую базу? То, что там сейчас, будет заменено.'))return;closeSheet();SY.ready=true;SY.dirtyP=true;pushNow();toast('Данные записаны в общую базу')},
+  join:function(){
+    var rows=sorted().map(function(p){var on=S.cur.present.indexOf(p.id)>=0;return '<button class="row" data-act="iamok" data-id="'+p.id+'"><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b></span>'+(on?'<span class="chip g">едет</span>':'')+'</button>'}).join('');
+    sheet('<h3>Кто вы?</h3><div class="sub">Нажмите на своё имя — вы запишетесь на '+fdShort(S.cur.date)+'.</div><div class="card list" style="max-height:38vh;overflow:auto;margin:10px 0">'+(rows||'<div class="note">Список пока пуст</div>')+'</div><div class="sub"><b>Вы новичок?</b> Напишите имя — добавим вас в список.</div><div class="fld" style="display:flex;gap:8px;margin-top:6px"><input class="in" id="newn" maxlength="30" autocomplete="off" placeholder="Ваше имя"><button class="btn primary" data-act="newme">Добавить</button></div><div class="note" id="newm"></div>');
+  },
+  newme:function(){
+    var v=($('#newn').value||'').trim().replace(/\s+/g,' '),m=$('#newm');
+    if(v.length<2){m.textContent='Введите имя';return}
+    if(S.players.some(function(p){return p.name.toLowerCase()===v.toLowerCase()})){m.textContent='Такое имя уже есть — выберите себя из списка выше';return}
+    var id=uid(),o=S.players.reduce(function(a,p,i){return Math.max(a,i+1)},0);
+    m.textContent='Добавляем…';
+    fbReq('PUT','pub/players/'+id,{n:v,o:o,g:0,b:1,m:0}).then(function(){return fbReq('PUT','roster/'+id,v)}).then(function(){return fbReq('PUT','pub/present/'+id,true)}).then(function(){
+      S.players.push({id:id,name:v,lvl:3,adj:0,gk:false,newbie:true,games:0});S.cur.present.push(id);
+      try{localStorage.setItem('gd.me',id)}catch(e){}
+      SY.applying=true;save();SY.applying=false;closeSheet();render();confetti();toast('Вы записаны, '+v+'!');
+    }).catch(function(){m.textContent='Нет связи или нет доступа — попробуйте ещё раз'});
+  },
   reqform:function(){sheet('<h3>Заявка на субботу</h3><div class="sub">Напишите имя — организатор подтвердит, и вы появитесь в списке «Кто едет» на '+fdShort(S.cur.date)+'.</div><div class="fld"><input class="in" id="reqn" maxlength="30" autocomplete="off" placeholder="Ваше имя"></div><div class="note" id="reqm"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="reqsend">Отправить</button></div>')},
   reqsend:function(){
     var v=($('#reqn').value||'').trim().replace(/\s+/g,' ');
