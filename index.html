@@ -119,6 +119,11 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .team.rv{animation:rv .5s both}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
+.lvt{font-style:normal;font-size:11px;font-weight:800;background:var(--goodbg);color:var(--good);border-radius:7px;padding:1px 6px;margin-left:5px}
+.avg{font-weight:800}
+.lvbig{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 10px}
+.lvbig b{font-size:34px;min-width:84px;text-align:center}
+.lvbig button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
 /* кнопки и поля */
 .btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn.primary{background:var(--em);border-color:var(--em);color:#fff}
@@ -270,7 +275,7 @@ details.how li{margin:5px 0}
 .leg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:700;margin:-4px 2px 10px}
 .cr td.nm{max-width:170px}
 /* заставка */
-#intro{position:fixed;inset:0;z-index:100;cursor:pointer;background:radial-gradient(120% 90% at 50% 40%,#12805c 0%,#0b3d2e 55%,#062a20 100%);animation:iout .5s 3.15s forwards}
+#intro{position:fixed;inset:0;z-index:100;cursor:pointer;background:radial-gradient(120% 90% at 50% 40%,#12805c 0%,#0b3d2e 55%,#062a20 100%);animation:iout .5s 4.1s forwards}
 #intro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #intro .skip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.3px}
 @keyframes iout{to{opacity:0;visibility:hidden}}
@@ -312,17 +317,31 @@ details.how li{margin:5px 0}
 #intro .dst{opacity:0;transform-box:fill-box;transform-origin:center;animation:dstk .7s 1.75s ease-out forwards}
 @keyframes dstk{0%{transform:scale(.4);opacity:.5}100%{transform:scale(2.2);opacity:0}}
 #intro .wm{opacity:0;font:800 42px/1 var(--sans);fill:#fff;letter-spacing:.3px;animation:wmk .6s 2.2s ease-out forwards;filter:drop-shadow(0 0 10px rgba(240,195,90,.35))}
-#intro .wm tspan{fill:#f0c35a}
+#intro .wm tspan{fill:#f0c35a}#intro .wm2 tspan{fill:url(#shn)}
 #intro .st{opacity:0;font:700 11px/1 var(--sans);fill:rgba(255,255,255,.72);letter-spacing:3px;animation:wmk .6s 2.45s ease-out forwards}
 @keyframes wmk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+#intro .fl{position:absolute;top:-10%;width:60%;height:120%;pointer-events:none;mix-blend-mode:screen;opacity:0;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,244,200,0) 70%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;animation:fl 3.4s ease-in-out both}
+#intro .fl.a{left:-22%;--r:-14deg}#intro .fl.b{left:50%;--r:14deg;animation-delay:.15s}#intro .fl.c{left:14%;--r:-4deg;animation-delay:.3s}
+@keyframes fl{0%{opacity:0;transform:rotate(calc(var(--r)*2.2))}25%{opacity:.75}70%{opacity:.5;transform:rotate(var(--r))}100%{opacity:0;transform:rotate(calc(var(--r)*.4))}}
+#intro .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:fh .6s 2.05s ease-out}
+@keyframes fh{0%{opacity:.55}100%{opacity:0}}
+#intro .cam{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.9);opacity:0;pointer-events:none;animation:cam .35s var(--d) 1 both}
+@keyframes cam{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(.6)}}
+#intro .ecg{fill:none;stroke:#f0c35a;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(240,195,90,.9));animation:dr 1.6s .2s ease-in-out forwards}
+#intro .pitch .gl{stroke-opacity:0!important}
+#intro .tw{opacity:0;transform-box:fill-box;transform-origin:center;animation:twk .9s var(--d) ease-out forwards}
+@keyframes twk{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none!important}*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.hn b{font-size:36px}.tiles{gap:6px}.tile b{font-size:21px}}
 </style>
 </head>
 <body>
 <div id="intro" onclick="this.remove()" aria-hidden="true">
+<i class="fl a"></i><i class="fl b"></i><i class="fl c"></i>
 <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet">
 <g class="pitch"><rect pathLength="1" x="20" y="40" width="320" height="560" rx="6"/><path pathLength="1" d="M20 320H340"/><circle pathLength="1" cx="180" cy="320" r="52"/><path class="gl" pathLength="1" d="M20 500H340"/></g>
+<path class="ecg" pathLength="1" d="M20 500H70L82 500L90 478L100 524L110 488L118 500H210L222 500L231 470L243 530L252 500H340"/><circle r="4.5" fill="#fff" style="filter:drop-shadow(0 0 8px #f0c35a)"><animateMotion dur="1.6s" begin="0.2s" fill="remove" keyPoints="0;1" keyTimes="0;1" calcMode="linear" path="M20 500H70L82 500L90 478L100 524L110 488L118 500H210L222 500L231 470L243 530L252 500H340"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.02;.97;1" dur="1.6s" begin="0.2s" fill="freeze"/></circle>
 <g class="goal"><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"><path d="M274 76V134"/><path d="M286 76V134"/><path d="M298 76V134"/><path d="M310 76V134"/><path d="M322 76V134"/><path d="M334 76V134"/><path d="M262 88H344"/><path d="M262 100H344"/><path d="M262 112H344"/><path d="M262 124H344"/></g><path d="M262 134V76H344V134" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
 <ellipse class="shd" cx="150" cy="503" rx="26" ry="5" fill="#000"/>
 <g transform="translate(150 460)"><g class="fig">
@@ -337,10 +356,11 @@ details.how li{margin:5px 0}
 <g class="bx"><g class="by"><g class="bs"><circle r="9" fill="#fff"/><path d="M0-4.2l4 2.9-1.5 4.7h-5L-4-1.300z" fill="#0b3d2e"/><path d="M0-9v4.800M8.600-2.800L4-1.300M5.300 7.300L2.500 3.400M-5.300 7.300L-2.500 3.400M-8.600-2.800L-4-1.300" stroke="#0b3d2e" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></g></g>
 <circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-70px;--dy:38px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-40px;--dy:70px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d1432f" style="--dx:-95px;--dy:10px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-20px;--dy:-30px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-60px;--dy:-45px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-90px;--dy:60px"/><circle class="cf" cx="302" cy="104" r="4" fill="#d9a21b" style="--dx:-30px;--dy:90px"/><circle class="cf" cx="302" cy="104" r="3" fill="#fff" style="--dx:-110px;--dy:35px"/><circle class="cf" cx="302" cy="104" r="4" fill="#f0c35a" style="--dx:-5px;--dy:55px"/><circle class="cf" cx="302" cy="104" r="3" fill="#2f6fb3" style="--dx:-75px;--dy:-15px"/><circle class="cf" cx="302" cy="104" r="4" fill="#fff" style="--dx:-50px;--dy:15px"/><circle class="cf" cx="302" cy="104" r="3" fill="#d1432f" style="--dx:-15px;--dy:25px"/>
 <text class="gol" x="226" y="172" text-anchor="middle">ГОЛ!</text>
-<text class="wm" x="180" y="572" text-anchor="middle">Game<tspan>Day</tspan></text>
+<path class="tw" style="--d:2.50s" d="M52 552l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.75s" d="M300 556l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.00s" d="M240 540l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:3.10s" d="M110 606l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="tw" style="--d:2.65s" d="M285 610l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><defs><linearGradient id="shn" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="-20" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="480 0" dur="0.9s" begin="2.9s" fill="freeze"/></linearGradient></defs><text class="wm" x="180" y="572" text-anchor="middle">Game<tspan>Day</tspan></text>
+<text class="wm2" x="180" y="572" text-anchor="middle" style="font:800 42px/1 var(--sans);fill:url(#shn);letter-spacing:.3px">Game<tspan>Day</tspan></text>
 <text class="st" x="180" y="598" text-anchor="middle">СУББОТНИЙ ФУТБОЛ</text>
 </svg>
-<div class="skip">нажмите, чтобы пропустить</div>
+<i class="cam" style="left:45%;top:4%;--d:2.12s"></i><i class="cam" style="left:72%;top:3%;--d:3.55s"></i><i class="cam" style="left:31%;top:90%;--d:2.71s"></i><i class="cam" style="left:34%;top:94%;--d:2.10s"></i><i class="cam" style="left:76%;top:3%;--d:2.98s"></i><i class="cam" style="left:54%;top:2%;--d:2.95s"></i><i class="cam" style="left:21%;top:6%;--d:2.92s"></i><i class="cam" style="left:77%;top:6%;--d:2.18s"></i><i class="cam" style="left:77%;top:5%;--d:2.93s"></i><i class="cam" style="left:12%;top:2%;--d:2.84s"></i><i class="cam" style="left:72%;top:96%;--d:2.79s"></i><i class="cam" style="left:62%;top:7%;--d:3.35s"></i><i class="cam" style="left:93%;top:90%;--d:2.89s"></i><i class="cam" style="left:47%;top:9%;--d:2.20s"></i><i class="cam" style="left:57%;top:96%;--d:2.26s"></i><i class="cam" style="left:66%;top:8%;--d:3.30s"></i><i class="cam" style="left:77%;top:92%;--d:3.01s"></i><i class="cam" style="left:78%;top:9%;--d:3.61s"></i><i class="cam" style="left:64%;top:90%;--d:3.10s"></i><i class="cam" style="left:91%;top:92%;--d:3.51s"></i><i class="cam" style="left:48%;top:93%;--d:2.29s"></i><i class="cam" style="left:18%;top:9%;--d:3.31s"></i><div class="flash"></div><div class="skip">нажмите, чтобы пропустить</div>
 </div>
 <script>try{if(sessionStorage.getItem('gd.intro'))document.getElementById('intro').remove()}catch(e){}</script>
 <header class="top"><div class="bx">
@@ -416,6 +436,7 @@ function lastTeams(){
 
 /* ---------- мелочи интерфейса ---------- */
 var toastT;
+function setLv(v){v=Math.max(1,Math.min(5,Math.round(v*10)/10));var e=$('#lvv');e.dataset.v=v;e.textContent=v.toFixed(1)}
 function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
 function sheet(html){
   var el=$('#sheet');el.innerHTML='<div class="sb" data-act="closesheet"></div><div class="sp">'+html+'</div>';
@@ -571,24 +592,28 @@ function vGame(){
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
 
+function lvTag(id){return unlocked&&P(id)?' <em class="lvt">'+lvB(id)+'</em>':''}
+function tStat(t){var sm=0,c=0;t.forEach(function(id){var p=P(id);if(p){sm+=B.eff(p);c++}});return c?'ср. <b class="avg">'+(sm/c).toFixed(2)+'</b> · Σ '+sm.toFixed(1):''}
 var revealNow=false;
 function teamsHtml(teams,edit,ses){
   var rv=!ses&&revealNow;revealNow=false;var q=0;
   return teams.map(function(t,i){
-    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b><span>'+plural(t.length,'игрок','игрока','игроков')+'</span></div><div class="tp">'+
+    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b><span>'+(unlocked&&!ses?tStat(t)+' · ':'')+plural(t.length,'игрок','игрока','игроков')+'</span></div><div class="tp">'+
       t.map(function(id){
         var p=P(id),extra=(p&&p.gk?' <i>🧤</i>':'');
-        if(edit)return '<button class="pl'+(S.cur.sel===id?' sel':'')+'" data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+extra+'</button>';
-        return '<span class="pl'+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+'>'+esc(nameOf(id,ses))+extra+'</span>';
+        if(edit)return '<button class="pl'+(S.cur.sel===id?' sel':'')+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+' data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+extra+lvTag(id)+'</button>';
+        return '<span class="pl'+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+'>'+esc(nameOf(id,ses))+extra+lvTag(id)+'</span>';
       }).join('')+'</div></div>';
   }).join('');
 }
+function balInfo(v){var e=B.evaluate(presentPlayers(),v.teams,{rules:S.rules});return e?'разница средних уровней: '+e.spread.toFixed(2):''}
+function lvB(id){var p=P(id);return p?B.eff(p).toFixed(1).replace(/\.0$/,''):''}
 function vVariants(){
   var vs=S.cur.variants;if(!vs)return '';
   var v=vs[S.cur.vi];
   return '<div class="sec">Составы</div>'+
-   '<div class="seg">'+vs.map(function(x,i){return '<button class="'+(i===S.cur.vi?'on':'')+'" data-act="vi" data-i="'+i+'">Вариант '+(i+1)+'</button>'}).join('')+'</div>'+
-   '<div class="balrow"><span class="chip '+(v.grade==='uneven'?'w':'g')+'">Баланс: '+v.label+'</span><span class="sub">уровни игроков не показываются</span></div>'+
+   (vs.length>1?'<div class="seg">'+vs.map(function(x,i){return '<button class="'+(i===S.cur.vi?'on':'')+'" data-act="vi" data-i="'+i+'">Вариант '+(i+1)+'</button>'}).join('')+'</div>':'')+
+   '<div class="balrow"><span class="chip '+(v.grade==='uneven'?'w':'g')+'">Баланс: '+v.label+'</span><span class="sub">'+(unlocked?balInfo(v):'уровни игроков не показываются')+'</span></div>'+
    teamsHtml(v.teams,true)+
    '<div class="hintline">Нажмите на двух игроков из разных команд — они поменяются местами.</div>'+
    '<div class="acts"><button class="btn" data-act="split">🔀 Перемешать</button><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
@@ -688,18 +713,19 @@ function vMore(){
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
    '<div class="names">'+TEAM.slice(0,c.k).map(function(t,i){return '<label><i class="dot" style="--tc:'+tcol(i)+'"></i><input class="in" data-name="'+i+'" value="'+esc(c.names[i]||t.n)+'" maxlength="16"></label>'}).join('')+'</div></div>';
-  h+='<div class="card"><h3>Уровни игроков</h3><div class="sub">Видны только вам и только после кода. В составах и в WhatsApp уровней нет — только имена.</div>'+
+  if(!unlocked)h+='<div class="card"><h3>Режим организатора</h3><div class="sub">Уровни игроков, оценки от группы и публикация списка — только для организатора.</div><button class="btn" data-act="lockbtn">🔒 Открыть</button></div>';
+  else h+='<div class="card"><h3>Уровни игроков</h3><div class="sub">Видны только вам и только после кода. В составах и в WhatsApp уровней нет — только имена.</div>'+
    '<div class="setrow"><div>Код доступа<small>'+(c.pin?'Установлен':'Не задан — уровни открываются одной кнопкой')+'</small></div><div class="tg">'+
    (c.pin?'<button data-act="pinchange">Сменить</button><button data-act="pinoff">Убрать</button>':'<button data-act="pinset">Задать</button>')+'</div></div>'+
    '<div class="sub" style="margin-top:6px">Новички получают средний уровень и разводятся по разным командам; после нескольких игр алгоритм сам подстраивает «форму» по результатам.</div></div>';
-  h+=crowdCard();
+  if(unlocked)h+=crowdCard();
   h+='<div class="card"><h3>Резервная копия</h3><div class="sub">Данные хранятся только на этом устройстве. Сохраняйте копию раз в месяц или перед сменой телефона. В файле лежат уровни — не отправляйте его в общий чат.</div>'+
    '<div class="acts"><button class="btn" data-act="export">Скачать файл</button><button class="btn" data-act="exportcopy">Скопировать</button></div>'+
    '<label class="btn" style="width:100%">Загрузить из файла<input type="file" accept="application/json,.json" data-file="import" hidden></label></div>';
   h+='<div class="card"><details class="how"><summary>Как делим на команды</summary><ul>'+
    '<li>Перебираем сотни случайных разбиений и дотягиваем каждое обменами игроков, пока средний уровень команд не станет почти равным.</li>'+
    '<li>Следим, чтобы сильные и слабые игроки, вратари и новички распределялись поровну.</li>'+
-   '<li>Из почти одинаково честных вариантов выбираем три разных — поэтому каждую неделю состав новый.</li>'+
+   '<li>Из почти одинаково честных разбиений выбираем одно случайное — поэтому состав каждый раз новый, но ровный.</li>'+
    '<li>Пары, игравшие вместе в прошлый раз, по возможности разводим. Правила «вместе / не вместе» соблюдаются.</li>'+
    '<li>Если вас не устроило — нажмите «Перемешать» или поменяйте двух игроков вручную.</li></ul></details></div>';
   h+='<div class="card"><h3>Данные</h3><div class="acts"><button class="btn" data-act="demo">Загрузить пример</button><button class="btn danger" data-act="wipe">Очистить всё</button></div></div>';
@@ -790,7 +816,7 @@ var A={
   none:function(){S.cur.present=[];S.cur.variants=null;S.cur.sel=null;commit()},
   split:function(){
     var pl=presentPlayers();
-    var r=B.split(pl,{k:S.cfg.k,rules:S.rules,prev:lastTeams()});
+    var r=B.split(pl,{k:S.cfg.k,rules:S.rules,prev:lastTeams(),variants:1,restarts:500,tol:.3});
     if(!r.ok){toast(r.error);return}
     S.cur.variants=r.variants.map(function(v){return{teams:v.teams,label:v.label,grade:v.grade}});
     S.cur.vi=0;S.cur.sel=null;revealNow=true;commit();confetti();
@@ -874,7 +900,7 @@ var A={
   bulkok:function(){var n=addPlayers(bulk.filter(function(x){return x.on}).map(function(x){return x.n}));bulk=[];closeSheet();commit();toast(n?'Добавлено: '+n:'Новых имён не найдено')},
   pedit:function(el){
     var p=P(el.dataset.id);if(!p)return;
-    var lv=unlocked?'<div class="fld"><label>Уровень (видите только вы)</label><div class="lvls">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="'+((+p.lvl||3)===n?'on':'')+'" data-act="lvl" data-v="'+n+'"><b>'+n+'</b>'+LVL[n]+'</button>'}).join('')+'</div>'+(p.adj?'<div class="sub">Форма по результатам: '+(p.adj>0?'+':'')+p.adj.toFixed(2)+' (сейчас '+B.eff(p).toFixed(2)+')</div>':'')+'</div>':
+    var lv=unlocked?'<div class="fld"><label>Уровень (видите только вы)</label><div class="lvbig"><button type="button" data-act="lvstep" data-d="-0.1">−</button><b id="lvv" data-v="'+(Math.round((+p.lvl||3)*10)/10)+'">'+(Math.round((+p.lvl||3)*10)/10).toFixed(1)+'</b><button type="button" data-act="lvstep" data-d="0.1">+</button></div><div class="lvls">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-act="lvl" data-v="'+n+'"><b>'+n+'</b>'+LVL[n]+'</button>'}).join('')+'</div>'+(p.adj?'<div class="sub">Форма по результатам: '+(p.adj>0?'+':'')+p.adj.toFixed(2)+' (сейчас '+B.eff(p).toFixed(2)+')</div>':'')+'</div>':
       '<div class="fld"><label>Уровень</label><button class="btn" data-act="unlock2" data-id="'+p.id+'">🔒 Показать уровни</button></div>';
     sheet('<h3>Игрок</h3><div class="fld"><label>Имя</label><input class="in" id="pname" value="'+esc(p.name)+'" maxlength="30"></div>'+lv+
       '<div class="fld"><label>Особенности</label><div class="tg"><button type="button" class="'+(p.gk?'on':'')+'" data-act="flag" data-f="gk">🧤 Вратарь</button><button type="button" class="'+(p.newbie?'on':'')+'" data-act="flag" data-f="newbie">🆕 Новичок</button></div></div>'+
@@ -885,13 +911,14 @@ var A={
     if(!S.cfg.pin){unlocked=true;done();return}
     askPin('Введите код',function(ok){if(ok){unlocked=true;closeSheet();setTimeout(done,240)}});
   },240)},
-  lvl:function(el){$$('.lvls button').forEach(function(b){b.classList.remove('on')});el.classList.add('on')},
+  lvl:function(el){setLv(+el.dataset.v)},
+  lvstep:function(el){setLv((+$('#lvv').dataset.v)+(+el.dataset.d))},
   flag:function(el){el.classList.toggle('on')},
   psave:function(el){
     var p=P(el.dataset.id);if(!p)return;var nm=$('#pname').value.trim();
     if(nm.length<2){toast('Введите имя');return}
     if(S.players.some(function(x){return x!==p&&x.name.toLowerCase()===nm.toLowerCase()})){toast('Такой игрок уже есть');return}
-    p.name=nm;var on=$('.lvls button.on');if(on)p.lvl=+on.dataset.v;
+    p.name=nm;var lv=$('#lvv');if(lv)p.lvl=+lv.dataset.v;
     p.gk=!!$('[data-f="gk"].on');p.newbie=!!$('[data-f="newbie"].on');
     S.cur.variants=null;S.cur.sel=null;closeSheet();commit();
   },
@@ -1081,7 +1108,7 @@ document.addEventListener('keydown',function(e){
 
 /* заставка: один раз за сессию */
 try{sessionStorage.setItem('gd.intro','1')}catch(e){}
-setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},3800);
+setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},4800);
 
 /* стартовый список игроков (один раз на устройстве) */
 var SEED_NAMES=['Талғат','Даурен Елбаев ХанАта','Абыл Сноу','Данияр','Диас','Нұрым','Нұрболат','Мерей','Наурызбек','Бауыржан','Ибрагим','Арман'];
