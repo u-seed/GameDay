@@ -124,6 +124,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .lvbig{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 10px}
 .lvbig b{font-size:34px;min-width:84px;text-align:center}
 .lvbig button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
+.pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
 /* кнопки и поля */
 .btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn.primary{background:var(--em);border-color:var(--em);color:#fff}
@@ -419,7 +420,9 @@ function merge(b,j){
 }
 function load(){try{var j=JSON.parse(localStorage.getItem(LS));return j&&j.v===1?merge(blank(),j):blank()}catch(e){return blank()}}
 var S=load(),tab='game',unlocked=false,statRange='all',sheetOpen=false;
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Не удалось сохранить: нет места в памяти')}}
+var SY={t:0,pend:false,dirtyP:false,ready:false,applying:false,sig:'',late:false,warned:false};
+var hideLv=false;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Не удалось сохранить: нет места в памяти')}if(!SY.applying)schedulePush()}
 function commit(){save();render()}
 
 function P(id){return S.players.find(function(p){return p.id===id})}
@@ -517,6 +520,126 @@ function aggregate(data){
 }
 function rateUrl(){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?rate'}
 
+
+/* ---------- общий режим: код организатора и синхронизация ---------- */
+var ADMIN_EMAIL='gd-admin@gameday.app';
+function isAdmin(){return !!(FA.refresh&&FA.admin===true)}
+function codePw(c){return 'gd-'+c}
+function storeTok(j,email){FA.idToken=j.idToken;FA.refresh=j.refreshToken;FA.exp=Date.now()+(+j.expiresIn||3600)*1000;FA.email=email||ADMIN_EMAIL;FA.admin=true;faSave()}
+function adminLogin(code){return fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(fbKey()),{email:ADMIN_EMAIL,password:codePw(code),returnSecureToken:true}).then(function(j){storeTok(j)})}
+function adminCreate(code){return fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(fbKey()),{email:ADMIN_EMAIL,password:codePw(code),returnSecureToken:true}).then(function(j){storeTok(j)})}
+function adminChange(code){return fbToken().then(function(t){return fbPost('https://identitytoolkit.googleapis.com/v1/accounts:update?key='+encodeURIComponent(fbKey()),{idToken:t,password:codePw(code),returnSecureToken:true})}).then(function(j){storeTok(j)})}
+function adminOut(){
+  FA={key:FA.key};faSave();
+  S.players.forEach(function(p){p.lvl=3;p.adj=0});S.crowd={};S.crowdAt=null;S.raters=0;
+  SY.applying=true;save();SY.applying=false;SY.sig='';SY.ready=false;
+}
+function codeErr(e){
+  var m=String(e&&e.message||e);
+  if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m))return 'Неверный код';
+  if(/EMAIL_EXISTS/.test(m))return 'Код уже создан — введите его';
+  if(/OPERATION_NOT_ALLOWED/.test(m))return 'В Firebase не включён вход по почте и паролю';
+  if(/WEAK_PASSWORD/.test(m))return 'Слишком простой код';
+  if(/TOO_MANY/.test(m))return 'Слишком много попыток, подождите';
+  return 'Нет связи с сервером';
+}
+function askCode(){
+  sheet('<h3>Вход организатора</h3><div class="sub">Код доступа знает только организатор. С ним можно перемешивать и фиксировать составы, ставить уровни и менять список.</div><div class="fld"><input class="in" id="code" type="password" autocomplete="off" placeholder="Код (не меньше 6 символов)" maxlength="30"></div><div class="note" id="cmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="codeok">Войти</button></div><div class="links"><button class="lnk" data-act="codenew">Кода ещё нет? Создать с этим кодом</button></div>');
+}
+function codeVal(){var el=$('#code'),m=$('#cmsg'),v=el?el.value.trim():'';if(v.length<6){m.style.color='var(--bad)';m.textContent='Код — не меньше 6 символов';return null}m.style.color='var(--mut)';m.textContent='Проверяем…';return v}
+function afterLogin(){hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast('Вы вошли как организатор')}
+function adminSheet(){
+  sheet('<h3>Режим организатора</h3><div class="sub">Вы управляете составами для всех. Передайте код тому, кому доверяете.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Сменить код</button></div><div class="acts"><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button><button class="btn danger" data-act="adminout">Выйти</button></div>');
+}
+function myId(){try{var m=localStorage.getItem('gd.me');return m&&P(m)?m:null}catch(e){return null}}
+function meCard(){
+  var me=myId();
+  if(!me)return '<div class="card"><h3>Кто вы?</h3><div class="sub">Выберите себя — тогда сможете отметить, придёте ли вы.</div><div class="chips" style="margin-top:10px">'+S.players.map(function(p){return '<button class="pc" data-act="iam" data-id="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div><div class="links"><a class="lnk" href="?rate">Нет в списке — подать заявку</a></div></div>';
+  var on=S.cur.present.indexOf(me)>=0;
+  return '<div class="card me"><div class="ch" style="margin-bottom:6px"><h3>'+esc(nameOf(me))+'</h3><button class="lnk" data-act="notme">это не я</button></div>'+(on?'<div class="sub" style="margin-bottom:10px">Вы записаны на субботу ✅</div><button class="btn big" style="width:100%" data-act="me2">Не смогу — убрать меня</button>':'<div class="sub" style="margin-bottom:10px">Вас пока нет в списке «Кто придёт»</div><button class="btn primary big" style="width:100%" data-act="me2">✅ Я приду</button>')+'</div>';
+}
+function cloudPresent(id,on){if(!isAdmin())return;fbReq(on?'PUT':'DELETE','pub/present/'+id,on?true:undefined,true).catch(function(){})}
+function toPub(){
+  var pl={},ss={};
+  S.players.forEach(function(p,i){pl[p.id]={n:p.name,o:i,g:p.gk?1:0,b:p.newbie?1:0,m:p.games||0}});
+  S.sessions.forEach(function(x){ss[x.id]=x});
+  return{players:pl,rules:S.rules.length?S.rules:null,sessions:ss,cfg:{k:S.cfg.k,per:S.cfg.per,names:S.cfg.names,rs:S.cfg.rseed?1:0},date:S.cur.date,sid:S.cur.sid||null};
+}
+function schedulePush(){
+  if(RATE||!isAdmin()||!SY.ready)return;
+  SY.pend=true;clearTimeout(SY.t);SY.t=setTimeout(pushNow,500);
+}
+function pushNow(){
+  if(!isAdmin()||!SY.ready)return;
+  var body=toPub(),dp=SY.dirtyP,lv={},ro={};
+  if(dp){var pr={};S.cur.present.forEach(function(id){pr[id]=true});body.present=Object.keys(pr).length?pr:null}
+  S.players.forEach(function(p){lv[p.id]={l:Math.round((+p.lvl||3)*10)/10,a:Math.round((+p.adj||0)*100)/100};ro[p.id]=p.name});
+  SY.dirtyP=false;
+  Promise.all([fbReq('PATCH','pub',body,true),fbReq('PUT','priv/levels',lv,true),fbReq('PUT','roster',ro,true)]).then(function(){
+    SY.pend=false;SY.warned=false;
+  }).catch(function(e){
+    if(dp)SY.dirtyP=true;
+    if(!SY.warned){SY.warned=true;toast('Не удалось сохранить в общую базу — повторим')}
+    clearTimeout(SY.t);SY.t=setTimeout(pushNow,6000);
+  });
+}
+function arr(x){return Array.isArray(x)?x.filter(function(v){return v!=null}):(x&&typeof x==='object'?Object.keys(x).map(function(k){return x[k]}):[])}
+function busyUI(){var a=document.activeElement;return sheetOpen||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))}
+function adminDefaults(){
+  if(S.cfg.rseed)return;
+  var by={};S.players.forEach(function(p){by[p.name.toLowerCase()]=p});
+  var a=by['талғат']||by['талгат'],b=by['наурызбек'];
+  S.cfg.rseed=1;
+  if(a&&b){
+    a.gk=true;b.gk=true;
+    if(!S.rules.some(function(r){return (r.a===a.id&&r.b===b.id)||(r.a===b.id&&r.b===a.id)}))S.rules.push({a:a.id,b:b.id,type:'apart'});
+  }
+}
+function applyPub(pub,lv){
+  var adm=isAdmin();
+  if(SY.pend)return;
+  if(!pub||!pub.players){
+    if(adm&&!SY.ready){SY.ready=true;SY.dirtyP=true;adminDefaults();save();pushNow()}
+    return;
+  }
+  var sig=JSON.stringify([pub,lv,adm]);
+  if(sig===SY.sig&&(SY.ready||!adm))return;
+  var old={};S.players.forEach(function(p){old[p.id]=p});
+  var ids=Object.keys(pub.players).sort(function(a,b){return (pub.players[a].o||0)-(pub.players[b].o||0)});
+  var np=ids.map(function(id){
+    var c=pub.players[id],o=old[id],l=lv&&lv[id];
+    return{id:id,name:c.n,lvl:l?(+l.l||3):(adm&&!lv&&o&&o.lvl!=null?o.lvl:3),adj:l?(+l.a||0):(adm&&!lv&&o?+o.adj||0:0),gk:!!c.g,newbie:!!c.b,games:c.m||0,demo:false}
+  });
+  var ss=Object.keys(pub.sessions||{}).map(function(k){
+    var x=pub.sessions[k];
+    return{id:x.id||k,date:x.date,k:x.k,teams:arr(x.teams).map(arr),names:arr(x.names),pn:x.pn||{},games:arr(x.games)};
+  }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  SY.applying=true;
+  S.players=np;S.sessions=ss;S.rules=arr(pub.rules);
+  var c=pub.cfg||{};
+  if(c.k)S.cfg.k=+c.k;if(c.per)S.cfg.per=+c.per;
+  if(c.names)S.cfg.names=arr(c.names);
+  S.cfg.rseed=!!c.rs||S.cfg.rseed;
+  var have={};np.forEach(function(p){have[p.id]=1});
+  var pres=Object.keys(pub.present||{}).filter(function(id){return have[id]});
+  var presChanged=pres.slice().sort().join()!==S.cur.present.slice().sort().join();
+  S.cur.present=pres;
+  if(pub.date)S.cur.date=pub.date;
+  S.cur.sid=pub.sid&&ss.some(function(x){return x.id===pub.sid})?pub.sid:null;
+  if(S.cur.variants&&(presChanged||S.cur.sid))S.cur.variants=null;
+  SY.sig=sig;
+  if(adm&&!SY.ready){SY.ready=true;if(!S.cfg.rseed){adminDefaults();SY.applying=false;save();SY.applying=true}}
+  save();SY.applying=false;
+  if(busyUI())SY.late=true;else{SY.late=false;render()}
+}
+function pull(){
+  if(RATE||SY.pulling)return;
+  SY.pulling=true;
+  var p1=fetch(FB.db+'/pub.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).catch(function(){return null}):Promise.resolve(null);
+  Promise.all([p1,p2]).then(function(a){SY.pulling=false;applyPub(a[0],a[1])}).catch(function(){SY.pulling=false});
+}
+
 /* ---------- статистика ---------- */
 function attMap(){var m={};S.sessions.forEach(function(s){s.teams.forEach(function(t){t.forEach(function(id){m[id]=(m[id]||0)+1})})});return m}
 function teamTable(ses){
@@ -577,11 +700,18 @@ function vGame(){
   var date=ses?ses.date:S.cur.date;
   var h='<section class="hero"><div class="hk">'+(ses?'Игра':'Ближайшая игра')+'</div><div class="hd">'+fd(date)+'</div>'+
     '<div class="hrow"><div class="hn"><b>'+n+'</b><span>из '+target+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+hint+'</div></div></div>'+
-    (ses?'':'<label class="hdt">Дата <input type="date" value="'+date+'" data-act="date"></label>')+cd(date)+'<span class="sheen"></span></section>';
+    (ses||!isAdmin()?'':'<label class="hdt">Дата <input type="date" value="'+date+'" data-act="date"></label>')+cd(date)+'<span class="sheen"></span></section>';
 
   if(ses)return h+vLocked(ses);
   if(!S.players.length){
+    if(!isAdmin())return h+'<div class="card empty">'+ballSvg()+'<b>Список пока пуст</b>Организатор ещё не добавил игроков.</div>';
     return h+'<div class="card empty">'+ballSvg()+'<b>Пока нет игроков</b>Добавьте игроков — по одному или списком из WhatsApp.<br><button class="btn primary" data-act="tab" data-t="players">Добавить игроков</button></div>';
+  }
+  if(!isAdmin()){
+    var on0={};S.cur.present.forEach(function(id){on0[id]=1});var me0=myId();
+    h+=meCard();
+    h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><span class="sub">'+n+' из '+target+'</span></div>'+sorted().map(function(p,i){return '<div class="pr ro'+(on0[p.id]?' on':'')+(p.id===me0?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span></div>'}).join('')+'</div>';
+    return h+'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>';
   }
   var pl=sorted(),on={};S.cur.present.forEach(function(id){on[id]=1});
   h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><div class="mini"><button data-act="all">Все</button><button data-act="none">Сбросить</button></div></div>'+
@@ -621,7 +751,7 @@ function vVariants(){
    '<div class="note">После фиксации можно записывать счёт матчей</div>';
 }
 function gameRow(g,ses){
-  return '<div class="gm"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+'</span><span class="sc">'+g.sa+' : '+g.sb+'</span><span class="tn"><i class="dot" style="--tc:'+tcol(g.b)+'"></i>'+esc(tname(g.b,ses))+'</span><button class="xbtn" data-act="delgame" data-sid="'+ses.id+'" data-id="'+g.id+'" aria-label="Удалить матч">×</button></div>';
+  return '<div class="gm"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+'</span><span class="sc">'+g.sa+' : '+g.sb+'</span><span class="tn"><i class="dot" style="--tc:'+tcol(g.b)+'"></i>'+esc(tname(g.b,ses))+'</span>'+(isAdmin()?'<button class="xbtn" data-act="delgame" data-sid="'+ses.id+'" data-id="'+g.id+'" aria-label="Удалить матч">×</button>':'')+'</div>';
 }
 function tableHtml(ses){
   var rows=teamTable(ses);if(!ses.games.length)return '';
@@ -629,18 +759,30 @@ function tableHtml(ses){
     rows.map(function(r){return '<tr><td class="nm"><i class="dot" style="--tc:'+tcol(r.i)+';display:inline-block;margin-right:6px"></i>'+esc(tname(r.i,ses))+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td class="pt">'+r.pts+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
 function vLocked(ses){
-  var k=ses.teams.length,opts=ses.teams.map(function(_,i){return '<option value="'+i+'">'+esc(tname(i,ses))+'</option>'}).join('');
-  var last=ses.games[ses.games.length-1];
-  return '<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,false,ses)+
-   '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="newgame">Новая игра</button></div>'+
-   '<div class="sec">Матчи</div><div class="card"><div class="gf" id="gf"><select class="in" id="ga">'+opts+'</select><div class="sc"><input class="in" id="gsa" type="number" inputmode="numeric" min="0" max="99" value="0"><b>:</b><input class="in" id="gsb" type="number" inputmode="numeric" min="0" max="99" value="0"></div><select class="in" id="gb">'+opts+'</select></div>'+
-   '<button class="btn primary big gfb" data-act="addgame">Записать матч</button>'+
-   (ses.games.length?'<div style="margin-top:8px">'+ses.games.map(function(g){return gameRow(g,ses)}).join('')+'</div>':'<div class="note">Пока нет матчей. Выберите две команды и счёт.</div>')+'</div>'+
-   (ses.games.length?'<div class="card"><h3>Таблица субботы</h3>'+tableHtml(ses)+'</div>':'');
+  var adm=isAdmin(),opts=ses.teams.map(function(_,i){return '<option value="'+i+'">'+esc(tname(i,ses))+'</option>'}).join('');
+  var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,false,ses)+
+   '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
+   (adm?'<button class="btn" style="width:100%;margin-top:8px" data-act="newgame">Новая игра</button>':'');
+  if(adm||ses.games.length){
+    h+='<div class="sec">Матчи</div><div class="card">'+(adm?'<div class="gf" id="gf"><select class="in" id="ga">'+opts+'</select><div class="sc"><input class="in" id="gsa" type="number" inputmode="numeric" min="0" max="99" value="0"><b>:</b><input class="in" id="gsb" type="number" inputmode="numeric" min="0" max="99" value="0"></div><select class="in" id="gb">'+opts+'</select></div><button class="btn primary big gfb" data-act="addgame">Записать матч</button>':'')+
+     (ses.games.length?'<div style="margin-top:8px">'+ses.games.map(function(g){return gameRow(g,ses)}).join('')+'</div>':'<div class="note">Пока нет матчей. Выберите две команды и счёт.</div>')+'</div>'+
+     (ses.games.length?'<div class="card"><h3>Таблица субботы</h3>'+tableHtml(ses)+'</div>':'');
+  }
+  return h;
 }
 
 /* ---------- Игроки ---------- */
 function vPlayers(){
+  if(isAdmin())return vPlayersAdmin();
+  var list=sorted(),att=attMap();
+  var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div></div>';
+  if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Организатор ещё не добавил игроков.</div>';
+  return h+'<div class="card list">'+list.map(function(p,idx){
+    var sub=['суббот: '+(att[p.id]||0)];if(p.gk)sub.push('🧤 вратарь');
+    return '<div class="row"><span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b><small>'+sub.join(' · ')+'</small></span></div>';
+  }).join('')+'</div>';
+}
+function vPlayersAdmin(){
   var att=attMap(),list=sorted();
   var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+
    '<form class="addf" data-form="add"><input class="in" name="name" placeholder="Имя нового игрока" maxlength="30" autocomplete="off"><button class="btn primary">Добавить</button></form>'+
@@ -708,17 +850,23 @@ function vStats(){
 
 /* ---------- Ещё ---------- */
 function vMore(){
+  if(isAdmin())return vMoreAdmin();
+  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки видит только организатор, и только в среднем.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
+   '<div class="card"><h3>Организатор</h3><div class="sub">Перемешивать и фиксировать составы может только тот, у кого есть код.</div><button class="btn" style="margin-top:8px" data-act="lockbtn">🔒 Вход по коду</button></div>'+
+   '<div class="card"><details class="how"><summary>Как делим на команды</summary><ul><li>Перебираем сотни случайных разбиений и дотягиваем их обменами игроков, пока средний уровень команд не станет почти равным.</li><li>Сильные и слабые игроки, вратари и новички распределяются поровну.</li><li>Уровни игроков никому не показываются — в составах только имена.</li></ul></details></div>'+
+   '<div class="foot">GameDay</div>';
+}
+function vMoreAdmin(){
   var c=S.cfg,h='';
   h+='<div class="card"><h3>Формат игры</h3>'+
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
    '<div class="names">'+TEAM.slice(0,c.k).map(function(t,i){return '<label><i class="dot" style="--tc:'+tcol(i)+'"></i><input class="in" data-name="'+i+'" value="'+esc(c.names[i]||t.n)+'" maxlength="16"></label>'}).join('')+'</div></div>';
-  if(!unlocked)h+='<div class="card"><h3>Режим организатора</h3><div class="sub">Уровни игроков, оценки от группы и публикация списка — только для организатора.</div><button class="btn" data-act="lockbtn">🔒 Открыть</button></div>';
-  else h+='<div class="card"><h3>Уровни игроков</h3><div class="sub">Видны только вам и только после кода. В составах и в WhatsApp уровней нет — только имена.</div>'+
-   '<div class="setrow"><div>Код доступа<small>'+(c.pin?'Установлен':'Не задан — уровни открываются одной кнопкой')+'</small></div><div class="tg">'+
-   (c.pin?'<button data-act="pinchange">Сменить</button><button data-act="pinoff">Убрать</button>':'<button data-act="pinset">Задать</button>')+'</div></div>'+
+  h+='<div class="card"><h3>Режим организатора</h3><div class="sub">Всё, что вы меняете, сразу видят все: список, «кто придёт», зафиксированные составы и счёт. Уровни видите только вы — и тот, кому передадите код.</div>'+
+   '<div class="setrow"><div>Уровни игроков<small>'+(hideLv?'скрыты на этом экране':'видны на этом экране')+'</small></div><div class="tg"><button data-act="lvtoggle">'+(hideLv?'Показать':'Скрыть')+'</button></div></div>'+
+   '<div class="setrow"><div>Код доступа<small>можно передать другому организатору</small></div><div class="tg"><button data-act="codechg">Сменить</button></div></div>'+
    '<div class="sub" style="margin-top:6px">Новички получают средний уровень и разводятся по разным командам; после нескольких игр алгоритм сам подстраивает «форму» по результатам.</div></div>';
-  if(unlocked)h+=crowdCard();
+  h+=crowdCard();
   h+='<div class="card"><h3>Резервная копия</h3><div class="sub">Данные хранятся только на этом устройстве. Сохраняйте копию раз в месяц или перед сменой телефона. В файле лежат уровни — не отправляйте его в общий чат.</div>'+
    '<div class="acts"><button class="btn" data-act="export">Скачать файл</button><button class="btn" data-act="exportcopy">Скопировать</button></div>'+
    '<label class="btn" style="width:100%">Загрузить из файла<input type="file" accept="application/json,.json" data-file="import" hidden></label></div>';
@@ -728,7 +876,6 @@ function vMore(){
    '<li>Из почти одинаково честных разбиений выбираем одно случайное — поэтому состав каждый раз новый, но ровный.</li>'+
    '<li>Пары, игравшие вместе в прошлый раз, по возможности разводим. Правила «вместе / не вместе» соблюдаются.</li>'+
    '<li>Если вас не устроило — нажмите «Перемешать» или поменяйте двух игроков вручную.</li></ul></details></div>';
-  h+='<div class="card"><h3>Данные</h3><div class="acts"><button class="btn" data-act="demo">Загрузить пример</button><button class="btn danger" data-act="wipe">Очистить всё</button></div></div>';
   return h+'<div class="foot">GameDay · данные на этом устройстве</div>';
 }
 
@@ -739,9 +886,8 @@ function suHtml(){
   return '<div style="margin:6px 0 4px">'+SU.map(function(x){return '<div class="rule"><b>'+esc(x.name)+'</b><span class="x" style="display:flex;gap:6px"><button class="btn primary sm" data-act="suok" data-id="'+x.id+'">Добавить</button><button class="btn danger sm" data-act="suno" data-id="'+x.id+'">Отклонить</button></span></div>'}).join('')+'</div>';
 }
 function crowdCard(){
-  var signed=!!FA.refresh,ready=0,h='<div class="card"><h3>Оценки от группы</h3><div class="sub">Каждый игрок сам оценивает остальных по ссылке. Вы видите только среднее — и только когда оценили минимум 3 человека.</div>';
-  h+='<div class="setrow"><div>Вход организатора<small>'+(signed?esc(FA.email||'выполнен'):'не выполнен')+'</small></div><div class="tg">'+(signed?'<button data-act="fbout">Выйти</button>':'<button data-act="fbsign">Войти</button>')+'</div></div>';
-  h+='<div class="acts"><button class="btn" data-act="fbpub"'+(signed&&S.players.length?'':' disabled')+'>1. Опубликовать игроков</button><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>2. Загрузить оценки</button></div><div class="acts"><button class="btn" data-act="fbsu"'+(signed?'':' disabled')+'>3. Заявки новых игроков'+(SU&&SU.length?' ('+SU.length+')':'')+'</button></div>'+suHtml();
+  var signed=isAdmin(),ready=0,h='<div class="card"><h3>Оценки от группы</h3><div class="sub">Каждый игрок сам оценивает остальных по ссылке. Вы видите только среднее — и только когда оценили минимум 3 человека.</div>';
+  h+='<div class="acts"><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>1. Загрузить оценки</button></div><div class="acts"><button class="btn" data-act="fbsu"'+(signed?'':' disabled')+'>2. Заявки новых игроков'+(SU&&SU.length?' ('+SU.length+')':'')+'</button></div>'+suHtml();
   h+='<div class="acts"><button class="btn wa" data-act="rwa">Ссылку в WhatsApp</button><button class="btn" data-act="rcopy">Скопировать ссылку</button></div>';
   if(S.crowdAt){
     var rows=S.players.map(function(p){var c=S.crowd[p.id];return{p:p,avg:c?c.avg:0,n:c?c.n:0}});
@@ -752,7 +898,7 @@ function crowdCard(){
       h+='<div class="tw cr"><table><thead><tr><th>Игрок</th><th>Среднее</th><th>Оценок</th></tr></thead><tbody>'+rows.map(function(r){
         return '<tr><td class="nm">'+esc(r.p.name)+'</td><td class="pt">'+(r.n>=3?r.avg.toFixed(1):'—')+'</td><td>'+r.n+'</td></tr>';
       }).join('')+'</tbody></table></div>';
-    }else h+='<div class="note">Чтобы увидеть средние, откройте «🔒 Уровни» в шапке.</div>';
+    }else h+='<div class="note">Чтобы увидеть средние, нажмите «Показать» в блоке «Режим организатора».</div>';
     h+='<button class="btn primary big" style="margin-top:10px" data-act="fbapply"'+(ready?'':' disabled')+'>Применить к уровням ('+ready+')</button>';
   }
   return h+'</div>';
@@ -761,7 +907,8 @@ function crowdCard(){
 function render(){
   var tabs=[['game','Суббота'],['players','Игроки'],['stats','Таблица'],['more','Ещё']];
   $('#nav .bx').innerHTML=tabs.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[t[0]]+'</svg>'+t[1]+'</button>'}).join('');
-  $('#lockbtn').innerHTML=unlocked?'🔓 Уровни видны':'🔒 Уровни скрыты';
+  unlocked=isAdmin()&&!hideLv;
+  $('#lockbtn').innerHTML=!isAdmin()?'🔒 Вход':(hideLv?'🔓 Организатор · уровни скрыты':'🔓 Организатор');
   $('#view').innerHTML=tab==='game'?vGame():tab==='players'?vPlayers():tab==='stats'?vStats():vMore();
 }
 
@@ -811,9 +958,9 @@ var A={
   tab:function(el){tab=el.dataset.t;window.scrollTo(0,0);render()},
   closesheet:function(){closeSheet()},
   date:function(el){if(el.value){S.cur.date=el.value;S.cur.variants=null;commit()}},
-  tog:function(el){var id=el.dataset.id,i=S.cur.present.indexOf(id);if(i<0)S.cur.present.push(id);else S.cur.present.splice(i,1);S.cur.variants=null;S.cur.sel=null;commit();if(S.cur.present.length===S.cfg.k*S.cfg.per&&i<0)confetti()},
-  all:function(){S.cur.present=S.players.map(function(p){return p.id});S.cur.variants=null;commit()},
-  none:function(){S.cur.present=[];S.cur.variants=null;S.cur.sel=null;commit()},
+  tog:function(el){var id=el.dataset.id,i=S.cur.present.indexOf(id);if(i<0)S.cur.present.push(id);else S.cur.present.splice(i,1);cloudPresent(id,i<0);S.cur.variants=null;S.cur.sel=null;commit();if(S.cur.present.length===S.cfg.k*S.cfg.per&&i<0)confetti()},
+  all:function(){SY.dirtyP=true;S.cur.present=S.players.map(function(p){return p.id});S.cur.variants=null;commit()},
+  none:function(){SY.dirtyP=true;S.cur.present=[];S.cur.variants=null;S.cur.sel=null;commit()},
   split:function(){
     var pl=presentPlayers();
     var r=B.split(pl,{k:S.cfg.k,rules:S.rules,prev:lastTeams(),variants:1,restarts:500,tol:.3});
@@ -864,7 +1011,7 @@ var A={
     var ses={id:uid(),date:S.cur.date,k:S.cfg.k,teams:v.teams.map(function(t){return t.slice()}),names:S.cfg.names.slice(0,S.cfg.k),pn:pn,games:[]};
     S.sessions.push(ses);S.cur.sid=ses.id;S.cur.variants=null;S.cur.sel=null;commit();toast('Составы зафиксированы');
   },
-  newgame:function(){S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
+  newgame:function(){SY.dirtyP=true;S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
   addgame:function(){
     var ses=SES(S.cur.sid);if(!ses)return;
     var a=+$('#ga').value,b=+$('#gb').value,sa=parseInt($('#gsa').value,10),sb=parseInt($('#gsb').value,10);
@@ -884,11 +1031,25 @@ var A={
     S.sessions=S.sessions.filter(function(s){return s!==ses});if(S.cur.sid===ses.id)S.cur.sid=null;commit();
   },
   range:function(el){statRange=el.dataset.r;render()},
-  lockbtn:function(){if(unlocked){unlocked=false;render()}else A.unlock()},
-  unlock:function(){
-    if(!S.cfg.pin){unlocked=true;render();return}
-    askPin('Введите код',function(ok){if(ok){unlocked=true;closeSheet();render()}});
+  lockbtn:function(){if(isAdmin())adminSheet();else askCode()},
+  codeok:function(){var v=codeVal();if(!v)return;adminLogin(v).then(afterLogin).catch(function(e){var m=$('#cmsg');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}})},
+  codenew:function(){var v=codeVal();if(!v)return;adminCreate(v).then(function(){afterLogin();toast('Код создан. Запомните его — восстановить нельзя')}).catch(function(e){var m=$('#cmsg');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}})},
+  codechg:function(){closeSheet();setTimeout(function(){sheet('<h3>Новый код</h3><div class="sub">После смены прежний код перестанет работать — у всех, кому вы его передавали.</div><div class="fld"><input class="in" id="code" type="password" autocomplete="off" placeholder="Новый код (не меньше 6 символов)" maxlength="30"></div><div class="note" id="cmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="codechgok">Сохранить</button></div>')},240)},
+  codechgok:function(){var v=codeVal();if(!v)return;adminChange(v).then(function(){closeSheet();toast('Код изменён')}).catch(function(e){var m=$('#cmsg');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}})},
+  lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
+  adminout:function(){closeSheet();adminOut();render();toast('Вы вышли')},
+  cloudpush:function(){if(!confirm('Записать данные с этого устройства в общую базу? То, что там сейчас, будет заменено.'))return;closeSheet();SY.ready=true;SY.dirtyP=true;pushNow();toast('Данные записаны в общую базу')},
+  iam:function(el){try{localStorage.setItem('gd.me',el.dataset.id)}catch(e){}render()},
+  notme:function(){try{localStorage.removeItem('gd.me')}catch(e){}render()},
+  me2:function(){
+    var id=myId();if(!id)return;var i=S.cur.present.indexOf(id),on=i<0;
+    if(on)S.cur.present.push(id);else S.cur.present.splice(i,1);
+    SY.applying=true;save();SY.applying=false;render();if(on)confetti();
+    fbReq(on?'PUT':'DELETE','pub/present/'+id,on?true:undefined).catch(function(){
+      var j=S.cur.present.indexOf(id);if(on&&j>=0)S.cur.present.splice(j,1);if(!on&&j<0)S.cur.present.push(id);render();toast('Нет связи — отметка не сохранилась');
+    });
   },
+  unlock2:function(el){var id=el.dataset.id;hideLv=false;closeSheet();setTimeout(function(){render();A.pedit({dataset:{id:id}})},240)},
   bulk:function(){sheet('<h3>Список игроков</h3><div class="sub" style="margin-bottom:8px">Вставьте список из WhatsApp — по одному имени в строке. Номера, точки и смайлики уберём сами, перед добавлением вы всё проверите.</div><textarea class="in" id="bulkt" placeholder="1. Айбек\n2. Данияр\n3. Ерлан"></textarea><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="bulknext">Далее</button></div>')},
   bulknext:function(){
     var have={};S.players.forEach(function(p){have[p.name.toLowerCase()]=1});
@@ -930,23 +1091,6 @@ var A={
   delrule:function(el){S.rules.splice(+el.dataset.i,1);S.cur.variants=null;commit()},
   k:function(el){S.cfg.k=+el.dataset.n;S.cur.variants=null;commit()},
   per:function(el){S.cfg.per=Math.max(3,Math.min(11,S.cfg.per+(+el.dataset.d)));commit()},
-  pinset:function(){
-    sheet('<h3>Код доступа</h3><div class="sub">Нужен, чтобы никто, взяв ваш телефон, не увидел уровни. Это защита от случайного взгляда, не от взлома.</div><div class="fld"><label>Новый код (4–12 цифр)</label><input class="in" id="pin1" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div><div class="fld"><label>Повторите</label><input class="in" id="pin2" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div><div class="note" id="pinmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="pinsave">Сохранить</button></div>');
-  },
-  pinsave:function(){
-    var a=$('#pin1').value,b=$('#pin2').value,m=$('#pinmsg');
-    if(!/^\d{4,12}$/.test(a)){m.textContent='Код — от 4 до 12 цифр';return}
-    if(a!==b){m.textContent='Коды не совпадают';return}
-    var salt=b64e(crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(16)):new Uint8Array(16).map(function(){return Math.random()*256}));
-    pinHash(a,salt).then(function(h){S.cfg.pin={s:salt,h:h};unlocked=false;closeSheet();commit();toast('Код сохранён. Не забудьте его — восстановить нельзя')});
-  },
-  pinchange:function(){askPin('Введите текущий код',function(ok){if(ok){closeSheet();setTimeout(A.pinset,240)}})},
-  pinoff:function(){askPin('Введите код, чтобы убрать',function(ok){if(ok){S.cfg.pin=null;closeSheet();commit();toast('Код убран')}})},
-  pinok:function(){
-    var v=$('#pin').value,m=$('#pinmsg'),cb=askPin.cb;
-    if(!S.cfg.pin)return;
-    pinHash(v,S.cfg.pin.s).then(function(h){if(h===S.cfg.pin.h)cb(true);else{m.style.color='var(--bad)';m.textContent='Неверный код';$('#pin').value=''}});
-  },
   export:function(){
     var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='gameday-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();
@@ -955,22 +1099,6 @@ var A={
   exportcopy:function(){copyText(JSON.stringify(S)).then(function(ok){toast(ok?'Копия в буфере обмена':'Не удалось скопировать')})},
   demo:function(){if(S.players.length&&!confirm('Заменить текущие данные примером?'))return;demo();tab='game';commit();toast('Загружен пример: 15 игроков')},
   wipe:function(){if(!confirm('Удалить игроков, историю и настройки? Это нельзя отменить.'))return;if(!confirm('Точно очистить всё?'))return;S=blank();unlocked=false;tab='game';commit()}
-};
-A.fbsign=function(){
-  sheet('<h3>Вход организатора</h3><div class="sub">Почта и пароль, которые вы создали в Firebase → Authentication.</div><div class="fld"><label>Почта</label><input class="in" id="fbe" type="email" autocomplete="username" value="'+esc(FA.email||'')+'"></div><div class="fld"><label>Пароль</label><input class="in" id="fbp" type="password" autocomplete="current-password"></div>'+(fbKey()?'':'<div class="fld"><label>Web API Key (Firebase → Project settings → General)</label><input class="in" id="fbk" autocomplete="off"></div>')+'<div class="note" id="fbmsg" style="color:var(--bad)"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="fbgo">Войти</button></div>');
-};
-A.fbgo=function(){
-  var em=$('#fbe').value.trim(),pw=$('#fbp').value,m=$('#fbmsg'),k=$('#fbk');
-  if(k){var kv=k.value.trim();if(kv)FA.key=kv}
-  if(!fbKey()){m.textContent='Введите Web API Key';return}
-  if(!em||!pw){m.textContent='Введите почту и пароль';return}
-  m.style.color='var(--mut)';m.textContent='Входим…';
-  fbSignIn(em,pw).then(function(){closeSheet();render();toast('Вход выполнен')}).catch(function(e){m.style.color='var(--bad)';m.textContent=fbErr(e);if(/API key/i.test(String(e&&e.message))){delete FA.key;faSave()}});
-};
-A.fbout=function(){FA={key:FA.key,email:FA.email};faSave();render();toast('Вы вышли')};
-A.fbpub=function(){
-  var r={};S.players.forEach(function(p){r[p.id]=p.name});
-  fbReq('PUT','roster',r,true).then(function(){toast('Опубликовано игроков: '+S.players.length+'. Можно слать ссылку')}).catch(function(e){toast(fbErr(e))});
 };
 A.fbpull=function(){
   fbReq('GET','ratings',undefined,true).then(function(d){
@@ -1066,27 +1194,31 @@ A.rskip=function(el){
   fbReq('DELETE','ratings/'+RS.me+'/'+id).catch(function(){RS.my[id]=prev;rateSaveLocal();rateRender();toast('Нет связи — не удалось убрать оценку')});
 };
 
+var AA={};'date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
   if(el.tagName==='INPUT')return;
+  if(AA[el.dataset.act]&&!isAdmin()){toast('Только для организатора');return}
   f(el,e);
 });
 document.addEventListener('change',function(e){
   var el=e.target;
+  if(el.dataset&&(el.dataset.act==='date'||el.dataset.name!=null||el.dataset.file==='import')&&!isAdmin()){toast('Только для организатора');return}
   if(el.dataset&&el.dataset.act==='date'){A.date(el);return}
   if(el.dataset&&el.dataset.name!=null){var i=+el.dataset.name,v=el.value.trim()||TEAM[i].n;S.cfg.names[i]=v;save();return}
   if(el.dataset&&el.dataset.file==='import'&&el.files&&el.files[0]){
     var rd=new FileReader();rd.onload=function(){
       try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.players))throw 0;
         if(!confirm('Заменить текущие данные копией из файла ('+j.players.length+' игроков)?'))return;
-        S=merge(blank(),j);S.v=1;unlocked=false;commit();toast('Данные загружены');
+        S=merge(blank(),j);S.v=1;SY.dirtyP=true;commit();toast('Данные загружены');
       }catch(err){toast('Это не файл копии GameDay')}
     };rd.readAsText(el.files[0]);el.value='';
   }
 });
 document.addEventListener('submit',function(e){
   var f=e.target.dataset.form;if(!f)return;e.preventDefault();
+  if(!isAdmin()){toast('Только для организатора');return}
   if(f==='add'){
     var inp=e.target.elements.name,nm=inp.value.trim().replace(/\s+/g,' ');
     if(nm.length<2){toast('Введите имя');return}
@@ -1102,28 +1234,20 @@ document.addEventListener('submit',function(e){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&sheetOpen)closeSheet();
-  if(e.key==='Enter'&&sheetOpen&&e.target.id==='pin'){A.pinok()}
-  if(e.key==='Enter'&&sheetOpen&&(e.target.id==='fbp'||e.target.id==='fbk')){A.fbgo()}
+  if(e.key==='Enter'&&sheetOpen&&e.target.id==='code'){var b=$('[data-act=codeok],[data-act=codechgok]');if(b)b.click()}
 });
 
 /* заставка: один раз за сессию */
 try{sessionStorage.setItem('gd.intro','1')}catch(e){}
 setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},4800);
 
-/* стартовый список игроков (один раз на устройстве) */
-var SEED_NAMES=['Талғат','Даурен Елбаев ХанАта','Абыл Сноу','Данияр','Диас','Нұрым','Нұрболат','Мерей','Наурызбек','Бауыржан','Ибрагим','Арман'];
-(function(){
-  if(RATE)return;var K='gameday.seed';
-  try{if(localStorage.getItem(K)==='1')return;localStorage.setItem(K,'1')}catch(e){return}
-  S.players=S.players.filter(function(p){return !p.demo});
-  addPlayers(SEED_NAMES);
-  var keep={};S.players.forEach(function(p){keep[p.id]=1});
-  S.cur.present=S.cur.present.filter(function(id){return keep[id]});S.cur.variants=null;
-  if(!S.cur.present.length){var by={};S.players.forEach(function(p){by[p.name]=p.id});S.cur.present=SEED_NAMES.map(function(n){return by[n]}).filter(Boolean)}
-  save();
-})();
-
-if(RATE)rateStart();else render();
+if(FA.refresh&&!FA.admin){FA={key:FA.key};faSave()}
+if(RATE)rateStart();else{
+  render();pull();
+  setInterval(function(){if(!document.hidden){if(SY.late&&!busyUI()){SY.late=false;render()}pull()}},10000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+  if(isAdmin())fbToken().catch(function(e){if(/TOKEN|REFRESH|USER_|INVALID/i.test(String(e&&e.message))){FA={key:FA.key};faSave();render()}});
+}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>

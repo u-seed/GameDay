@@ -2,12 +2,26 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "pub": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
+      "present": {
+        "$id": {
+          ".write": "root.child('pub/players').hasChild($id)",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "priv": {
+      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
+      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'"
+    },
     "roster": {
       ".read": true,
-      ".write": "auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'"
+      ".write": "auth != null && auth.token.email === 'gd-admin@gameday.app'"
     },
     "ratings": {
-      ".read": "auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'",
+      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
       "$rater": {
         "$target": {
           ".write": true,
@@ -16,9 +30,9 @@
       }
     },
     "signup": {
-      ".read": "auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'",
+      ".read": "auth != null && auth.token.email === 'gd-admin@gameday.app'",
       "$id": {
-        ".write": "!data.exists() || auth.uid === 'NIH1PCLr5paRKi6BV5FFDADW0sl2'",
+        ".write": "!data.exists() || (auth != null && auth.token.email === 'gd-admin@gameday.app')",
         ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30"
       }
     }
