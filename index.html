@@ -126,6 +126,9 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .lvbig button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
 .pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
 .ordr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.ordr span{width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}.ordr em{font-style:normal;color:var(--dim);padding:0 3px}
+.gmseg{margin:0 0 10px}.gmseg button{flex:1}
+.fill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}.fill small{display:block;font-weight:700;margin-bottom:4px}.pl.bor{opacity:.85;border-style:dashed}.pl.bor i{font-style:normal;color:var(--mut);font-size:11px}
+.sepoff{padding:10px 8px 2px;font-weight:700}
 .fakesel{text-align:left;color:var(--mut);font-weight:700;background:var(--card)}
 .khan{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.khan:first-child{border-top:0}.khan b{min-width:54px}.khan span{flex:1;font-weight:700}.khan i{color:var(--mut);font-weight:500}.btn.sm,.in.sm{padding:6px 10px;font-size:13px;min-height:0;border-radius:10px}
 .turn{margin-top:10px;font-size:15px}.pc.ro{opacity:.75;pointer-events:none}.card.mode{margin-top:10px}.draft .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -782,6 +785,13 @@ function pull(){
 /* ---------- выбор ханами ---------- */
 var dsel=1;
 var DSCH={1:['1 · 2 · 3, потом снова 1 · 2 · 3','Обычный порядок по кругу.'],2:['1 · 2 · 3, потом 3 · 2 · 1','«Змейка»: после третьего снова выбирает третий, затем второй и первый.'],3:['1·2·3, 3·2·1, 2·1·3, 3·1·2 …','Порядок каждый круг меняется, чтобы никому не доставался вечный первый выбор.']};
+function dschT(sch,k){
+  if(k===3)return DSCH[sch];
+  var rs=draftOrder(sch,k,k*4),rd=[];
+  for(var r=0;r<4;r++)rd.push(rs.slice(r*k,r*k+k).map(function(x){return x+1}).join('·'));
+  var t=sch===1?rd[0]+', потом снова '+rd[0]:sch===2?rd[0]+', потом '+rd[1]:rd.join(', ')+' …';
+  return[t,DSCH[sch][1].replace(/третий/g,'последний').replace(/второй и первый/g,'и так далее')];
+}
 function dv(o,i){return o==null?null:(o[i]!=null?o[i]:null)}
 function draftOrder(sch,k,count){
   var out=[],r=0,base=[],i;for(i=0;i<k;i++)base.push(i);
@@ -810,7 +820,7 @@ function draftState(){
 function draftHtml(){
   var ds=draftState();if(!ds)return '';
   var me=myId(),adm=isAdmin(),k=S.cfg.k,sch=ds.d.s||1;
-  var h='<div class="card draft"><div class="ch" style="margin-bottom:4px"><h3>👑 Выбор ханами</h3><span class="chip">схема '+sch+'</span></div><div class="sub">'+DSCH[sch][0]+'</div><div style="margin-top:10px">';
+  var h='<div class="card draft"><div class="ch" style="margin-bottom:4px"><h3>👑 Выбор ханами</h3><span class="chip">схема '+sch+'</span></div><div class="sub">'+dschT(sch,k)[0]+'</div><div style="margin-top:10px">';
   ds.ks.forEach(function(id,i){
     var mine=me&&ds.present.indexOf(me)>=0&&ds.ks.indexOf(me)<0;
     h+='<div class="khan"><b style="color:'+tcol(i)+'">Хан '+(i+1)+'</b><span>'+(id?esc(nameOf(id)):'<i>свободно</i>')+'</span>'+
@@ -887,7 +897,8 @@ function meBox(){
   if(me)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> <button class="lnk" data-act="notme">это не я</button></div><button class="btn primary big" style="width:100%;margin-top:8px" data-act="me2">✅ Я приду на '+d+'</button></div>'+fb;
   return '<div class="card meb"><button class="btn primary big" style="width:100%" data-act="join">✅ Я приду на '+d+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите себя из списка или добавьте, если вы новичок</div></div>'+friendBox();
 }
-var friendMode=false;
+var friendMode=false,gmT=0;
+function gmv(){return isAdmin()?(S.cfg.k===2?2:3):(gmT||(S.cfg.k===2?2:3))}
 function friendBox(){return '<div class="card meb fr"><button class="btn primary big" style="width:100%" data-act="friend">👥 Записать друга на '+fdShort(S.cur.date)+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите из списка, а если его там нет — добавьте новичком</div></div>'}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
 function vGame(){
@@ -915,15 +926,16 @@ function vGame(){
     if(draftState())h+=draftHtml();
     h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто едет</h3><span class="sub">'+(free>0?'ещё '+plural(free,'место','места','мест'):(free===0?'полный состав':'есть запасные'))+'</span></div>'+
       (going.length?going.map(function(p,i){return '<div class="pr on ro'+(p.id===me0?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span></div>'}).join(''):'<div class="note">Пока никто не записался. Будьте первым!</div>')+'</div>';
-    return h+(draftState()?'':modeHtml(false,n,k)+'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
+    return h+(draftState()?'':modeHtml(false,n,gmv())+'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
   }
-  var pl=sorted(),on={};S.cur.present.forEach(function(id){on[id]=1});
+  var on={};S.cur.present.forEach(function(id){on[id]=1});
+  var pl0=sorted(),pl=pl0.filter(function(p){return on[p.id]}).concat(pl0.filter(function(p){return !on[p.id]})),nOn=pl0.filter(function(p){return on[p.id]}).length;
   h+=meBox();
   h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><div class="mini"><button data-act="all">Все</button><button data-act="none">Сбросить</button></div></div>'+
-    pl.map(function(p,i){return '<button class="pr'+(on[p.id]?' on':'')+'" data-act="tog" data-id="'+p.id+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.gk?' <i>🧤</i>':'')+(B.isNewbie(p)?' <i>🆕</i>':'')+'</span><span class="ck">✓</span></button>'}).join('')+'</div>';
+    pl.map(function(p,i){return (i===nOn&&nOn>0&&nOn<pl.length?'<div class="sub sepoff">Ещё не откликнулись</div>':'')+'<button class="pr'+(on[p.id]?' on':'')+'" data-act="tog" data-id="'+p.id+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.gk?' <i>🧤</i>':'')+(B.isNewbie(p)?' <i>🆕</i>':'')+'</span><span class="ck">✓</span></button>'}).join('')+'</div>';
   var ds=draftState();
   if(ds)return h+draftHtml()+(S.cur.variants?vVariants():'');
-  h+=modeHtml(true,n,k);
+  h+=modeHtml(true,n,gmv());
   if(!S.cur.variants)h+='<div class="note">Состав каждый раз получается разным, но силы команд — ровные</div>';
   return h+vVariants();
 }
@@ -934,29 +946,51 @@ function draftPreview(sch,k){
   return h;
 }
 function modeHtml(adm,n,k){
-  return '<div class="sec">Как делим на команды</div>'+
-    '<div class="card mode"><h3>👑 Выбор ханами</h3><div class="sub">Три хана сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
+  var dt=dschT(dsel,k);
+  return '<div class="sec">Как играем</div><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Сыграем в '+m+' команды</button>'}).join('')+'</div>'+
+    '<div class="card mode"><h3>👑 Выбор ханами · '+k+' '+(k===2?'хана':'хана')+'</h3><div class="sub">'+(k===2?'Два хана':'Три хана')+' сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
     '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
-    '<div class="sub" style="margin-bottom:10px"><b>'+DSCH[dsel][0]+'</b><br>'+DSCH[dsel][1]+'</div>'+
+    '<div class="sub" style="margin-bottom:10px"><b>'+dt[0]+'</b><br>'+dt[1]+'</div>'+
     (adm?'':draftPreview(dsel,k))+
     '<button class="btn big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
-    '<div class="card mode"><h3>⚖️ Автоперемешка</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.</div>'+
-    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
+    '<div class="card mode"><h3>⚖️ Автоперемешка · '+k+' команды</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.'+(k===3?' Если в команде меньше игроков, чем нужно, недостающие добираются из двух других команд.':' Все игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
+    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' команды</button></div>';
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
 
 function lvTag(id){return unlocked&&P(id)?' <em class="lvt">'+lvB(id)+'</em>':''}
 function tStat(t){var sm=0,c=0;t.forEach(function(id){var p=P(id);if(p){sm+=B.eff(p);c++}});return c?'ср. <b class="avg">'+(sm/c).toFixed(2)+'</b> · Σ '+sm.toFixed(1):''}
+function fillPlan(teams){
+  var per=S.cfg.per;if(teams.length!==3)return null;
+  var need=teams.map(function(t){return Math.max(0,per-t.length)});
+  if(!need[0]&&!need[1]&&!need[2])return null;
+  var plan=[[],[],[]];
+  for(var i=0;i<3;i++){if(!need[i])continue;
+    for(var j=0;j<3;j++){if(j===i)continue;
+      var z=3-i-j,pool=teams[z].filter(function(id){var p=P(id);return !(p&&p.gk)}).concat(teams[z].filter(function(id){var p=P(id);return p&&p.gk}));
+      if(!pool.length)continue;
+      var st=i<j?0:need[j],ids=[];
+      for(var m=0;m<need[i]&&m<pool.length;m++)ids.push(pool[(st+m)%pool.length]);
+      plan[i].push({opp:j,from:z,ids:ids});
+    }}
+  return plan;
+}
+function fillHtml(plan,i,ses){
+  if(!plan||!plan[i].length)return '';
+  return plan[i].map(function(f){
+    return '<div class="fill"><small>Против «'+esc(tname(f.opp,ses))+'» добавляются:</small>'+f.ids.map(function(id){return '<span class="pl bor">– '+esc(nameOf(id,ses))+' <i>('+esc(tname(f.from,ses))+')</i></span>'}).join('')+'</div>';
+  }).join('');
+}
 var revealNow=false;
 function teamsHtml(teams,edit,ses){
-  var rv=!ses&&revealNow;revealNow=false;var q=0;
+  var rv=!ses&&revealNow;revealNow=false;var q=0,plan=fillPlan(teams);
   return teams.map(function(t,i){
     return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b><span>'+(unlocked&&!ses?tStat(t)+' · ':'')+plural(t.length,'игрок','игрока','игроков')+'</span></div><div class="tp">'+
       t.map(function(id){
         var p=P(id),extra=(p&&p.gk?' <i>🧤</i>':'');
         if(edit)return '<button class="pl'+(S.cur.sel===id?' sel':'')+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+' data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+extra+lvTag(id)+'</button>';
         return '<span class="pl'+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+'>'+esc(nameOf(id,ses))+extra+lvTag(id)+'</span>';
-      }).join('')+'</div></div>';
+      }).join('')+'</div>'+fillHtml(plan,i,ses)+'</div>';
   }).join('');
 }
 function balInfo(v){var e=B.evaluate(presentPlayers(),v.teams,{rules:S.rules});return e?'разница средних уровней: '+e.spread.toFixed(2):''}
@@ -968,6 +1002,7 @@ function vVariants(){
    (vs.length>1?'<div class="seg">'+vs.map(function(x,i){return '<button class="'+(i===S.cur.vi?'on':'')+'" data-act="vi" data-i="'+i+'">Вариант '+(i+1)+'</button>'}).join('')+'</div>':'')+
    '<div class="balrow"><span class="chip '+(v.grade==='uneven'?'w':'g')+'">Баланс: '+v.label+'</span><span class="sub">'+(unlocked?balInfo(v):'уровни игроков не показываются')+'</span></div>'+
    teamsHtml(v.teams,true)+
+   (fillPlan(v.teams)?'<div class="hintline">В неполных командах недостающие игроки добираются из других команд — они подписаны через дефис.</div>':'')+
    '<div class="hintline">Нажмите на двух игроков из разных команд — они поменяются местами.</div>'+
    '<div class="acts"><button class="btn" data-act="split">🔀 Перемешать</button><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
    '<button class="btn primary big" data-act="lock">✓ Зафиксировать составы</button>'+
@@ -1165,7 +1200,7 @@ function vMore(){
    '<div class="foot">GameDay</div>';
 }
 function vMoreAdmin(){
-  var c=S.cfg,h='';
+  var c=S.cfg,h='<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>никто не увидит</b> — всё <b style="color:var(--bad)">анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>';
   h+='<div class="card"><h3>Формат игры</h3>'+
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
@@ -1226,9 +1261,17 @@ function render(){
 function shareText(){
   var ses=S.cur.sid?SES(S.cur.sid):null,teams,date;
   if(ses){teams=ses.teams;date=ses.date}else{teams=S.cur.variants[S.cur.vi].teams;date=S.cur.date}
-  var l=['⚽ Футбол, '+fd(date)+' — составы',''];
-  teams.forEach(function(t,i){l.push(TEAM[i].e+' '+tname(i,ses)+': '+t.map(function(id){return nameOf(id,ses)}).join(', '))});
-  return l.join('\n');
+  var l=['⚽ Футбол, '+fd(date)+' — составы',''],plan=fillPlan(teams);
+  teams.forEach(function(t,i){
+    l.push(TEAM[i].e+' '+tname(i,ses)+' ('+t.length+'):');
+    t.forEach(function(id,j){l.push((j+1)+'. '+nameOf(id,ses))});
+    if(plan)plan[i].forEach(function(f){
+      l.push('   Против '+TEAM[f.opp].e+' '+tname(f.opp,ses)+' добавляются:');
+      f.ids.forEach(function(id){l.push('   – '+nameOf(id,ses)+' ('+tname(f.from,ses)+')')});
+    });
+    l.push('');
+  });
+  return l.join('\n').replace(/\n+$/,'');
 }
 function revertGame(g,ses){
   var ids=ses.teams[g.a].concat(ses.teams[g.b]);
@@ -1323,6 +1366,11 @@ var A={
   },
   newgame:function(){SY.dirtyP=true;if(S.cur.draft)draftW('draft',undefined,true);S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
   needcode:function(){toast('Это может делать только тот, у кого есть код доступа. Запросите код у владельца')},
+  gmode:function(el){
+    var n=+el.dataset.n;
+    if(isAdmin()){if(S.cfg.k!==n){S.cfg.k=n;S.cur.variants=null;S.cur.sel=null;commit()}}
+    else{gmT=n;render()}
+  },
   stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
   gnew:function(){
