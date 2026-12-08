@@ -1086,14 +1086,19 @@ function tableText(ses){
   if(sc.length){l.push('','⚽ Бомбардиры:');sc.forEach(function(r){l.push('• '+r.name+' — '+r.n)})}
   return l.join('\n');
 }
+function statSes(){
+  var s0=SES(stSid)||SES(S.cur.sid);if(s0)return s0;
+  var k=S.cfg.k,t=[];for(var i=0;i<k;i++)t.push([]);
+  return{id:'',date:S.cur.date,k:k,teams:t,names:S.cfg.names,pn:{},games:[]};
+}
 function vStats(){
   var all=S.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
-  if(!all.length)return '<div class="card empty">'+ballSvg()+'<b>Таблица появится после фиксации составов</b>Зафиксируйте составы на вкладке «Суббота» — здесь откроется лига из ваших команд: счёт матчей, очки и бомбардиры.<br><button class="btn primary" data-act="tab" data-t="game">К субботе</button></div>';
-  var ses=SES(stSid)||SES(S.cur.sid)||all[all.length-1];
-  var live=ses.id===S.cur.sid,gs=ses.games,goals=gs.reduce(function(a,g){return a+g.sa+g.sb},0);
+  var ses=statSes(),pend=!ses.id;
+  var live=ses.id&&ses.id===S.cur.sid,gs=ses.games,goals=gs.reduce(function(a,g){return a+g.sa+g.sb},0);
   var h='<div class="stH"><div><div class="stT">Лига субботы '+(live?'<span class="chip live">● идёт игра</span>':'')+'</div><div class="sub" style="margin:0">'+fd(ses.date)+'</div></div></div>';
-  if(all.length>1)h+='<div class="seg" style="margin-bottom:12px">'+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div>';
-  h+='<button class="btn big goal" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
+  if(all.length)h+='<div class="seg" style="margin-bottom:12px">'+(S.cur.sid?'':'<button class="'+(pend?'on':'')+'" data-act="stses" data-id="">'+fd(S.cur.date,1)+' · ближайшая</button>')+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div>';
+  h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
+  if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b></div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
   h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
@@ -1318,11 +1323,11 @@ var A={
   },
   newgame:function(){SY.dirtyP=true;if(S.cur.draft)draftW('draft',undefined,true);S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
   needcode:function(){toast('Это может делать только тот, у кого есть код доступа. Запросите код у владельца')},
-  stses:function(el){stSid=el.dataset.id;render()},
+  stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
   gnew:function(){
-    var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(!ses)return;
-    var k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
+    var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
+    stSid=ses.id;var k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
     ses.games.forEach(function(g){var key=Math.min(g.a,g.b)+'-'+Math.max(g.a,g.b);cnt[key]=(cnt[key]||0)+1});
     for(i=0;i<k;i++)for(j=i+1;j<k;j++){var c=cnt[i+'-'+j]||0;if(c<bv){bv=c;best=[i,j]}}
     GS={id:null,sid:ses.id,a:best[0],b:best[1],sa:0,sb:0,g:{}};gsOpen();
@@ -1360,8 +1365,8 @@ var A={
     if(isOwner()&&learn())schedulePush();
     save();render();gameW(ses.id,g,true);
   },
-  twa:function(){var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(ses)window.open('https://wa.me/?text='+encodeURIComponent(tableText(ses)),'_blank')},
-  tcopy:function(){var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(ses)copyText(tableText(ses)).then(function(ok){toast(ok?'Таблица скопирована — вставьте в группу':'Не удалось скопировать')})},
+  twa:function(){var ses=statSes();if(ses.id)window.open('https://wa.me/?text='+encodeURIComponent(tableText(ses)),'_blank')},
+  tcopy:function(){var ses=statSes();if(ses.id)copyText(tableText(ses)).then(function(ok){toast(ok?'Таблица скопирована — вставьте в группу':'Не удалось скопировать')})},
   unfix:function(){
     var ses=SES(S.cur.sid);if(!ses)return;
     if(!confirm('Отменить фиксацию? Составы и записанные матчи этой игры будут удалены, и можно делить заново.'))return;
