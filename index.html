@@ -125,6 +125,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .lvbig b{font-size:34px;min-width:84px;text-align:center}
 .lvbig button{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
 .pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
+.ordr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.ordr span{width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}.ordr em{font-style:normal;color:var(--dim);padding:0 3px}
 .khan{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.khan:first-child{border-top:0}.khan b{min-width:54px}.khan span{flex:1;font-weight:700}.khan i{color:var(--mut);font-weight:500}.btn.sm,.in.sm{padding:6px 10px;font-size:13px;min-height:0;border-radius:10px}
 .turn{margin-top:10px;font-size:15px}.pc.ro{opacity:.75;pointer-events:none}.card.mode{margin-top:10px}.draft .chips{display:flex;flex-wrap:wrap;gap:8px}
 .team .tp{flex-direction:column;flex-wrap:nowrap;gap:6px}.team .pl{display:flex;width:100%;border-radius:10px;padding:8px 12px}.team .pl .lvt{margin-left:auto}
@@ -897,11 +898,18 @@ function vGame(){
   if(!S.cur.variants)h+='<div class="note">Состав каждый раз получается разным, но силы команд — ровные</div>';
   return h+vVariants();
 }
+function draftPreview(sch,k){
+  var ord=draftOrder(sch,k,Math.min(9,k*3)),h='<div class="dprev"><div class="sub" style="margin:12px 0 6px"><b>Так проходит выбор</b> — пример, кнопки здесь не нажимаются</div><div class="card draft" style="margin:0"><div class="ch" style="margin-bottom:4px"><h3>👑 Выбор ханами</h3><span class="chip">схема '+sch+'</span></div><div>';
+  for(var i=0;i<k;i++)h+='<div class="khan"><b style="color:'+tcol(i)+'">Хан '+(i+1)+'</b><span><i>свободно</i></span><select class="in sm" disabled><option>назначить…</option></select></div>';
+  h+='</div><div class="note">Ждём всех ханов. Организатор назначает ханов, или хан сам нажимает «Я — хан».</div><div class="sub" style="margin-top:8px">Дальше ханы по очереди выбирают игроков. Порядок выбора:</div><div class="ordr">'+ord.map(function(t,j){return '<span style="background:'+tcol(t)+'">'+(t+1)+'</span>'+((j+1)%k===0&&j<ord.length-1?'<em>|</em>':'')}).join('')+'<em>…</em></div></div></div>';
+  return h;
+}
 function modeHtml(adm,n,k){
   return '<div class="sec">Как делим на команды</div>'+
     '<div class="card mode"><h3>👑 Выбор ханами</h3><div class="sub">Три хана сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
-    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="'+(adm?'dscheme':'needcode')+'" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
     '<div class="sub" style="margin-bottom:10px"><b>'+DSCH[dsel][0]+'</b><br>'+DSCH[dsel][1]+'</div>'+
+    (adm?'':draftPreview(dsel,k))+
     '<button class="btn big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
     '<div class="card mode"><h3>⚖️ Автоперемешка</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.</div>'+
     '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
@@ -1117,7 +1125,7 @@ function gsOpen(){
 /* ---------- Ещё ---------- */
 function vMore(){
   if(isAdmin())return vMoreAdmin();
-  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки видит только организатор, и только в среднем.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
+  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>никто не увидит</b> — всё <b>анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
    '<div class="card"><h3>Организатор</h3><div class="sub">Перемешивать и фиксировать составы может только тот, у кого есть код.</div><button class="btn" style="margin-top:8px" data-act="lockbtn">🔒 Вход по коду</button></div>'+
    '<div class="card"><details class="how"><summary>Как делим на команды</summary><ul><li>Перебираем сотни случайных разбиений и дотягиваем их обменами игроков, пока средний уровень команд не станет почти равным.</li><li>Сильные и слабые игроки, вратари и новички распределяются поровну.</li><li>Уровни игроков никому не показываются — в составах только имена.</li></ul></details></div>'+
    '<div class="foot">GameDay</div>';
@@ -1487,7 +1495,7 @@ A.suno=function(el){
   var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
   fbReq('DELETE','signup/'+x.id,undefined,true).then(function(){SU=SU.filter(function(z){return z!==x});render();toast('Заявка отклонена')}).catch(function(e){toast(fbErr(e))});
 };
-A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Ваши оценки другие игроки не увидят:\n'+rateUrl()),'_blank')};
+A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Оценки анонимные — никто не увидит, кто как оценил:\n'+rateUrl()),'_blank')};
 A.rcopy=function(){copyText(rateUrl()).then(function(ok){toast(ok?'Ссылка скопирована':'Не удалось скопировать')})};
 
 /* --- страница игрока: ?rate --- */
@@ -1553,7 +1561,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'unfix dscheme draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
