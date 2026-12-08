@@ -549,7 +549,7 @@ function fbToken(){
 function fbReq(method,path,body,auth){
   return (auth?fbToken():Promise.resolve(null)).then(function(t){
     return fetch(FB.db+'/'+path+'.json'+(t?'?auth='+encodeURIComponent(t):''),{method:method,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
-  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' '+method+' '+path);return r.json()});
+  }).then(function(r){if(!r.ok){if(auth&&r.status===401&&isAdmin()&&!isOwner())helperLocked();throw new Error('HTTP '+r.status+' '+method+' '+path)}return r.json()});
 }
 function fbErr(e){
   var m=String(e&&e.message||e);
@@ -598,7 +598,14 @@ function helperSet(code){
     return authCall('signInWithPassword',{email:HELPER_EMAIL,password:codePw(old),returnSecureToken:true}).then(function(j){
       return authCall('update',{idToken:j.idToken,password:codePw(code),returnSecureToken:false});
     });
-  }).then(function(){return fbReq('PUT','priv/hc',code,true)});
+  }).then(function(){return fbReq('PUT','priv/hc',code,true)}).then(function(){return fbReq('PUT','priv/hexp',nextSunMs(),true)});
+}
+function nextSunMs(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+(7-d.getDay()));return d.getTime()}
+var hLock=false;
+function helperLocked(){
+  if(hLock||!isAdmin()||isOwner())return;hLock=true;
+  adminOut();render();toast('Этот код уже не действует. Запросите новый у владельца');
+  setTimeout(function(){hLock=false},3000);
 }
 function lastSun(){var d=new Date();d.setDate(d.getDate()-d.getDay());return iso(d)}
 var HC=null,OWC=0;
@@ -606,9 +613,10 @@ function rnd4(){var a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(e){
 function ownerWeekly(){
   if(!isOwner()||!SY.ready)return;var now=Date.now();if(now-OWC<60000)return;OWC=now;
   var ls=lastSun();
-  Promise.all([fbReq('GET','priv/hw',undefined,true),fbReq('GET','priv/hc',undefined,true)]).then(function(r){
-    var had=HC;HC=r[1];
-    if(r[0]==null||r[1]==null)return fbReq('PUT','priv/hw',ls,true);
+  Promise.all([fbReq('GET','priv/hw',undefined,true),fbReq('GET','priv/hc',undefined,true),fbReq('GET','priv/hexp',undefined,true)]).then(function(r){
+    HC=r[1];
+    if(r[1]==null||r[0]==null){return (r[0]==null?fbReq('PUT','priv/hw',ls,true):Promise.resolve()).then(function(){return r[1]!=null&&r[2]!==nextSunMs()?fbReq('PUT','priv/hexp',nextSunMs(),true):null})}
+    if(r[0]===ls&&r[2]!==nextSunMs())return fbReq('PUT','priv/hexp',nextSunMs(),true);
     if(r[0]<ls){var c=rnd4();return helperSet(c).then(function(){HC=c;return fbReq('PUT','priv/hw',ls,true)}).then(function(){toast('Новая неделя — новый код помощника: '+c)})}
   }).then(function(){if(tab==='more'&&!busyUI())render()}).catch(function(){});
 }
@@ -638,7 +646,7 @@ function codeSheet(title,sub,go,extra){
 function askCode(){codeSheet('Вход','Введите код из 4 цифр — вход произойдёт сам.','codeok','<div class="links"><button class="lnk" data-act="codenew">Кода ещё нет? Создать (владелец)</button></div>')}
 function codeVal(){var el=$('#code'),m=$('#cmsg'),v=el?el.value.trim():'';if(!/^\d{4}$/.test(v)){m.style.color='var(--bad)';m.textContent='Нужно 4 цифры';return null}m.style.color='var(--mut)';m.textContent='Проверяем…';return v}
 function codeFail(e){var m=$('#cmsg'),el=$('#code');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}if(el){el.focus();try{el.select()}catch(x){}}}
-function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave()}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как помощник')}
+function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave();fbReq('PUT','pub/hp',Date.now(),true).catch(function(){})}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как помощник')}
 function adminSheet(){
   if(!isOwner()){sheet('<h3>Режим помощника</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков видит только владелец.</div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');return}
   sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Помощникам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код помощника</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');

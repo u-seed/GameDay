@@ -4,7 +4,7 @@
     ".write": false,
     "pub": {
       ".read": true,
-      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
+      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || (auth.token.email === 'gd-helper@gameday.app' && now < root.child('priv/hexp').val()))",
       "players": {
         "$id": {
           ".write": "!data.exists()",
@@ -40,7 +40,7 @@
       ".read": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
       ".write": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
       "levels": {
-        ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')"
+        ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || (auth.token.email === 'gd-helper@gameday.app' && now < root.child('priv/hexp').val()))"
       }
     },
     "roster": {
@@ -49,7 +49,7 @@
         ".write": "!data.exists()",
         ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"
       },
-      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')"
+      ".write": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || (auth.token.email === 'gd-helper@gameday.app' && now < root.child('priv/hexp').val()))"
     },
     "ratings": {
       ".read": "auth != null && auth.token.email === 'gd-owner@gameday.app'",
@@ -61,9 +61,9 @@
       }
     },
     "signup": {
-      ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app')",
+      ".read": "auth != null && (auth.token.email === 'gd-owner@gameday.app' || (auth.token.email === 'gd-helper@gameday.app' && now < root.child('priv/hexp').val()))",
       "$id": {
-        ".write": "!data.exists() || (auth != null && (auth.token.email === 'gd-owner@gameday.app' || auth.token.email === 'gd-helper@gameday.app'))",
+        ".write": "!data.exists() || (auth != null && (auth.token.email === 'gd-owner@gameday.app' || (auth.token.email === 'gd-helper@gameday.app' && now < root.child('priv/hexp').val())))",
         ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 30"
       }
     }
