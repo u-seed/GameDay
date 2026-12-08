@@ -487,6 +487,7 @@ function commit(){save();render()}
 function P(id){return S.players.find(function(p){return p.id===id})}
 function SES(id){return S.sessions.find(function(s){return s.id===id})}
 function sorted(){return S.players.slice()}
+function byPresence(){var on={};S.cur.present.forEach(function(id){on[id]=1});var a=sorted();return a.filter(function(p){return on[p.id]}).concat(a.filter(function(p){return !on[p.id]}))}
 function nameOf(id,ses){var p=P(id);return p?p.name:(ses&&ses.pn&&ses.pn[id])||'(удалён)'}
 function tname(i,ses){return (ses&&ses.names&&ses.names[i])||S.cfg.names[i]||TEAM[i].n}
 function tcol(i){return 'var(--t'+i+')'}
@@ -946,10 +947,11 @@ function draftPreview(sch,k){
   return h;
 }
 function modeHtml(adm,n,k){
+  if(k===2&&dsel===3)dsel=2;
   var dt=dschT(dsel,k);
   return '<div class="sec">Как играем</div><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Сыграем в '+m+' команды</button>'}).join('')+'</div>'+
     '<div class="card mode"><h3>👑 Выбор ханами · '+k+' '+(k===2?'хана':'хана')+'</h3><div class="sub">'+(k===2?'Два хана':'Три хана')+' сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
-    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+    '<div class="seg" style="margin:10px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
     '<div class="sub" style="margin-bottom:10px"><b>'+dt[0]+'</b><br>'+dt[1]+'</div>'+
     (adm?'':draftPreview(dsel,k))+
     '<button class="btn big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
@@ -1040,7 +1042,7 @@ function vLocked(ses){
 /* ---------- Игроки ---------- */
 function vPlayers(){
   if(isAdmin())return vPlayersAdmin();
-  var list=sorted(),att=attMap(),me=myId(),going=me&&S.cur.present.indexOf(me)>=0,pend='';
+  var list=byPresence(),att=attMap(),me=myId(),going=me&&S.cur.present.indexOf(me)>=0,pend='';
   try{pend=localStorage.getItem('gd.reqd')||''}catch(e){}
   var h=meBox();
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Организатор ещё не добавил игроков.</div>';
@@ -1051,18 +1053,18 @@ function vPlayers(){
   }).join('')+'</div>';
 }
 function vPlayersAdmin(){
-  var att=attMap(),list=sorted();
+  var att=attMap(),list0=sorted(),list=byPresence(),onP={};S.cur.present.forEach(function(id){onP[id]=1});
   var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+
    '<form class="addf" data-form="add"><input class="in" name="name" placeholder="Имя нового игрока" maxlength="30" autocomplete="off"><button class="btn primary">Добавить</button></form>'+
    '<div class="links"><button class="lnk" data-act="bulk">Вставить список из WhatsApp</button></div></div>';
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Добавьте игроков выше или вставьте список целиком.</div>';
   h+='<div class="card list">'+list.map(function(p,idx){
-    var sub=[];sub.push('сыграл '+plural(att[p.id]||0,'субботу','субботы','суббот'));if(p.gk)sub.push('🧤 вратарь');if(B.isNewbie(p))sub.push('🆕 новичок');
+    var sub=[];if(onP[p.id])sub.push('✅ едет');sub.push('сыграл '+plural(att[p.id]||0,'субботу','субботы','суббот'));if(p.gk)sub.push('🧤 вратарь');if(B.isNewbie(p))sub.push('🆕 новичок');
     var e=B.eff(p),right=unlocked?'<em class="lv">'+e.toFixed(1)+'</em>':'<span class="lk">•••</span>';
     return '<button class="row" data-act="pedit" data-id="'+p.id+'"><span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b><small>'+sub.join(' · ')+'</small></span><span class="rr">'+right+'</span></button>';
   }).join('')+'</div>';
-  var opts=list.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('');
-  var opts2=list.map(function(p,i){return '<option value="'+p.id+'"'+(i===1?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
+  var opts=list0.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join('');
+  var opts2=list0.map(function(p,i){return '<option value="'+p.id+'"'+(i===1?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
   h+='<div class="card"><h3>Пары</h3><div class="sub">Правила учитываются при делении на команды</div>'+
     (S.rules.length?'<div style="margin-top:6px">'+S.rules.map(function(r,i){
       return '<div class="rule"><span>'+esc(nameOf(r.a))+'</span><span class="chip '+(r.type==='apart'?'b':'g')+'">'+(r.type==='apart'?'не вместе':'вместе')+'</span><span>'+esc(nameOf(r.b))+'</span><button class="xbtn x" data-act="delrule" data-i="'+i+'" aria-label="Удалить правило">×</button></div>';
@@ -1436,7 +1438,7 @@ var A={
   lockbtn:function(){if(isAdmin())adminSheet();else askCode()},
   signup:function(){tab='players';window.scrollTo(0,0);render()},
   dscheme:function(el){dsel=+el.dataset.s;render()},
-  draftstart:function(){var n=S.cur.present.length;if(n<S.cfg.k){toast('Нужно хотя бы '+S.cfg.k+' игрока');return}S.cur.draft={a:1,s:dsel};S.cur.variants=null;render();draftW('draft',{a:1,s:dsel},true)},
+  draftstart:function(){if(S.cfg.k===2&&dsel===3)dsel=2;var n=S.cur.present.length;if(n<S.cfg.k){toast('Нужно хотя бы '+S.cfg.k+' игрока');return}S.cur.draft={a:1,s:dsel};S.cur.variants=null;render();draftW('draft',{a:1,s:dsel},true)},
   draftreset:function(){if(!confirm('Сбросить выбор ханами?'))return;S.cur.draft=null;render();draftW('draft',undefined,true)},
   draftundo:function(){var ds=draftState();if(!ds||!ds.ps.length)return;var i=ds.ps.length-1;delete S.cur.draft.p[i];render();draftW('draft/p/'+i,undefined,true)},
   draftclaim:function(el){var ds=draftState(),me=myId(),i=+el.dataset.slot;if(!ds||!me||ds.ks[i]||ds.ks.indexOf(me)>=0)return;S.cur.draft.k=S.cur.draft.k||{};S.cur.draft.k[i]=me;render();draftW('draft/k/'+i,me)},
