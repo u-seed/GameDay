@@ -217,6 +217,59 @@ details.ses summary small{margin-left:auto;color:var(--mut);font-weight:600}
 .gm{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;font-weight:700}
 .gm .sc{margin:0 auto;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gm .tn{display:flex;align-items:center;gap:6px;min-width:0}
+/* ---- лига ---- */
+.stH{margin:6px 0 10px}.stT{font-size:22px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip.live{background:var(--badbg);color:var(--bad);animation:lv 1.4s infinite}
+@keyframes lv{50%{opacity:.45}}
+.btn.goal{background:linear-gradient(135deg,#f0c35a,#e0912a);border:0;color:#2a1a00;font-size:16px;padding:14px;border-radius:16px;box-shadow:0 8px 20px -10px rgba(224,145,42,.8)}
+.champ{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--tc),color-mix(in srgb,var(--tc) 45%,#0b1d16));box-shadow:var(--sh);position:relative;overflow:hidden}
+.champ::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4s infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.champ .cup{font-size:34px}.champ small{display:block;opacity:.85;font-weight:700;font-size:12px}.champ b{font-size:20px}
+.champ .cp{margin-left:auto;text-align:center;font-size:30px;font-weight:800;line-height:1}.champ .cp small{font-size:11px}
+.lg{margin-top:8px}
+.lh,.lr{display:grid;grid-template-columns:24px minmax(0,1fr) 20px 20px 20px 20px 42px 32px;align-items:center;gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.lh{font-size:11px;font-weight:800;color:var(--mut);padding:0 6px 6px;text-transform:uppercase}
+.lr{padding:10px 6px;margin-bottom:6px;border-radius:14px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--tc) 9%,var(--card));border-left:5px solid var(--tc)}
+.lr.lead{background:linear-gradient(90deg,color-mix(in srgb,var(--gold2) 30%,var(--card)),color-mix(in srgb,var(--tc) 9%,var(--card)))}
+.lh .ln,.lr .ln{text-align:left;min-width:0}.lr .ln b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .po,.lh .po{font-size:17px;font-weight:800;color:var(--ink)}.lr .po{background:var(--tc);color:#fff;border-radius:9px;padding:3px 0}
+.lr .rk{font-size:16px}
+.fm{display:flex;gap:3px;margin-top:3px}.fm i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.fm i.w{background:#1fa971}.fm i.l{background:#d1432f}.fm i.d{background:#e0a82b}
+.legend2{font-size:11.5px;color:var(--mut);margin-top:6px}
+.tl4{grid-template-columns:repeat(4,1fr)}
+.tile.t-a{background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 22%,var(--card)),var(--card))}
+.tile.t-b{background:linear-gradient(160deg,color-mix(in srgb,var(--c3) 26%,var(--card)),var(--card))}
+.tile.t-c{background:linear-gradient(160deg,color-mix(in srgb,var(--c2) 22%,var(--card)),var(--card))}
+.tile.t-d{background:linear-gradient(160deg,color-mix(in srgb,var(--c0) 24%,var(--card)),var(--card))}
+.awards{display:grid;gap:8px;margin:0 0 14px}
+.aw{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--sh)}
+.aw i{grid-row:1/3;font-style:normal;font-size:24px;text-align:center}.aw span{font-size:11.5px;color:var(--mut);font-weight:700}.aw b{font-size:14.5px}
+.gmc{padding:11px 0;border-top:1px solid var(--line)}
+.gmt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:700;font-size:14.5px}
+.gmt .tn{display:flex;align-items:center;gap:6px;min-width:0}.gmt .tn.r{justify-content:flex-end;text-align:right}
+.gsc{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:var(--seg);border-radius:12px;padding:2px 12px}
+.gsc i{font-style:normal;color:var(--dim)}.gsc b.w{color:var(--em)}
+.gsl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12.5px;color:var(--mut);font-weight:600}
+.gsl::before{content:"⚽"}.gsl span{display:inline-flex;align-items:center;gap:5px}.gsl .dot{width:8px;height:8px}
+.gact{display:flex;gap:8px;margin-top:8px}
+.bomb{margin-top:8px}.bo{display:grid;grid-template-columns:30px minmax(0,1.3fr) minmax(0,1fr) 28px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.bo:first-child{border-top:0}.bo .bn{font-weight:700;display:flex;flex-direction:column;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bo .bn small{color:var(--mut);font-weight:600;font-size:11px}
+.bo .bb{height:10px;border-radius:6px;background:var(--seg);overflow:hidden}.bo .bb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--tc),color-mix(in srgb,var(--tc) 60%,#fff))}
+.bo b{text-align:right;font-size:17px}
+details.dcard summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}details.dcard summary::-webkit-details-marker{display:none}details.dcard summary small{margin-left:auto;color:var(--mut)}
+.gl{font-weight:800;font-size:13px;margin:14px 0 6px;color:var(--mut)}
+.gtb{display:flex;gap:6px;flex-wrap:wrap}.gt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--ink)}
+.gt.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}.gt:disabled{opacity:.35}
+.gbig{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px}.gcol{font-size:32px;font-weight:800;color:var(--dim)}
+.gc{flex:1;text-align:center;border-radius:16px;padding:8px;background:color-mix(in srgb,var(--tc) 14%,var(--card));border:2px solid var(--tc)}
+.gc small{display:block;font-weight:800;font-size:12px;margin-bottom:4px}.gc div{display:flex;align-items:center;justify-content:space-between}
+.gc b{font-size:38px;font-variant-numeric:tabular-nums}.gc button{width:44px;height:44px;border-radius:50%;border:0;background:var(--tc);color:#fff;font-size:26px;font-weight:800}
+.gpl{display:flex;flex-wrap:wrap;gap:6px}.gpw{display:inline-flex;align-items:center;gap:2px}
+.gp{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-weight:700;color:var(--ink)}
+.gp.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.gm1{border:0;background:var(--badbg);color:var(--bad);width:28px;height:28px;border-radius:50%;font-weight:800;font-size:18px;line-height:1}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--tc);flex:none}
 .gf{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
 .gf .sc{display:flex;gap:10px;align-items:center;justify-content:center;grid-column:1/-1;order:3}
@@ -407,7 +460,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function plural(n,a,b,c){var m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:(m>=2&&m<=4&&(h<12||h>14)?b:c))}
 
 /* ---------- состояние ---------- */
-function blank(){return{v:1,players:[],rules:[],sessions:[],crowd:{},crowdAt:null,raters:0,
+function blank(){return{v:1,players:[],rules:[],sessions:[],cnt:{},crowd:{},crowdAt:null,raters:0,
   cur:{date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null},
   cfg:{k:3,per:5,names:TEAM.map(function(t){return t.n}),pin:null}}}
 function merge(b,j){
@@ -419,7 +472,7 @@ function merge(b,j){
   return o;
 }
 function load(){try{var j=JSON.parse(localStorage.getItem(LS));return j&&j.v===1?merge(blank(),j):blank()}catch(e){return blank()}}
-var S=load(),tab='game',unlocked=false,statRange='all',sheetOpen=false;
+var S=load(),tab='game',unlocked=false,statRange='all',sheetOpen=false,stSid=null,topRange='ses',GS=null;
 var SY={t:0,pend:false,dirtyP:false,ready:false,applying:false,sig:'',late:false,warned:false};
 var hideLv=false;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Не удалось сохранить: нет места в памяти')}if(!SY.applying)schedulePush()}
@@ -576,7 +629,7 @@ function cloudPresent(id,on){if(!isAdmin())return;fbReq(on?'PUT':'DELETE','pub/p
 function toPub(){
   var pl={},ss={};
   S.players.forEach(function(p,i){pl[p.id]={n:p.name,o:i,g:p.gk?1:0,b:p.newbie?1:0,m:p.games||0}});
-  S.sessions.forEach(function(x){ss[x.id]=x});
+  S.sessions.forEach(function(x){var c=Object.assign({},x);c.games=x.games.filter(function(g){return !g.t});ss[x.id]=c});
   return{players:pl,rules:S.rules.length?S.rules:null,sessions:ss,cfg:{k:S.cfg.k,per:S.cfg.per,names:S.cfg.names,rs:S.cfg.rseed?1:0},date:S.cur.date,sid:S.cur.sid||null};
 }
 function schedulePush(){
@@ -611,14 +664,14 @@ function adminDefaults(){
     if(!S.rules.some(function(r){return (r.a===a.id&&r.b===b.id)||(r.a===b.id&&r.b===a.id)}))S.rules.push({a:a.id,b:b.id,type:'apart'});
   }
 }
-function applyPub(pub,lv){
+function applyPub(pub,lv,cnt){
   var adm=isAdmin();
   if(SY.pend)return;
   if(!pub||!pub.players){
     if(adm&&!SY.ready){SY.ready=true;SY.dirtyP=true;adminDefaults();save();pushNow()}
     return;
   }
-  var sig=JSON.stringify([pub,lv,adm]);
+  var sig=JSON.stringify([pub,lv,adm,cnt]);
   if(sig===SY.sig&&(SY.ready||!adm))return;
   var old={};S.players.forEach(function(p){old[p.id]=p});
   var ids=Object.keys(pub.players).sort(function(a,b){return (pub.players[a].o||0)-(pub.players[b].o||0)});
@@ -628,7 +681,11 @@ function applyPub(pub,lv){
   });
   var ss=Object.keys(pub.sessions||{}).map(function(k){
     var x=pub.sessions[k];
-    return{id:x.id||k,date:x.date,k:x.k,teams:arr(x.teams).map(arr),names:arr(x.names),pn:x.pn||{},games:arr(x.games)};
+    var gm=(pub.games||{})[k]||{},by={};
+    arr(x.games).forEach(function(g){if(g.id)by[g.id]=g});
+    Object.keys(gm).forEach(function(id){var q=gm[id];if(q)by[id]={id:id,a:+q.a,b:+q.b,sa:+q.sa,sb:+q.sb,g:q.g||{},t:+q.t||0}});
+    var gl=Object.keys(by).map(function(id){return by[id]}).sort(function(u,v){return (u.t||0)-(v.t||0)});
+    return{id:x.id||k,date:x.date,k:x.k,teams:arr(x.teams).map(arr),names:arr(x.names),pn:x.pn||{},games:gl};
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   SY.applying=true;
   S.players=np;S.sessions=ss;S.rules=arr(pub.rules);
@@ -647,8 +704,37 @@ function applyPub(pub,lv){
   if(S.cur.variants&&(presChanged||S.cur.sid))S.cur.variants=null;
   SY.sig=sig;
   if(adm&&!SY.ready){SY.ready=true;if(!S.cfg.rseed){adminDefaults();SY.applying=false;save();SY.applying=true}}
+  var lc=false;
+  if(isOwner()&&cnt!==undefined){S.cnt=cnt||{};SY.cntOk=true;lc=learn()}
   save();SY.applying=false;
+  if(lc)schedulePush();
   if(busyUI())SY.late=true;else{SY.late=false;render()}
+}
+function r4(x){return Math.round(x*1e4)/1e4}
+function learn(){
+  if(!isOwner()||!SY.cntOk)return false;
+  var ch=false,cur={},all=[];
+  S.sessions.forEach(function(se){se.games.forEach(function(g){cur[g.id]=g;if(!g.d)all.push({s:se,g:g})})});
+  Object.keys(S.cnt).forEach(function(id){
+    var c=S.cnt[id],g=cur[id];
+    if(g&&!g.d&&g.a===c.a&&g.b===c.b&&g.sa===c.sa&&g.sb===c.sb)return;
+    Object.keys(c.d||{}).forEach(function(pid){var p=P(pid);if(p){p.adj=r4((p.adj||0)-c.d[pid]);p.games=Math.max(0,(p.games||0)-1)}});
+    delete S.cnt[id];ch=true;
+  });
+  all.sort(function(x,y){return x.s.date<y.s.date?-1:x.s.date>y.s.date?1:(x.g.t||0)-(y.g.t||0)});
+  all.forEach(function(x){
+    var g=x.g;if(S.cnt[g.id])return;
+    var ta=x.s.teams[g.a],tb=x.s.teams[g.b];if(!ta||!tb)return;
+    var d=B.resultDeltas(S.players,ta,tb,g.sa,g.sb),dd={};
+    ta.concat(tb).forEach(function(id){var p=P(id);if(!p)return;dd[id]=d[id]||0;p.adj=r4((p.adj||0)+dd[id]);p.games=(p.games||0)+1});
+    S.cnt[g.id]={a:g.a,b:g.b,sa:g.sa,sb:g.sb,d:dd,p:Object.keys(dd)};ch=true;
+  });
+  if(ch)fbReq('PUT','priv/cnt',S.cnt,true).catch(function(){});
+  return ch;
+}
+function gameW(sid,g,del){
+  var path='pub/games/'+sid+'/'+g.id;
+  return (del?fbReq('DELETE',path,undefined,isAdmin()):fbReq('PUT',path,{a:g.a,b:g.b,sa:g.sa,sb:g.sb,g:g.g||{},t:g.t},isAdmin())).then(function(){SY.sig='';pull()}).catch(function(){toast('Нет связи — счёт не сохранился')});
 }
 function rollover(){
   var d=nextSat(),au=isAdmin();
@@ -660,7 +746,8 @@ function pull(){
   SY.pulling=true;
   var p1=fetch(FB.db+'/pub.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
   var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).catch(function(){return null}):Promise.resolve(null);
-  Promise.all([p1,p2]).then(function(a){SY.pulling=false;applyPub(a[0],a[1])}).catch(function(){SY.pulling=false});
+  var p3=isOwner()?fbReq('GET','priv/cnt',undefined,true).then(function(x){return x||{}}).catch(function(){return undefined}):Promise.resolve(undefined);
+  Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;applyPub(a[0],a[1],a[2])}).catch(function(){SY.pulling=false});
 }
 
 
@@ -720,10 +807,10 @@ function draftW(path,val,staff){return fbReq(val===undefined?'DELETE':'PUT','pub
 /* ---------- статистика ---------- */
 function attMap(){var m={};S.sessions.forEach(function(s){s.teams.forEach(function(t){t.forEach(function(id){m[id]=(m[id]||0)+1})})});return m}
 function teamTable(ses){
-  var rows=ses.teams.map(function(_,i){return{i:i,g:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}});
+  var rows=ses.teams.map(function(_,i){return{i:i,g:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,f:[]}});
   ses.games.forEach(function(g){
-    var a=rows[g.a],b=rows[g.b];a.g++;b.g++;a.gf+=g.sa;a.ga+=g.sb;b.gf+=g.sb;b.ga+=g.sa;
-    if(g.sa>g.sb){a.w++;b.l++;a.pts+=3}else if(g.sa<g.sb){b.w++;a.l++;b.pts+=3}else{a.d++;b.d++;a.pts++;b.pts++}
+    var a=rows[g.a],b=rows[g.b];if(!a||!b)return;a.g++;b.g++;a.gf+=g.sa;a.ga+=g.sb;b.gf+=g.sb;b.ga+=g.sa;
+    if(!a||!b)return;if(g.sa>g.sb){a.w++;b.l++;a.pts+=3;a.f.push('w');b.f.push('l')}else if(g.sa<g.sb){b.w++;a.l++;b.pts+=3;b.f.push('w');a.f.push('l')}else{a.d++;b.d++;a.pts++;b.pts++;a.f.push('d');b.f.push('d')}
   });
   return rows.sort(function(x,y){return y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf});
 }
@@ -844,8 +931,18 @@ function vVariants(){
    '<button class="btn primary big" data-act="lock">✓ Зафиксировать составы</button>'+
    '<div class="note">После фиксации можно записывать счёт матчей</div>';
 }
-function gameRow(g,ses){
-  return '<div class="gm"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+'</span><span class="sc">'+g.sa+' : '+g.sb+'</span><span class="tn"><i class="dot" style="--tc:'+tcol(g.b)+'"></i>'+esc(tname(g.b,ses))+'</span>'+(isAdmin()?'<button class="xbtn" data-act="delgame" data-sid="'+ses.id+'" data-id="'+g.id+'" aria-label="Удалить матч">×</button>':'')+'</div>';
+function scorerLine(g,ses){
+  var x=g.g||{},ids=Object.keys(x).filter(function(id){return x[id]>0});
+  if(!ids.length)return '';
+  return '<div class="gsl">'+ids.map(function(id){
+    var ti=ses.teams[g.a].indexOf(id)>=0?g.a:g.b;
+    return '<span><i class="dot" style="--tc:'+tcol(ti)+'"></i>'+esc(nameOf(id,ses))+(x[id]>1?' ×'+x[id]:'')+'</span>';
+  }).join('')+'</div>';
+}
+function gameRow(g,ses,edit){
+  var wa=g.sa>g.sb,wb=g.sb>g.sa;
+  return '<div class="gmc"><div class="gmt"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+'</span><span class="gsc"><b class="'+(wa?'w':'')+'">'+g.sa+'</b><i>:</i><b class="'+(wb?'w':'')+'">'+g.sb+'</b></span><span class="tn r">'+esc(tname(g.b,ses))+'<i class="dot" style="--tc:'+tcol(g.b)+'"></i></span></div>'+
+    scorerLine(g,ses)+(edit?'<div class="gact"><button class="btn sm" data-act="gedit" data-sid="'+ses.id+'" data-id="'+g.id+'">✏️ Изменить</button><button class="btn sm danger" data-act="gdel" data-sid="'+ses.id+'" data-id="'+g.id+'">Удалить</button></div>':'')+'</div>';
 }
 function tableHtml(ses){
   var rows=teamTable(ses);if(!ses.games.length)return '';
@@ -857,11 +954,9 @@ function vLocked(ses){
   var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,false,ses)+
    '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
    (adm?'<div class="acts"><button class="btn" data-act="unfix">↩︎ Отменить фиксацию</button><button class="btn" data-act="newgame">Новая игра</button></div>':'');
-  if(adm||ses.games.length){
-    h+='<div class="sec">Матчи</div><div class="card">'+(adm?'<div class="gf" id="gf"><select class="in" id="ga">'+opts+'</select><div class="sc"><input class="in" id="gsa" type="number" inputmode="numeric" min="0" max="99" value="0"><b>:</b><input class="in" id="gsb" type="number" inputmode="numeric" min="0" max="99" value="0"></div><select class="in" id="gb">'+opts+'</select></div><button class="btn primary big gfb" data-act="addgame">Записать матч</button>':'')+
-     (ses.games.length?'<div style="margin-top:8px">'+ses.games.map(function(g){return gameRow(g,ses)}).join('')+'</div>':'<div class="note">Пока нет матчей. Выберите две команды и счёт.</div>')+'</div>'+
-     (ses.games.length?'<div class="card"><h3>Таблица субботы</h3>'+tableHtml(ses)+'</div>':'');
-  }
+  h+='<div class="sec">Счёт и таблица</div><div class="card"><div class="sub">Любой игрок может записывать счёт матчей и авторов голов — таблица лиги строится сама.</div>'+
+    (ses.games.length?'<div style="margin:10px 0">'+tableHtml(ses)+'</div>':'')+
+    '<button class="btn primary big" style="width:100%" data-act="tab" data-t="stats">📊 Открыть таблицу и записать счёт</button></div>';
   return h;
 }
 
@@ -921,27 +1016,97 @@ function heat(){
   }
   return '<div class="heat">'+cells+'</div><div class="legend">меньше <i class="sq" data-l="1"></i><i class="sq" data-l="2"></i><i class="sq" data-l="3"></i><i class="sq" data-l="4"></i> полный состав</div>';
 }
+function scorers(ss){
+  var m={};
+  ss.forEach(function(se){se.games.forEach(function(g){
+    var x=g.g||{};
+    Object.keys(x).forEach(function(id){
+      if(!(x[id]>0))return;
+      var r=m[id]||(m[id]={id:id,name:nameOf(id,se),n:0,ti:-1,gm:{}});
+      r.n+=x[id];r.gm[g.id]=1;r.name=nameOf(id,se);
+      se.teams.forEach(function(t,i){if(t.indexOf(id)>=0)r.ti=i});
+    });
+  })});
+  return Object.keys(m).map(function(k){var r=m[k];r.mc=Object.keys(r.gm).length;return r}).sort(function(a,b){return b.n-a.n||a.mc-b.mc||(a.name<b.name?-1:1)});
+}
+function formDots(f){return '<span class="fm">'+f.slice(-5).map(function(x){return '<i class="'+x+'"></i>'}).join('')+'</span>'}
+function leagueHtml(ses){
+  var rows=teamTable(ses),any=ses.games.length>0;
+  return '<div class="lg"><div class="lh"><span class="rk">#</span><span class="ln">Команда</span><span>И</span><span>В</span><span>Н</span><span>П</span><span>М</span><span class="po">О</span></div>'+
+    rows.map(function(r,i){
+      return '<div class="lr'+(any&&i===0?' lead':'')+'" style="--tc:'+tcol(r.i)+'"><span class="rk">'+(any&&i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="ln"><b>'+esc(tname(r.i,ses))+'</b>'+(r.f.length?formDots(r.f):'')+'</span><span>'+r.g+'</span><span>'+r.w+'</span><span>'+r.d+'</span><span>'+r.l+'</span><span>'+r.gf+':'+r.ga+'</span><span class="po">'+r.pts+'</span></div>';
+    }).join('')+'</div><div class="legend2">И — игры · В/Н/П — победы/ничьи/поражения · М — мячи · О — очки (победа 3, ничья 1)</div>';
+}
+function tableText(ses){
+  var l=['📊 Таблица, '+fd(ses.date),''];
+  teamTable(ses).forEach(function(r,i){l.push((i+1)+'. '+TEAM[r.i].e+' '+tname(r.i,ses)+' — '+r.pts+' оч. ('+r.w+'В '+r.d+'Н '+r.l+'П, мячи '+r.gf+':'+r.ga+')')});
+  var sc=scorers([ses]).slice(0,5);
+  if(sc.length){l.push('','⚽ Бомбардиры:');sc.forEach(function(r){l.push('• '+r.name+' — '+r.n)})}
+  return l.join('\n');
+}
 function vStats(){
   var all=S.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
-  if(!all.length)return '<div class="card empty">'+ballSvg()+'<b>Пока пусто</b>Зафиксируйте первый состав на вкладке «Суббота» — здесь появятся явка, таблица и история.<br><button class="btn primary" data-act="tab" data-t="game">К субботе</button></div>';
-  var ss=statRange==='8'?all.slice(-8):all;
-  var games=ss.reduce(function(a,s){return a+s.games.length},0),sum=ss.reduce(function(a,s){return a+s.teams.reduce(function(x,t){return x+t.length},0)},0);
-  var h='<div class="tiles"><div class="tile"><b>'+ss.length+'</b><span>суббот</span></div><div class="tile"><b>'+games+'</b><span>матчей</span></div><div class="tile"><b>'+(sum/ss.length).toFixed(1).replace(/\.0$/,'')+'</b><span>явка</span></div><div class="tile"><b>'+S.players.length+'</b><span>игроков</span></div></div>';
-  h+='<div class="seg"><button class="'+(statRange==='all'?'on':'')+'" data-act="range" data-r="all">Всё время</button><button class="'+(statRange==='8'?'on':'')+'" data-act="range" data-r="8">Последние 8</button></div>';
-  h+='<div class="card"><h3>Явка по субботам</h3>'+bars(ss.slice(-12).map(function(s){return{l:fd(s.date,1).replace(/ (.{3}).*/,' $1'),v:s.teams.reduce(function(a,t){return a+t.length},0)}}))+'</div>';
-  var tb=playerTable(ss).filter(function(r){return r.g>0});
-  h+='<div class="card"><h3>Таблица игроков</h3><div class="sub">победа — 3 очка, ничья — 1</div>'+(tb.length?
-    '<div class="tw"><table><thead><tr><th>Игрок</th><th>С</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody>'+tb.map(function(r,i){
+  if(!all.length)return '<div class="card empty">'+ballSvg()+'<b>Таблица появится после фиксации составов</b>Зафиксируйте составы на вкладке «Суббота» — здесь откроется лига из ваших команд: счёт матчей, очки и бомбардиры.<br><button class="btn primary" data-act="tab" data-t="game">К субботе</button></div>';
+  var ses=SES(stSid)||SES(S.cur.sid)||all[all.length-1];
+  var live=ses.id===S.cur.sid,gs=ses.games,goals=gs.reduce(function(a,g){return a+g.sa+g.sb},0);
+  var h='<div class="stH"><div><div class="stT">Лига субботы '+(live?'<span class="chip live">● идёт игра</span>':'')+'</div><div class="sub" style="margin:0">'+fd(ses.date)+'</div></div></div>';
+  if(all.length>1)h+='<div class="seg" style="margin-bottom:12px">'+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div>';
+  h+='<button class="btn big goal" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
+  var tr=teamTable(ses),lead=gs.length?tr[0]:null;
+  if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b></div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
+  h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
+  var sc=scorers([ses]),best=sc[0],ga=tr.slice().filter(function(r){return r.g>0}).sort(function(a,b){return a.ga/a.g-b.ga/b.g})[0];
+  var top=gs.slice().sort(function(a,b){return (b.sa+b.sb)-(a.sa+a.sb)})[0];
+  if(gs.length)h+='<div class="tiles tl4"><div class="tile t-a"><b>'+gs.length+'</b><span>матчей</span></div><div class="tile t-b"><b>'+goals+'</b><span>голов</span></div><div class="tile t-c"><b>'+(goals/gs.length).toFixed(1).replace(/\.0$/,'')+'</b><span>за матч</span></div><div class="tile t-d"><b>'+(best?best.n:0)+'</b><span>у лучшего</span></div></div>'+
+    '<div class="awards"><div class="aw"><i>⚽</i><span>Король бомбардиров</span><b>'+(best?esc(best.name)+' · '+best.n:'—')+'</b></div><div class="aw"><i>🧤</i><span>Лучшая оборона</span><b>'+(ga?esc(tname(ga.i,ses))+' · '+(ga.ga/ga.g).toFixed(1).replace(/\.0$/,'')+' / матч':'—')+'</b></div><div class="aw"><i>🔥</i><span>Самый результативный</span><b>'+esc(tname(top.a,ses))+' '+top.sa+':'+top.sb+' '+esc(tname(top.b,ses))+'</b></div></div>';
+  h+='<div class="card"><div class="ch"><h3>Матчи</h3><span class="chip">'+gs.length+'</span></div>'+(gs.length?gs.slice().reverse().map(function(g){return gameRow(g,ses,true)}).join(''):'<div class="note">Пока нет матчей. Нажмите «Записать счёт матча» — счёт и авторов голов может вписать любой игрок.</div>')+'</div>';
+  var pool=topRange==='all'?scorers(all):sc;
+  h+='<div class="card"><div class="ch"><h3>⚽ Бомбардиры</h3><div class="seg"><button class="'+(topRange==='ses'?'on':'')+'" data-act="topr" data-r="ses">Суббота</button><button class="'+(topRange==='all'?'on':'')+'" data-act="topr" data-r="all">Всё время</button></div></div>'+
+    (pool.length?'<div class="bomb">'+pool.slice(0,10).map(function(r,i){
+      var col=topRange==='all'?'var(--em)':tcol(r.ti);
+      return '<div class="bo" style="--tc:'+col+'"><span class="medal">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="bn">'+esc(r.name)+'<small>'+plural(r.mc,'матч','матча','матчей')+'</small></span><span class="bb"><i style="width:'+Math.max(8,Math.round(r.n/pool[0].n*100))+'%"></i></span><b>'+r.n+'</b></div>';
+    }).join('')+'</div>':'<div class="note">Когда вы отметите, кто забил, здесь появится список бомбардиров.</div>')+'</div>';
+  var tb=playerTable(statRange==='8'?all.slice(-8):all).filter(function(r){return r.g>0});
+  if(tb.length)h+='<details class="card dcard"><summary><h3 style="display:inline">Очки игроков</h3><small>победа 3, ничья 1</small></summary><div class="seg" style="margin:8px 0"><button class="'+(statRange==='all'?'on':'')+'" data-act="range" data-r="all">Всё время</button><button class="'+(statRange==='8'?'on':'')+'" data-act="range" data-r="8">Последние 8</button></div><div class="tw"><table><thead><tr><th>Игрок</th><th>С</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody>'+tb.map(function(r,i){
       return '<tr><td class="nm"><span class="medal">'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</span>'+esc(r.name)+'</td><td>'+r.sat+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td class="pt">'+r.pts+'</td></tr>';
-    }).join('')+'</tbody></table></div><div class="sub" style="margin-top:6px">С — суббот сыграно, И — матчей</div>':'<div class="note">Запишите счёт матчей — таблица появится здесь.</div>')+'</div>';
-  h+='<div class="card"><h3>Год суббот</h3><div class="sub">каждый квадрат — неделя; цвет — сколько человек пришло</div>'+heat()+'</div>';
-  h+='<div class="card"><h3>История</h3>'+all.slice().reverse().map(function(s){
-    var n=s.teams.reduce(function(a,t){return a+t.length},0);
-    return '<details class="ses"><summary>'+fd(s.date,1)+'<small>'+plural(n,'игрок','игрока','игроков')+' · '+plural(s.games.length,'матч','матча','матчей')+'</small></summary>'+
-      teamsHtml(s.teams,false,s)+(s.games.length?'<div style="margin-top:6px">'+s.games.map(function(g){return gameRow(g,s)}).join('')+'</div>'+tableHtml(s):'')+
-      '<div style="text-align:right;margin:6px 0 8px"><button class="btn danger sm" data-act="delses" data-id="'+s.id+'">Удалить субботу</button></div></details>';
+    }).join('')+'</tbody></table></div><div class="sub" style="margin-top:6px">С — суббот, И — матчей</div></details>';
+  h+='<div class="card"><h3>История суббот</h3>'+all.slice().reverse().map(function(x){
+    var n=x.teams.reduce(function(a,t){return a+t.length},0);
+    return '<details class="ses"><summary>'+fd(x.date,1)+'<small>'+plural(n,'игрок','игрока','игроков')+' · '+plural(x.games.length,'матч','матча','матчей')+'</small></summary>'+
+      teamsHtml(x.teams,false,x)+(x.games.length?tableHtml(x)+'<div style="margin-top:6px">'+x.games.map(function(g){return gameRow(g,x,false)}).join('')+'</div>':'')+
+      (isAdmin()?'<div style="text-align:right;margin:6px 0 8px"><button class="btn danger sm" data-act="delses" data-id="'+x.id+'">Удалить субботу</button></div>':'')+'</details>';
   }).join('')+'</div>';
   return h;
+}
+/* --- запись счёта --- */
+function gsClean(){
+  var ses=SES(GS.sid);if(!ses)return;
+  Object.keys(GS.g).forEach(function(id){if(ses.teams[GS.a].indexOf(id)<0&&ses.teams[GS.b].indexOf(id)<0)delete GS.g[id]});
+}
+function gsSum(s){var ses=SES(GS.sid),n=0;ses.teams[GS[s]].forEach(function(id){n+=GS.g[id]||0});return n}
+function gsBody(){
+  var ses=SES(GS.sid),h='';
+  ['a','b'].forEach(function(s,k){
+    var o=s==='a'?'b':'a';
+    h+='<div class="gl">Команда '+(k+1)+'</div><div class="gtb">'+ses.teams.map(function(_,i){
+      return '<button class="gt'+(GS[s]===i?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="gteam" data-s="'+s+'" data-i="'+i+'"'+(GS[o]===i?' disabled':'')+'>'+TEAM[i].e+' '+esc(tname(i,ses))+'</button>';
+    }).join('')+'</div>';
+  });
+  h+='<div class="gbig">'+['a','b'].map(function(s){
+    return '<div class="gc" style="--tc:'+tcol(GS[s])+'"><small>'+esc(tname(GS[s],ses))+'</small><div><button data-act="gstep" data-s="'+s+'" data-d="-1" aria-label="Минус">−</button><b>'+(GS['s'+s])+'</b><button data-act="gstep" data-s="'+s+'" data-d="1" aria-label="Плюс">+</button></div></div>';
+  }).join('<span class="gcol">:</span>')+'</div>';
+  ['a','b'].forEach(function(s){
+    var i=GS[s];
+    h+='<div class="gl"><i class="dot" style="--tc:'+tcol(i)+';display:inline-block;margin-right:6px"></i>Кто забил — '+esc(tname(i,ses))+' <span class="sub" style="display:inline">('+gsSum(s)+' из '+GS['s'+s]+')</span></div><div class="gpl">'+ses.teams[i].map(function(id){
+      var n=GS.g[id]||0;
+      return '<span class="gpw"><button class="gp'+(n?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="gscore" data-id="'+id+'" data-d="1">'+esc(nameOf(id,ses))+(n?' <b>⚽'+(n>1?'×'+n:'')+'</b>':'')+'</button>'+(n?'<button class="gm1" data-act="gscore" data-id="'+id+'" data-d="-1" aria-label="Убрать гол">−</button>':'')+'</span>';
+    }).join('')+'</div>';
+  });
+  return h;
+}
+function gsRender(){var el=$('#gbody');if(el)el.innerHTML=gsBody()}
+function gsOpen(){
+  sheet('<h3>'+(GS.id?'Изменить матч':'Новый матч')+'</h3><div id="gbody">'+gsBody()+'</div><div class="acts" style="margin-top:14px"><button class="btn primary big" data-act="gsave">Сохранить счёт</button><button class="btn" data-act="closesheet">Отмена</button></div>');
 }
 
 /* ---------- Ещё ---------- */
@@ -1110,30 +1275,66 @@ var A={
     S.sessions.push(ses);S.cur.sid=ses.id;S.cur.variants=null;S.cur.sel=null;commit();toast('Составы зафиксированы');
   },
   newgame:function(){SY.dirtyP=true;if(S.cur.draft)draftW('draft',undefined,true);S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
-  addgame:function(){
-    var ses=SES(S.cur.sid);if(!ses)return;
-    var a=+$('#ga').value,b=+$('#gb').value,sa=parseInt($('#gsa').value,10),sb=parseInt($('#gsb').value,10);
-    if(a===b){toast('Выберите две разные команды');return}
-    if(isNaN(sa)||isNaN(sb)||sa<0||sb<0){toast('Введите счёт');return}
-    var d=B.resultDeltas(S.players,ses.teams[a],ses.teams[b],sa,sb);
-    ses.teams[a].concat(ses.teams[b]).forEach(function(id){var p=P(id);if(!p)return;p.adj=Math.round(((p.adj||0)+(d[id]||0))*1e4)/1e4;p.games=(p.games||0)+1});
-    ses.games.push({id:uid(),a:a,b:b,sa:sa,sb:sb,d:d});commit();
+  stses:function(el){stSid=el.dataset.id;render()},
+  topr:function(el){topRange=el.dataset.r;render()},
+  gnew:function(){
+    var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(!ses)return;
+    var k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
+    ses.games.forEach(function(g){var key=Math.min(g.a,g.b)+'-'+Math.max(g.a,g.b);cnt[key]=(cnt[key]||0)+1});
+    for(i=0;i<k;i++)for(j=i+1;j<k;j++){var c=cnt[i+'-'+j]||0;if(c<bv){bv=c;best=[i,j]}}
+    GS={id:null,sid:ses.id,a:best[0],b:best[1],sa:0,sb:0,g:{}};gsOpen();
   },
-  delgame:function(el){
-    var ses=SES(el.dataset.sid);if(!ses)return;var i=ses.games.findIndex(function(g){return g.id===el.dataset.id});if(i<0)return;
-    revertGame(ses.games[i],ses);ses.games.splice(i,1);commit();
+  gedit:function(el){
+    var ses=SES(el.dataset.sid);if(!ses)return;var g=ses.games.find(function(x){return x.id===el.dataset.id});if(!g)return;
+    GS={id:g.id,sid:ses.id,a:g.a,b:g.b,sa:g.sa,sb:g.sb,g:Object.assign({},g.g||{}),t:g.t,old:g};gsOpen();
   },
+  gteam:function(el){
+    var s=el.dataset.s,i=+el.dataset.i,o=s==='a'?'b':'a';if(GS[o]===i)return;
+    GS[s]=i;gsClean();gsRender();
+  },
+  gstep:function(el){var k='s'+el.dataset.s;GS[k]=Math.max(0,Math.min(99,GS[k]+(+el.dataset.d)));gsRender()},
+  gscore:function(el){
+    var id=el.dataset.id,d=+el.dataset.d,n=Math.max(0,Math.min(20,(GS.g[id]||0)+d));
+    if(n)GS.g[id]=n;else delete GS.g[id];
+    if(d>0){['a','b'].forEach(function(s){if(SES(GS.sid).teams[GS[s]].indexOf(id)>=0&&gsSum(s)>GS['s'+s])GS['s'+s]=gsSum(s)})}
+    gsRender();
+  },
+  gsave:function(){
+    var ses=SES(GS.sid);if(!ses){toast('Эта суббота уже удалена');closeSheet();return}
+    if(GS.a===GS.b){toast('Выберите две разные команды');return}
+    var g={id:GS.id||uid(),a:GS.a,b:GS.b,sa:GS.sa,sb:GS.sb,g:Object.assign({},GS.g),t:GS.t||Date.now()};
+    var i=ses.games.findIndex(function(x){return x.id===g.id});
+    if(i>=0){if(ses.games[i].d&&isOwner())revertGame(ses.games[i],ses);ses.games[i]=g}else ses.games.push(g);
+    ses.games.sort(function(u,v){return (u.t||0)-(v.t||0)});
+    var sid=ses.id;GS=null;closeSheet();
+    if(isOwner()&&learn())schedulePush();
+    save();render();toast('Счёт записан');gameW(sid,g,false);
+  },
+  gdel:function(el){
+    var ses=SES(el.dataset.sid);if(!ses)return;var i=ses.games.findIndex(function(x){return x.id===el.dataset.id});if(i<0)return;
+    if(!confirm('Удалить этот матч?'))return;
+    var g=ses.games[i];if(g.d&&isOwner())revertGame(g,ses);ses.games.splice(i,1);
+    if(isOwner()&&learn())schedulePush();
+    save();render();gameW(ses.id,g,true);
+  },
+  twa:function(){var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(ses)window.open('https://wa.me/?text='+encodeURIComponent(tableText(ses)),'_blank')},
+  tcopy:function(){var ses=SES(stSid)||SES(S.cur.sid)||S.sessions[S.sessions.length-1];if(ses)copyText(tableText(ses)).then(function(ok){toast(ok?'Таблица скопирована — вставьте в группу':'Не удалось скопировать')})},
   unfix:function(){
     var ses=SES(S.cur.sid);if(!ses)return;
     if(!confirm('Отменить фиксацию? Составы и записанные матчи этой игры будут удалены, и можно делить заново.'))return;
-    ses.games.forEach(function(g){revertGame(g,ses)});
+    ses.games.forEach(function(g){if(g.d)revertGame(g,ses)});
+    fbReq('DELETE','pub/games/'+ses.id,undefined,true).catch(function(){});
     S.sessions=S.sessions.filter(function(x){return x!==ses});S.cur.sid=null;S.cur.variants=null;S.cur.draft=null;S.cur.sel=null;
+    if(isOwner()&&learn())SY.dirtyP=true;
     commit();window.scrollTo(0,0);toast('Фиксация отменена — делите заново');
   },
   delses:function(el){
     var ses=SES(el.dataset.id);if(!ses||!confirm('Удалить субботу '+fd(ses.date,1)+' со всеми матчами?'))return;
-    ses.games.forEach(function(g){revertGame(g,ses)});
-    S.sessions=S.sessions.filter(function(s){return s!==ses});if(S.cur.sid===ses.id)S.cur.sid=null;commit();
+    ses.games.forEach(function(g){if(g.d)revertGame(g,ses)});
+    fbReq('DELETE','pub/games/'+ses.id,undefined,true).catch(function(){});
+    S.sessions=S.sessions.filter(function(s){return s!==ses});if(S.cur.sid===ses.id)S.cur.sid=null;
+    if(isOwner()&&learn())SY.dirtyP=true;
+    commit();
   },
   range:function(el){statRange=el.dataset.r;render()},
   lockbtn:function(){if(isAdmin())adminSheet();else askCode()},
@@ -1408,7 +1609,7 @@ if(FA.refresh&&!(FA.admin&&FA.role)){FA={key:FA.key};faSave()}
 if(RATE)rateStart();else{
   render();pull();
   setInterval(function(){if(!document.hidden){if(SY.late&&!busyUI()){SY.late=false;render()}pull()}},10000);
-  setInterval(function(){if(!document.hidden&&S.cur.draft&&S.cur.draft.a&&!S.cur.sid)pull()},3000);
+  setInterval(function(){if(!document.hidden&&((S.cur.draft&&S.cur.draft.a&&!S.cur.sid)||(tab==='stats'&&S.sessions.length)))pull()},3500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
   if(isAdmin())fbToken().catch(function(e){if(/TOKEN|REFRESH|USER_|INVALID/i.test(String(e&&e.message))){FA={key:FA.key};faSave();render()}});
 }

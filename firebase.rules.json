@@ -26,6 +26,14 @@
         "$id": {
           ".validate": "newData.parent().parent().child('players').hasChild($id) && newData.val() === true"
         }
+      },
+      "games": {
+        "$sid": {
+          "$gid": {
+            ".write": true,
+            ".validate": "!newData.exists() || (newData.hasChildren(['a','b','sa','sb','t']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('sa').isNumber() && newData.child('sb').isNumber() && newData.child('sa').val() >= 0 && newData.child('sa').val() <= 99 && newData.child('sb').val() >= 0 && newData.child('sb').val() <= 99 && newData.child('a').val() !== newData.child('b').val() && newData.parent().parent().parent().child('sessions').hasChild($sid))"
+          }
+        }
       }
     },
     "priv": {
