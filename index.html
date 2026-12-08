@@ -615,6 +615,13 @@ function helperLocked(){
   adminOut();render();toast('Этот код уже не действует. Запросите новый у владельца');
   setTimeout(function(){hLock=false},3000);
 }
+var hChk=0;
+function helperCheck(){
+  if(!isAdmin()||isOwner()||!FA.refresh)return;var now=Date.now();if(now-hChk<15000)return;hChk=now;
+  fbPost('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(fbKey()),'grant_type=refresh_token&refresh_token='+encodeURIComponent(FA.refresh),true).then(function(j){
+    FA.idToken=j.id_token;FA.refresh=j.refresh_token||FA.refresh;FA.exp=Date.now()+(+j.expires_in||3600)*1000;faSave();
+  }).catch(function(e){if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(String(e&&e.message||e)))helperLocked()});
+}
 function lastSun(){var d=new Date();d.setDate(d.getDate()-d.getDay());return iso(d)}
 var HC=null,OWC=0;
 function rnd4(){var a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(e){a[0]=Math.random()*4e9}return String(1000+a[0]%9000)}
@@ -629,7 +636,7 @@ function ownerWeekly(){
   }).then(function(){if(tab==='more'&&!busyUI())render()}).catch(function(){});
 }
 function helperWeek(){
-  if(!isAdmin()||isOwner())return;var ls=lastSun();
+  if(!isAdmin()||isOwner())return;helperCheck();var ls=lastSun();
   if(!FA.hw){FA.hw=ls;faSave();return}
   if(FA.hw<ls){adminOut();render();toast('Новая неделя — код помощника сменился. Запросите новый у владельца')}
 }
