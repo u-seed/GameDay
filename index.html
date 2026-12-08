@@ -600,7 +600,7 @@ function adminLogin(code){
 }
 function adminCreate(code){return authCall('signUp',{email:OWNER_EMAIL,password:codePw(code),returnSecureToken:true}).then(function(j){storeTok(j,OWNER_EMAIL,'owner')})}
 function adminChange(code){return fbToken().then(function(t){return authCall('update',{idToken:t,password:codePw(code),returnSecureToken:true})}).then(function(j){storeTok(j,FA.email,FA.role)})}
-/* код помощника: владелец хранит его в закрытой ветке priv/hc, чтобы потом сменить */
+/* код админа: владелец хранит его в закрытой ветке priv/hc, чтобы потом сменить */
 function helperSet(code){
   return fbReq('GET','priv/hc',undefined,true).then(function(old){
     if(old==null)return authCall('signUp',{email:HELPER_EMAIL,password:codePw(code),returnSecureToken:true});
@@ -633,13 +633,13 @@ function ownerWeekly(){
     HC=r[1];
     if(r[1]==null||r[0]==null){return (r[0]==null?fbReq('PUT','priv/hw',ls,true):Promise.resolve()).then(function(){return r[1]!=null&&r[2]!==nextSunMs()?fbReq('PUT','priv/hexp',nextSunMs(),true):null})}
     if(r[0]===ls&&r[2]!==nextSunMs())return fbReq('PUT','priv/hexp',nextSunMs(),true);
-    if(r[0]<ls){var c=rnd4();return helperSet(c).then(function(){HC=c;return fbReq('PUT','priv/hw',ls,true)}).then(function(){toast('Новая неделя — новый код помощника: '+c)})}
+    if(r[0]<ls){var c=rnd4();return helperSet(c).then(function(){HC=c;return fbReq('PUT','priv/hw',ls,true)}).then(function(){toast('Новая неделя — новый код админа: '+c)})}
   }).then(function(){if(tab==='more'&&!busyUI())render()}).catch(function(){});
 }
 function helperWeek(){
   if(!isAdmin()||isOwner())return;helperCheck();var ls=lastSun();
   if(!FA.hw){FA.hw=ls;faSave();return}
-  if(FA.hw<ls){adminOut();render();toast('Новая неделя — код помощника сменился. Запросите новый у владельца')}
+  if(FA.hw<ls){adminOut();render();toast('Новая неделя — код админа сменился. Запросите новый у владельца')}
 }
 function adminOut(){
   FA={key:FA.key};faSave();
@@ -664,10 +664,10 @@ function codeSheet(title,sub,go,extra){
 function askCode(){codeSheet('Вход','Введите код из 4 цифр — вход произойдёт сам.','codeok','<div class="links"><button class="lnk" data-act="codenew">Кода ещё нет? Создать (владелец)</button></div>')}
 function codeVal(){var el=$('#code'),m=$('#cmsg'),v=el?el.value.trim():'';if(!/^\d{4}$/.test(v)){m.style.color='var(--bad)';m.textContent='Нужно 4 цифры';return null}m.style.color='var(--mut)';m.textContent='Проверяем…';return v}
 function codeFail(e){var m=$('#cmsg'),el=$('#code');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}if(el){el.focus();try{el.select()}catch(x){}}}
-function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave();fbReq('PUT','pub/hp',Date.now(),true).catch(function(){})}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как помощник')}
+function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave();fbReq('PUT','pub/hp',Date.now(),true).catch(function(){})}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как админ')}
 function adminSheet(){
-  if(!isOwner()){sheet('<h3>Режим помощника</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков видит только владелец.</div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');return}
-  sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Помощникам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код помощника</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');
+  if(!isOwner()){sheet('<h3>Режим админа</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков видит только владелец.</div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');return}
+  sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Админам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код админа</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');
 }
 function myId(){try{var m=localStorage.getItem('gd.me');return m&&P(m)?m:null}catch(e){return null}}
 function cloudPresent(id,on){if(!isAdmin())return;fbReq(on?'PUT':'DELETE','pub/present/'+id,on?true:undefined,true).catch(function(){})}
@@ -968,7 +968,7 @@ function modeHtml(adm,n,k){
     '<div class="sub" style="margin-bottom:10px"><b>'+dt[0]+'</b><br>'+dt[1]+'</div>'+
     (adm?'':draftPreview(dsel,k))+
     '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
-    '<div class="card mode"><h3>⚖️ Автоперемешка · '+k+' команды</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.'+(k===3?' Если в команде меньше игроков, чем нужно, недостающие добираются из двух других команд.':' Все игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
+    '<div class="card mode"><h3>⚖️ Автоперемешка · '+k+' команды</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или админ — у игроков кнопки нет.'+(k===3?' Если в команде меньше игроков, чем нужно, недостающие добираются из двух других команд.':' Все игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
     [3,2].map(function(m){return '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?(k===m?'split':'splitk'):'needcode')+'" data-n="'+m+'"'+(adm&&n<m*2?' disabled':'')+'>⚽ Разделить на '+m+' команды</button>'}).join('')+'</div>';
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
@@ -1228,12 +1228,12 @@ function vMoreAdmin(){
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
    '<div class="names">'+TEAM.slice(0,c.k).map(function(t,i){return '<label><i class="dot" style="--tc:'+tcol(i)+'"></i><input class="in" data-name="'+i+'" value="'+esc(c.names[i]||t.n)+'" maxlength="16"></label>'}).join('')+'</div></div>';
-  if(isOwner())h+='<div class="card"><h3>Режим владельца</h3><div class="sub">Всё, что вы меняете, сразу видят все. Уровни видите только вы: помощники, которым вы дали свой код помощника, уровней не видят.</div>'+
+  if(isOwner())h+='<div class="card"><h3>Режим владельца</h3><div class="sub">Всё, что вы меняете, сразу видят все. Уровни видите только вы: админы, которым вы дали свой код админа, уровней не видят.</div>'+
    '<div class="setrow"><div>Уровни игроков<small>'+(hideLv?'скрыты на этом экране':'видны на этом экране')+'</small></div><div class="tg"><button data-act="lvtoggle">'+(hideLv?'Показать':'Скрыть')+'</button></div></div>'+
    '<div class="setrow"><div>Мой код<small>4 цифры, владелец</small></div><div class="tg"><button data-act="codechg">Сменить</button></div></div>'+
-   '<div class="setrow"><div>Код помощника<small>меняется сам каждое воскресенье · сейчас: <b>'+(HC||'—')+'</b></small></div><div class="tg"><button data-act="helperset">Задать</button></div></div>'+
+   '<div class="setrow"><div>Код админа<small>меняется сам каждое воскресенье · сейчас: <b>'+(HC||'—')+'</b></small></div><div class="tg"><button data-act="helperset">Задать</button></div></div>'+
    '<div class="sub" style="margin-top:6px">Новички получают средний уровень и разводятся по разным командам; после нескольких игр алгоритм сам подстраивает «форму» по результатам.</div></div>';
-  else h+='<div class="card"><h3>Режим помощника</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков и оценки группы видит только владелец.</div></div>';
+  else h+='<div class="card"><h3>Режим админа</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков и оценки группы видит только владелец.</div></div>';
   if(isOwner())h+=crowdCard();
   if(isOwner())h+='<div class="card"><h3>Резервная копия</h3><div class="sub">Данные хранятся только на этом устройстве. Сохраняйте копию раз в месяц или перед сменой телефона. В файле лежат уровни — не отправляйте его в общий чат.</div>'+
    '<div class="acts"><button class="btn" data-act="export">Скачать файл</button><button class="btn" data-act="exportcopy">Скопировать</button></div>'+
@@ -1276,7 +1276,7 @@ function render(){
   var tabs=[['game','Суббота'],['players','Игроки'],['stats','Таблица'],['more','Ещё']];
   $('#nav .bx').innerHTML=tabs.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[t[0]]+'</svg>'+t[1]+'</button>'}).join('');
   unlocked=isOwner()&&!hideLv;
-  $('#lockbtn').innerHTML=!isAdmin()?'🔒 Вход':(isOwner()?(hideLv?'🔓 Владелец · уровни скрыты':'🔓 Владелец'):'🔓 Помощник');
+  $('#lockbtn').innerHTML=!isAdmin()?'🔒 Вход':(isOwner()?(hideLv?'🔓 Владелец · уровни скрыты':'🔓 Владелец'):'🔓 Админ');
   $('#view').innerHTML=tab==='game'?vGame():tab==='players'?vPlayers():tab==='stats'?vStats():vMore();
 }
 
@@ -1480,10 +1480,10 @@ var A={
   codenew:function(){var v=codeVal();if(!v)return;adminCreate(v).then(function(){afterLogin();toast('Код владельца создан. Запомните его')}).catch(codeFail)},
   codechg:function(){closeSheet();setTimeout(function(){codeSheet('Мой новый код','4 цифры. Прежний код перестанет работать.','codechgok')},240)},
   codechgok:function(){var v=codeVal();if(!v)return;adminChange(v).then(function(){closeSheet();toast('Код изменён')}).catch(codeFail)},
-  helperset:function(){closeSheet();setTimeout(function(){codeSheet('Код помощника','4 цифры. С ним можно перемешивать и фиксировать составы, но уровни не видны. Должен отличаться от вашего.','helperok')},240)},
+  helperset:function(){closeSheet();setTimeout(function(){codeSheet('Код админа','4 цифры. С ним можно перемешивать и фиксировать составы, но уровни не видны. Должен отличаться от вашего.','helperok')},240)},
   helperok:function(){var v=codeVal();if(!v)return;
     authCall('signInWithPassword',{email:OWNER_EMAIL,password:codePw(v),returnSecureToken:false}).then(function(){var m=$('#cmsg');m.style.color='var(--bad)';m.textContent='Совпадает с вашим кодом — придумайте другой'},function(){
-      helperSet(v).then(function(){HC=v;closeSheet();toast('Код помощника сохранён')}).catch(codeFail);
+      helperSet(v).then(function(){HC=v;closeSheet();toast('Код админа сохранён')}).catch(codeFail);
     });
   },
   lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
