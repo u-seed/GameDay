@@ -600,6 +600,23 @@ function helperSet(code){
     });
   }).then(function(){return fbReq('PUT','priv/hc',code,true)});
 }
+function lastSun(){var d=new Date();d.setDate(d.getDate()-d.getDay());return iso(d)}
+var HC=null,OWC=0;
+function rnd4(){var a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(e){a[0]=Math.random()*4e9}return String(1000+a[0]%9000)}
+function ownerWeekly(){
+  if(!isOwner()||!SY.ready)return;var now=Date.now();if(now-OWC<60000)return;OWC=now;
+  var ls=lastSun();
+  Promise.all([fbReq('GET','priv/hw',undefined,true),fbReq('GET','priv/hc',undefined,true)]).then(function(r){
+    var had=HC;HC=r[1];
+    if(r[0]==null||r[1]==null)return fbReq('PUT','priv/hw',ls,true);
+    if(r[0]<ls){var c=rnd4();return helperSet(c).then(function(){HC=c;return fbReq('PUT','priv/hw',ls,true)}).then(function(){toast('Новая неделя — новый код помощника: '+c)})}
+  }).then(function(){if(tab==='more'&&!busyUI())render()}).catch(function(){});
+}
+function helperWeek(){
+  if(!isAdmin()||isOwner())return;var ls=lastSun();
+  if(!FA.hw){FA.hw=ls;faSave();return}
+  if(FA.hw<ls){adminOut();render();toast('Новая неделя — код помощника сменился. Запросите новый у владельца')}
+}
 function adminOut(){
   FA={key:FA.key};faSave();
   S.players.forEach(function(p){p.lvl=3;p.adj=0});S.crowd={};S.crowdAt=null;S.raters=0;
@@ -621,7 +638,7 @@ function codeSheet(title,sub,go,extra){
 function askCode(){codeSheet('Вход','Введите код из 4 цифр — вход произойдёт сам.','codeok','<div class="links"><button class="lnk" data-act="codenew">Кода ещё нет? Создать (владелец)</button></div>')}
 function codeVal(){var el=$('#code'),m=$('#cmsg'),v=el?el.value.trim():'';if(!/^\d{4}$/.test(v)){m.style.color='var(--bad)';m.textContent='Нужно 4 цифры';return null}m.style.color='var(--mut)';m.textContent='Проверяем…';return v}
 function codeFail(e){var m=$('#cmsg'),el=$('#code');if(m){m.style.color='var(--bad)';m.textContent=codeErr(e)}if(el){el.focus();try{el.select()}catch(x){}}}
-function afterLogin(){hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как помощник')}
+function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave()}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как помощник')}
 function adminSheet(){
   if(!isOwner()){sheet('<h3>Режим помощника</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков видит только владелец.</div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');return}
   sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Помощникам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код помощника</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');
@@ -749,7 +766,7 @@ function pull(){
   var p1=fetch(FB.db+'/pub.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
   var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).catch(function(){return null}):Promise.resolve(null);
   var p3=isOwner()?fbReq('GET','priv/cnt',undefined,true).then(function(x){return x||{}}).catch(function(){return undefined}):Promise.resolve(undefined);
-  Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;applyPub(a[0],a[1],a[2])}).catch(function(){SY.pulling=false});
+  Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;applyPub(a[0],a[1],a[2]);ownerWeekly()}).catch(function(){SY.pulling=false});
 }
 
 
@@ -856,10 +873,13 @@ function confetti(){
 }
 function meBox(){
   var me=myId(),going=me&&S.cur.present.indexOf(me)>=0,d=fdShort(S.cur.date);
-  if(me&&going)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> · записаны на '+d+' ✅ <button class="lnk" data-act="notme">это не я</button></div><button class="btn big" style="width:100%;margin-top:8px" data-act="me2">Не смогу — убрать меня</button></div>';
-  if(me)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> <button class="lnk" data-act="notme">это не я</button></div><button class="btn primary big" style="width:100%;margin-top:8px" data-act="me2">✅ Я приду на '+d+'</button></div>';
-  return '<div class="card meb"><button class="btn primary big" style="width:100%" data-act="join">✅ Я приду на '+d+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите себя из списка или добавьте, если вы новичок</div></div>';
+  var fb=friendBox();
+  if(me&&going)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> · записаны на '+d+' ✅ <button class="lnk" data-act="notme">это не я</button></div><button class="btn big" style="width:100%;margin-top:8px" data-act="me2">Не смогу — убрать меня</button></div>'+fb;
+  if(me)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> <button class="lnk" data-act="notme">это не я</button></div><button class="btn primary big" style="width:100%;margin-top:8px" data-act="me2">✅ Я приду на '+d+'</button></div>'+fb;
+  return '<div class="card meb"><button class="btn primary big" style="width:100%" data-act="join">✅ Я приду на '+d+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите себя из списка или добавьте, если вы новичок</div></div>'+friendBox();
 }
+var friendMode=false;
+function friendBox(){return '<div class="card meb fr"><button class="btn big" style="width:100%" data-act="friend">👥 Записать друга на '+fdShort(S.cur.date)+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите из списка, а если его там нет — добавьте новичком</div></div>'}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
 function vGame(){
   var k=S.cfg.k,per=S.cfg.per,target=k*per,ses=S.cur.sid?SES(S.cur.sid):null;
@@ -981,7 +1001,7 @@ function vPlayers(){
   var h=meBox();
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Организатор ещё не добавил игроков.</div>';
   return h+'<div class="card list"><div class="ch" style="margin:2px 8px 0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+list.map(function(p,idx){
-    var sub=['суббот: '+(att[p.id]||0)];if(p.gk)sub.push('🧤 вратарь');
+    var sub=['сыграл суббот: '+(att[p.id]||0)];if(p.gk)sub.push('🧤 вратарь');
     var inner='<span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+(p.id===me?' (вы)':'')+'</b><small>'+sub.join(' · ')+'</small></span>'+(S.cur.present.indexOf(p.id)>=0?'<span class="chip g">едет</span>':'');
     return me?'<div class="row">'+inner+'</div>':'<button class="row" data-act="who" data-id="'+p.id+'">'+inner+'</button>';
   }).join('')+'</div>';
@@ -993,7 +1013,7 @@ function vPlayersAdmin(){
    '<div class="links"><button class="lnk" data-act="bulk">Вставить список из WhatsApp</button></div></div>';
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Добавьте игроков выше или вставьте список целиком.</div>';
   h+='<div class="card list">'+list.map(function(p,idx){
-    var sub=[];sub.push('суббот: '+(att[p.id]||0));if(p.gk)sub.push('🧤 вратарь');if(B.isNewbie(p))sub.push('🆕 новичок');
+    var sub=[];sub.push('сыграл суббот: '+(att[p.id]||0));if(p.gk)sub.push('🧤 вратарь');if(B.isNewbie(p))sub.push('🆕 новичок');
     var e=B.eff(p),right=unlocked?'<em class="lv">'+e.toFixed(1)+'</em>':'<span class="lk">•••</span>';
     return '<button class="row" data-act="pedit" data-id="'+p.id+'"><span class="no">'+(idx+1)+'</span><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b><small>'+sub.join(' · ')+'</small></span><span class="rr">'+right+'</span></button>';
   }).join('')+'</div>';
@@ -1139,7 +1159,7 @@ function vMoreAdmin(){
   if(isOwner())h+='<div class="card"><h3>Режим владельца</h3><div class="sub">Всё, что вы меняете, сразу видят все. Уровни видите только вы: помощники, которым вы дали свой код помощника, уровней не видят.</div>'+
    '<div class="setrow"><div>Уровни игроков<small>'+(hideLv?'скрыты на этом экране':'видны на этом экране')+'</small></div><div class="tg"><button data-act="lvtoggle">'+(hideLv?'Показать':'Скрыть')+'</button></div></div>'+
    '<div class="setrow"><div>Мой код<small>4 цифры, владелец</small></div><div class="tg"><button data-act="codechg">Сменить</button></div></div>'+
-   '<div class="setrow"><div>Код помощника<small>для тех, кто перемешивает и фиксирует</small></div><div class="tg"><button data-act="helperset">Задать</button></div></div>'+
+   '<div class="setrow"><div>Код помощника<small>меняется сам каждое воскресенье · сейчас: <b>'+(HC||'—')+'</b></small></div><div class="tg"><button data-act="helperset">Задать</button></div></div>'+
    '<div class="sub" style="margin-top:6px">Новички получают средний уровень и разводятся по разным командам; после нескольких игр алгоритм сам подстраивает «форму» по результатам.</div></div>';
   else h+='<div class="card"><h3>Режим помощника</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков и оценки группы видит только владелец.</div></div>';
   if(isOwner())h+=crowdCard();
@@ -1375,26 +1395,28 @@ var A={
   helperset:function(){closeSheet();setTimeout(function(){codeSheet('Код помощника','4 цифры. С ним можно перемешивать и фиксировать составы, но уровни не видны. Должен отличаться от вашего.','helperok')},240)},
   helperok:function(){var v=codeVal();if(!v)return;
     authCall('signInWithPassword',{email:OWNER_EMAIL,password:codePw(v),returnSecureToken:false}).then(function(){var m=$('#cmsg');m.style.color='var(--bad)';m.textContent='Совпадает с вашим кодом — придумайте другой'},function(){
-      helperSet(v).then(function(){closeSheet();toast('Код помощника сохранён')}).catch(codeFail);
+      helperSet(v).then(function(){HC=v;closeSheet();toast('Код помощника сохранён')}).catch(codeFail);
     });
   },
   lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
   adminout:function(){closeSheet();adminOut();render();toast('Вы вышли')},
   cloudpush:function(){if(!confirm('Записать данные с этого устройства в общую базу? То, что там сейчас, будет заменено.'))return;closeSheet();SY.ready=true;SY.dirtyP=true;pushNow();toast('Данные записаны в общую базу')},
-  join:function(){
-    var rows=sorted().map(function(p){var on=S.cur.present.indexOf(p.id)>=0;return '<button class="row" data-act="iamok" data-id="'+p.id+'"><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b></span>'+(on?'<span class="chip g">едет</span>':'')+'</button>'}).join('');
-    sheet('<h3>Кто вы?</h3><div class="sub">Нажмите на своё имя — вы запишетесь на '+fdShort(S.cur.date)+'.</div><div class="card list" style="max-height:38vh;overflow:auto;margin:10px 0">'+(rows||'<div class="note">Список пока пуст</div>')+'</div><div class="sub"><b>Вы новичок?</b> Напишите имя — добавим вас в список.</div><div class="fld" style="display:flex;gap:8px;margin-top:6px"><input class="in" id="newn" maxlength="30" autocomplete="off" placeholder="Ваше имя"><button class="btn primary" data-act="newme">Добавить</button></div><div class="note" id="newm"></div>');
+  friend:function(){friendMode=true;A.joinSheet()},
+  join:function(){friendMode=false;A.joinSheet()},
+  joinSheet:function(){
+    var fr=friendMode,rows=sorted().map(function(p){var on=S.cur.present.indexOf(p.id)>=0;return '<button class="row" data-act="iamok" data-id="'+p.id+'"><span class="av" style="--c:var(--c'+(p.name.charCodeAt(0)%6)+')">'+esc(p.name.charAt(0).toUpperCase())+'</span><span class="rb"><b>'+esc(p.name)+'</b></span>'+(on?'<span class="chip g">едет</span>':'')+'</button>'}).join('');
+    sheet('<h3>'+(fr?'Кого записать?':'Кто вы?')+'</h3><div class="sub">'+(fr?'Нажмите на имя друга — он будет записан на ':'Нажмите на своё имя — вы запишетесь на ')+fdShort(S.cur.date)+'.</div><div class="card list" style="max-height:38vh;overflow:auto;margin:10px 0">'+(rows||'<div class="note">Список пока пуст</div>')+'</div><div class="sub"><b>'+(fr?'Друга нет в списке?':'Вы новичок?')+'</b> Напишите имя — добавим '+(fr?'его':'вас')+' в список.</div><div class="fld" style="display:flex;gap:8px;margin-top:6px"><input class="in" id="newn" maxlength="30" autocomplete="off" placeholder="'+(fr?'Имя друга':'Ваше имя')+'"><button class="btn primary" data-act="newme">Добавить</button></div><div class="note" id="newm"></div>');
   },
   newme:function(){
     var v=($('#newn').value||'').trim().replace(/\s+/g,' '),m=$('#newm');
     if(v.length<2){m.textContent='Введите имя';return}
-    if(S.players.some(function(p){return p.name.toLowerCase()===v.toLowerCase()})){m.textContent='Такое имя уже есть — выберите себя из списка выше';return}
+    if(S.players.some(function(p){return p.name.toLowerCase()===v.toLowerCase()})){m.textContent='Такое имя уже есть — выберите из списка выше';return}
     var id=uid(),o=S.players.reduce(function(a,p,i){return Math.max(a,i+1)},0);
     m.textContent='Добавляем…';
     fbReq('PUT','pub/players/'+id,{n:v,o:o,g:0,b:1,m:0}).then(function(){return fbReq('PUT','roster/'+id,v)}).then(function(){return fbReq('PUT','pub/present/'+id,true)}).then(function(){
       S.players.push({id:id,name:v,lvl:3,adj:0,gk:false,newbie:true,games:0});S.cur.present.push(id);
-      try{localStorage.setItem('gd.me',id)}catch(e){}
-      SY.applying=true;save();SY.applying=false;closeSheet();render();confetti();toast('Вы записаны, '+v+'!');
+      if(!friendMode){try{localStorage.setItem('gd.me',id)}catch(e){}}
+      SY.applying=true;save();SY.applying=false;closeSheet();render();confetti();toast(friendMode?'Записали: '+v:'Вы записаны, '+v+'!');
     }).catch(function(){m.textContent='Нет связи или нет доступа — попробуйте ещё раз'});
   },
   reqform:function(){sheet('<h3>Заявка на субботу</h3><div class="sub">Напишите имя — организатор подтвердит, и вы появитесь в списке «Кто едет» на '+fdShort(S.cur.date)+'.</div><div class="fld"><input class="in" id="reqn" maxlength="30" autocomplete="off" placeholder="Ваше имя"></div><div class="note" id="reqm"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="reqsend">Отправить</button></div>')},
@@ -1405,8 +1427,17 @@ var A={
     fbReq('PUT','signup/'+uid(),v).then(function(){try{localStorage.setItem('gd.reqd',v)}catch(e){}closeSheet();render();toast('Заявка отправлена')}).catch(function(){$('#reqm').textContent='Нет связи, попробуйте ещё раз'});
   },
   who:function(el){var p=P(el.dataset.id);if(!p)return;sheet('<h3>Вы — '+esc(p.name)+'?</h3><div class="sub">Запомним на этом телефоне. Потом вы сами отмечаете, придёте ли.</div><div class="srow"><button class="btn" data-act="closesheet">Нет</button><button class="btn primary" data-act="iamok" data-id="'+p.id+'">Да, это я</button></div>')},
-  iamok:function(el){try{localStorage.setItem('gd.me',el.dataset.id)}catch(e){}closeSheet();if(S.cur.present.indexOf(el.dataset.id)<0)A.me2();else render()},
-  notme:function(){try{localStorage.removeItem('gd.me')}catch(e){}render()},
+  iamok:function(el){
+    var id=el.dataset.id;
+    if(friendMode){
+      closeSheet();
+      if(S.cur.present.indexOf(id)>=0){toast(nameOf(id)+' уже записан');return}
+      S.cur.present.push(id);SY.applying=true;save();SY.applying=false;render();confetti();toast('Записали: '+nameOf(id));
+      fbReq('PUT','pub/present/'+id,true).catch(function(){var j=S.cur.present.indexOf(id);if(j>=0)S.cur.present.splice(j,1);render();toast('Нет связи — отметка не сохранилась')});
+      return;
+    }
+    try{localStorage.setItem('gd.me',id)}catch(e){}closeSheet();if(S.cur.present.indexOf(id)<0)A.me2();else render()},
+  notme:function(){var id=myId();if(id&&S.cur.present.indexOf(id)>=0)A.me2();try{localStorage.removeItem('gd.me')}catch(e){}render()},
   me2:function(){
     var id=myId();if(!id)return;var i=S.cur.present.indexOf(id),on=i<0;
     if(on)S.cur.present.push(id);else S.cur.present.splice(i,1);
@@ -1622,9 +1653,10 @@ setTimeout(function(){var i=document.getElementById('intro');if(i)i.remove()},48
 if(FA.refresh&&!(FA.admin&&FA.role)){FA={key:FA.key};faSave()}
 if(RATE)rateStart();else{
   render();pull();
-  setInterval(function(){if(!document.hidden){if(SY.late&&!busyUI()){SY.late=false;render()}pull()}},10000);
+  setInterval(function(){if(!document.hidden){helperWeek();if(SY.late&&!busyUI()){SY.late=false;render()}pull()}},10000);
   setInterval(function(){if(!document.hidden&&((S.cur.draft&&S.cur.draft.a&&!S.cur.sid)||(tab==='stats'&&S.sessions.length)))pull()},3500);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+  helperWeek();
   if(isAdmin())fbToken().catch(function(e){if(/TOKEN|REFRESH|USER_|INVALID/i.test(String(e&&e.message))){FA={key:FA.key};faSave();render()}});
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
