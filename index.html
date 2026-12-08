@@ -127,6 +127,8 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .pr.ro{cursor:default}.pr.me .nm{font-weight:800}.card.me .btn{width:100%}
 .ordr{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.ordr span{width:24px;height:24px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}.ordr em{font-style:normal;color:var(--dim);padding:0 3px}
 .gmseg{margin:0 0 10px}.gmseg button{flex:1}
+.codein{-webkit-text-security:disc;text-security:disc}
+.rl{display:flex;flex-direction:column;gap:8px}.rl .pc{width:100%;text-align:left;padding:13px 14px;border-radius:14px;font-size:16px;font-weight:700}
 .kh{font-style:normal;font-weight:700;color:var(--mut);font-size:12.5px;margin-left:6px}
 .fill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}.fill small{display:block;font-weight:700;margin-bottom:4px}.pl.bor{opacity:.85;border-style:dashed}.pl.bor i{font-style:normal;color:var(--mut);font-size:11px}
 .sepoff{padding:10px 8px 2px;font-weight:700}
@@ -527,7 +529,7 @@ function pinHash(pin,salt){
   return Promise.resolve(btoa(unescape(encodeURIComponent(salt+'|'+pin))));
 }
 function askPin(title,done){
-  sheet('<h3>'+esc(title)+'</h3><div class="fld"><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Код" maxlength="12"></div><div class="note" id="pinmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="pinok">Готово</button></div>');
+  sheet('<h3>'+esc(title)+'</h3><div class="fld"><input class="in codein" id="pin" name="gdpin" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="Код" maxlength="12"></div><div class="note" id="pinmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="pinok">Готово</button></div>');
   askPin.cb=done;
 }
 
@@ -644,10 +646,12 @@ function codeErr(e){
   if(/OPERATION_NOT_ALLOWED/.test(m))return 'В Firebase не включён вход по почте и паролю';
   if(/WEAK_PASSWORD/.test(m))return 'Слишком простой код';
   if(/TOO_MANY/.test(m))return 'Слишком много попыток, подождите';
+  if(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED|INVALID_ID_TOKEN/.test(m))return 'Для смены кода нужно войти заново: нажмите «Выйти», войдите по своему коду и сразу смените его';
+  if(/^[A-Z][A-Z_]{5,}/.test(m))return 'Ошибка: '+m;
   return 'Нет связи с сервером';
 }
 function codeSheet(title,sub,go,extra){
-  sheet('<h3>'+title+'</h3><div class="sub">'+sub+'</div><div class="fld"><input class="in codein" id="code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="4 цифры" maxlength="4" data-go="'+go+'"></div><div class="note" id="cmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button></div>'+(extra||''));
+  sheet('<h3>'+title+'</h3><div class="sub">'+sub+'</div><div class="fld"><input class="in codein" id="code" name="gdcode" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="4 цифры" maxlength="4" data-go="'+go+'"></div><div class="note" id="cmsg"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button></div>'+(extra||''));
 }
 function askCode(){codeSheet('Вход','Введите код из 4 цифр — вход произойдёт сам.','codeok','<div class="links"><button class="lnk" data-act="codenew">Кода ещё нет? Создать (владелец)</button></div>')}
 function codeVal(){var el=$('#code'),m=$('#cmsg'),v=el?el.value.trim():'';if(!/^\d{4}$/.test(v)){m.style.color='var(--bad)';m.textContent='Нужно 4 цифры';return null}m.style.color='var(--mut)';m.textContent='Проверяем…';return v}
@@ -1628,7 +1632,7 @@ function rateRender(){
   else if(RS.state==='err')h='<div class="card empty"><b>Нет связи</b>Не удалось загрузить список игроков. Проверьте интернет и откройте ссылку ещё раз.<br><button class="btn primary" onclick="location.reload()">Повторить</button></div>';
   else if(!ids.length)h='<div class="card empty"><b>Список ещё не готов</b>Организатор пока не опубликовал игроков. Попробуйте позже.</div>';
   else if(!RS.me||!RS.roster[RS.me]){
-    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Кто вы?</div><div class="hh">Выберите своё имя — себя оценивать не нужно</div></section><div class="card"><div class="chips">'+
+    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Кто вы?</div><div class="hh">Выберите своё имя — себя оценивать не нужно</div></section><div class="card"><div class="rl">'+
       ids.sort(byName).map(function(id){return '<button class="pc" data-act="rme" data-id="'+id+'">'+esc(RS.roster[id])+'</button>'}).join('')+'</div></div>'+rateAdd();
   }else{
     var others=ids.filter(function(i){return i!==RS.me}).sort(byName),done=others.filter(function(i){return RS.my[i]}).length,pct=others.length?Math.round(done/others.length*100):0;
@@ -1642,8 +1646,9 @@ function rateRender(){
           '<button class="sk" data-act="rskip" data-id="'+id+'" aria-label="Не знаю">?</button></div></div>';
       }).join('')+'<div class="acts"><button class="btn" data-act="rnot">Это не я</button></div>';
   }
-  v.innerHTML=h;
+  v.innerHTML=rateBack()+h;
 }
+function rateBack(){return '<a class="btn" style="margin:4px 0 12px;text-decoration:none;display:inline-block" href="'+location.pathname+'">← Назад в приложение</a>'}
 A.radd=function(){RS.adding=true;rateRender();var f=$('#sname');if(f)f.focus()};
 A.radd0=function(){RS.adding=false;rateRender()};
 A.rsend=function(){
