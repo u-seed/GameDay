@@ -259,6 +259,7 @@ details.ses summary small{margin-left:auto;color:var(--mut);font-weight:600}
 .bo .bb{height:10px;border-radius:6px;background:var(--seg);overflow:hidden}.bo .bb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--tc),color-mix(in srgb,var(--tc) 60%,#fff))}
 .bo b{text-align:right;font-size:17px}
 details.dcard summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}details.dcard summary::-webkit-details-marker{display:none}details.dcard summary small{margin-left:auto;color:var(--mut)}
+.btn.lockd{opacity:.55}
 .gl{font-weight:800;font-size:13px;margin:14px 0 6px;color:var(--mut)}
 .gtb{display:flex;gap:6px;flex-wrap:wrap}.gt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--ink)}
 .gt.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--card))}.gt:disabled{opacity:.35}
@@ -884,22 +885,26 @@ function vGame(){
     if(draftState())h+=draftHtml();
     h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто едет</h3><span class="sub">'+(free>0?'ещё '+plural(free,'место','места','мест'):(free===0?'полный состав':'есть запасные'))+'</span></div>'+
       (going.length?going.map(function(p,i){return '<div class="pr on ro'+(p.id===me0?' me':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.id===me0?' <i>(вы)</i>':'')+(p.gk?' <i>🧤</i>':'')+'</span><span class="ck">✓</span></div>'}).join(''):'<div class="note">Пока никто не записался. Будьте первым!</div>')+'</div>';
-    return h+(draftState()?'':'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
+    return h+(draftState()?'':modeHtml(false,n,k)+'<div class="note">Составы появятся здесь, когда организатор их зафиксирует</div>');
   }
   var pl=sorted(),on={};S.cur.present.forEach(function(id){on[id]=1});
+  h+=meBox();
   h+='<div class="card ptab"><div class="ch" style="padding:6px 8px 0"><h3>Кто придёт</h3><div class="mini"><button data-act="all">Все</button><button data-act="none">Сбросить</button></div></div>'+
     pl.map(function(p,i){return '<button class="pr'+(on[p.id]?' on':'')+'" data-act="tog" data-id="'+p.id+'"><span class="no">'+(i+1)+'</span><span class="nm">'+esc(p.name)+(p.gk?' <i>🧤</i>':'')+(B.isNewbie(p)?' <i>🆕</i>':'')+'</span><span class="ck">✓</span></button>'}).join('')+'</div>';
   var ds=draftState();
   if(ds)return h+draftHtml()+(S.cur.variants?vVariants():'');
-  h+='<div class="sec">Как делим на команды</div>'+
-    '<div class="card mode"><h3>👑 Выбор ханами</h3><div class="sub">Три хана сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
-    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
-    '<div class="sub" style="margin-bottom:10px"><b>'+DSCH[dsel][0]+'</b><br>'+DSCH[dsel][1]+'</div>'+
-    '<button class="btn big" style="width:100%" data-act="draftstart"'+(n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
-    '<div class="card mode"><h3>⚖️ Автоперемешка</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.</div>'+
-    '<button class="btn primary big" style="width:100%;margin-top:10px" data-act="split"'+(n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
+  h+=modeHtml(true,n,k);
   if(!S.cur.variants)h+='<div class="note">Состав каждый раз получается разным, но силы команд — ровные</div>';
   return h+vVariants();
+}
+function modeHtml(adm,n,k){
+  return '<div class="sec">Как делим на команды</div>'+
+    '<div class="card mode"><h3>👑 Выбор ханами</h3><div class="sub">Три хана сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
+    '<div class="seg" style="margin:10px 0">'+[1,2,3].map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="'+(adm?'dscheme':'needcode')+'" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+    '<div class="sub" style="margin-bottom:10px"><b>'+DSCH[dsel][0]+'</b><br>'+DSCH[dsel][1]+'</div>'+
+    '<button class="btn big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
+    '<div class="card mode"><h3>⚖️ Автоперемешка</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или помощник — у игроков кнопки нет.</div>'+
+    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' '+(k<5?'команды':'команд')+'</button></div>';
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
 
@@ -1275,6 +1280,7 @@ var A={
     S.sessions.push(ses);S.cur.sid=ses.id;S.cur.variants=null;S.cur.sel=null;commit();toast('Составы зафиксированы');
   },
   newgame:function(){SY.dirtyP=true;if(S.cur.draft)draftW('draft',undefined,true);S.cur={date:nextSat(),present:[],variants:null,vi:0,sel:null,sid:null};commit();window.scrollTo(0,0)},
+  needcode:function(){toast('Это может делать только тот, у кого есть код доступа. Запросите код у владельца')},
   stses:function(el){stSid=el.dataset.id;render()},
   topr:function(el){topRange=el.dataset.r;render()},
   gnew:function(){
