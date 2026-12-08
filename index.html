@@ -1255,7 +1255,7 @@ function suHtml(){
 }
 function crowdCard(){
   var signed=isAdmin(),ready=0,h='<div class="card"><h3>Оценки от группы</h3><div class="sub">Каждый игрок сам оценивает остальных по ссылке. Вы видите только среднее — и только когда оценили минимум 3 человека.</div>';
-  h+='<div class="acts"><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>1. Загрузить оценки</button></div><div class="acts"><button class="btn" data-act="fbsu"'+(signed?'':' disabled')+'>2. Заявки новых игроков'+(SU&&SU.length?' ('+SU.length+')':'')+'</button></div>'+suHtml();
+  h+='<div class="acts"><button class="btn" data-act="fbpull"'+(signed?'':' disabled')+'>Загрузить оценки</button></div>';
   h+='<div class="acts"><button class="btn wa" data-act="rwa">Ссылку в WhatsApp</button><button class="btn" data-act="rcopy">Скопировать ссылку</button></div>';
   if(S.crowdAt){
     var rows=S.players.map(function(p){var c=S.crowd[p.id];return{p:p,avg:c?c.avg:0,n:c?c.n:0}});
@@ -1266,7 +1266,7 @@ function crowdCard(){
       h+='<div class="tw cr"><table><thead><tr><th>Игрок</th><th>Среднее</th><th>Оценок</th></tr></thead><tbody>'+rows.map(function(r){
         return '<tr><td class="nm">'+esc(r.p.name)+'</td><td class="pt">'+(r.n>=3?r.avg.toFixed(1):'—')+'</td><td>'+r.n+'</td></tr>';
       }).join('')+'</tbody></table></div>';
-    }else h+='<div class="note">Чтобы увидеть средние, нажмите «Показать» в блоке «Режим организатора».</div>';
+    }else h+='<div class="note">Чтобы увидеть средние, нажмите «Показать» у строки «Уровни игроков» выше.</div>';
     h+='<button class="btn primary big" style="margin-top:10px" data-act="fbapply"'+(ready?'':' disabled')+'>Применить к уровням ('+ready+')</button>';
   }
   return h+'</div>';
