@@ -332,6 +332,7 @@ details.how li{margin:5px 0}
 .rate .nav,.rate #lockbtn{display:none}
 .rate .wrap{padding-bottom:40px}
 .rcard{padding:13px}
+.rback{position:fixed;right:16px;bottom:22px;z-index:30;background:var(--ink);color:var(--card);text-decoration:none;font-weight:800;padding:14px 20px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
 .rn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px;font-weight:800;font-size:16px}
 .rn small{font-weight:700;color:var(--mut);font-size:12.5px}
 .rt{display:grid;grid-template-columns:repeat(5,1fr) .8fr;gap:6px}
@@ -1618,12 +1619,17 @@ A.rcopy=function(){copyText(rateUrl()).then(function(ok){toast(ok?'Ссылка 
 
 /* --- страница игрока: ?rate --- */
 var RS={me:null,roster:null,my:{},state:'load',pending:null,adding:false};
+function rateList(q){
+  q=(q||'').trim().toLowerCase();
+  var ids=Object.keys(RS.roster||{}).sort(function(a,b){return RS.roster[a].localeCompare(RS.roster[b],'ru')}).filter(function(id){return !q||RS.roster[id].toLowerCase().indexOf(q)>=0});
+  return ids.length?ids.map(function(id){return '<button class="pc" data-act="rme" data-id="'+id+'">'+esc(RS.roster[id])+'</button>'}).join(''):'<div class="note">Никого не нашли — нажмите «Меня нет в списке»</div>';
+}
 function rateAdd(){
-  if(RS.pending)return '<div class="card"><b>Заявка отправлена</b><div class="sub">«'+esc(RS.pending.name)+'» — организатор добавит вас в список. Потом откройте эту ссылку снова.</div></div>';
-  if(RS.adding)return '<div class="card"><h3>Новый игрок</h3><div class="fld"><label>Ваше имя</label><input class="in" id="sname" maxlength="30" autocomplete="off"></div><div class="srow"><button class="btn" data-act="radd0">Отмена</button><button class="btn primary" data-act="rsend">Отправить заявку</button></div></div>';
-  return '<div class="acts"><button class="btn" data-act="radd">Меня нет в списке</button></div>';
+  if(!RS.adding)return '';
+  return '<div class="fld" style="margin:0 0 10px;padding:10px;border-radius:14px;background:var(--seg)"><label>Ваше имя</label><input class="in" id="sname" maxlength="30" autocomplete="off"><div class="note" id="smsg" style="margin:6px 0"></div><div class="srow"><button class="btn" data-act="radd0">Отмена</button><button class="btn primary" data-act="rsend">Добавить и продолжить</button></div></div>';
 }
 function rateSaveLocal(){try{localStorage.setItem('gd.my',JSON.stringify(RS.my));if(RS.me)localStorage.setItem('gd.me',RS.me)}catch(e){}}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='rq'){var l=$('#rlist');if(l)l.innerHTML=rateList(e.target.value)}});
 function rateStart(){
   document.body.classList.add('rate');document.title='GameDay — оценки';
   try{RS.me=localStorage.getItem('gd.me')||null;RS.my=JSON.parse(localStorage.getItem('gd.my')||'{}')||{};RS.pending=JSON.parse(localStorage.getItem('gd.pending')||'null')}catch(e){}
@@ -1639,32 +1645,40 @@ function rateRender(){
   else if(RS.state==='err')h='<div class="card empty"><b>Нет связи</b>Не удалось загрузить список игроков. Проверьте интернет и откройте ссылку ещё раз.<br><button class="btn primary" onclick="location.reload()">Повторить</button></div>';
   else if(!ids.length)h='<div class="card empty"><b>Список ещё не готов</b>Организатор пока не опубликовал игроков. Попробуйте позже.</div>';
   else if(!RS.me||!RS.roster[RS.me]){
-    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Кто вы?</div><div class="hh">Выберите своё имя — себя оценивать не нужно</div></section><div class="card"><div class="rl">'+
-      ids.sort(byName).map(function(id){return '<button class="pc" data-act="rme" data-id="'+id+'">'+esc(RS.roster[id])+'</button>'}).join('')+'</div></div>'+rateAdd();
+    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Кто вы?</div><div class="hh">Найдите себя в списке или добавьте своё имя — себя оценивать не нужно</div></section>'+
+      '<div class="card"><div class="fld"><input class="in" id="rq" placeholder="🔍 Найти себя по имени" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
+      '<button class="btn primary big" style="width:100%;margin:10px 0" data-act="radd">➕ Меня нет в списке</button>'+(RS.adding?rateAdd():'')+
+      '<div class="rl" id="rlist">'+rateList('')+'</div></div>';
   }else{
     var others=ids.filter(function(i){return i!==RS.me}).sort(byName),done=others.filter(function(i){return RS.my[i]}).length,pct=others.length?Math.round(done/others.length*100):0;
-    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">'+esc(RS.roster[RS.me])+', привет!</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
-      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Другие игроки ваших оценок не увидят: организатору показывается только среднее.</div>'+
+    h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Вы — '+esc(RS.roster[RS.me])+'</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
+      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Ваши оценки <b>никто не увидит</b> — всё <b style="color:var(--bad)">анонимно</b>.</div>'+
+      '<div class="acts" style="margin:0 0 6px"><button class="btn sm" data-act="rnot">Это не я</button></div>'+
       '<div class="leg"><span>1 любитель</span><span>3 средний</span><span>5 топ</span></div>'+
       others.map(function(id){
         var cur=RS.my[id];
         return '<div class="card rcard"><div class="rn">'+esc(RS.roster[id])+'<small>'+(cur?'ваша оценка: '+cur:'не оценён')+'</small></div><div class="rt">'+
           [1,2,3,4,5].map(function(n){return '<button class="'+(cur===n?'on':'')+'" data-act="rset" data-id="'+id+'" data-v="'+n+'">'+n+'</button>'}).join('')+
           '<button class="sk" data-act="rskip" data-id="'+id+'" aria-label="Не знаю">?</button></div></div>';
-      }).join('')+'<div class="acts"><button class="btn" data-act="rnot">Это не я</button></div>';
+      }).join('');
   }
   v.innerHTML=rateBack()+h;
 }
-function rateBack(){return '<a class="btn" style="margin:4px 0 12px;text-decoration:none;display:inline-block" href="'+location.pathname+'">← Назад в приложение</a>'}
-A.radd=function(){RS.adding=true;rateRender();var f=$('#sname');if(f)f.focus()};
+function rateBack(){return '<a class="rback" href="'+location.pathname+'">← Назад</a>'}
+A.radd=function(){RS.adding=true;rateRender();var f=$('#sname');if(f){f.focus();f.scrollIntoView({block:'center'})}};
 A.radd0=function(){RS.adding=false;rateRender()};
 A.rsend=function(){
-  var nm=($('#sname').value||'').trim().replace(/\s+/g,' ');
-  if(nm.length<2){toast('Введите имя');return}
-  var id=uid();
-  fbReq('PUT','signup/'+id,nm).then(function(){
-    RS.pending={id:id,name:nm};RS.adding=false;try{localStorage.setItem('gd.pending',JSON.stringify(RS.pending))}catch(e){}rateRender();
-  }).catch(function(){toast('Нет связи — заявка не отправлена')});
+  var nm=($('#sname').value||'').trim().replace(/\s+/g,' '),m=$('#smsg');
+  if(nm.length<2){m.textContent='Введите имя';return}
+  var ex=Object.keys(RS.roster).filter(function(id){return RS.roster[id].toLowerCase()===nm.toLowerCase()})[0];
+  if(ex){m.textContent='Такое имя уже есть в списке — выберите его ниже';return}
+  var id=uid();m.textContent='Добавляем…';
+  fbReq('GET','pub/players').then(function(pl){
+    var o=Object.keys(pl||{}).length;
+    return fbReq('PUT','pub/players/'+id,{n:nm,o:o,g:0,b:1,m:0});
+  }).then(function(){return fbReq('PUT','roster/'+id,nm)}).then(function(){
+    RS.roster[id]=nm;RS.me=id;RS.adding=false;rateSaveLocal();rateRender();window.scrollTo(0,0);
+  }).catch(function(){m.textContent='Нет связи — попробуйте ещё раз'});
 };
 A.rme=function(el){RS.me=el.dataset.id;rateSaveLocal();rateRender();window.scrollTo(0,0)};
 A.rnot=function(){RS.me=null;try{localStorage.removeItem('gd.me')}catch(e){}rateRender();window.scrollTo(0,0)};
