@@ -964,24 +964,17 @@ function draftPreview(sch,k){
 }
 function modeHtml(adm,n,k){
   if(k===2&&dsel===3)dsel=2;
-  var dt=dschT(dsel,k),lk=adm?'':' lockd',L=function(a){return adm?a:'needcode'};
-  var h='<div class="sec">Как играем</div><div class="card mode cmp"><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Играем в '+m+' команды</button>'}).join('')+'</div>'+
-    '<div class="seg dmseg">'+[['auto','⚖️ Авто'],['khan','👑 Ханы'],['rand','🎲 Жребий']].map(function(x){return '<button class="'+(dm===x[0]?'on':'')+'" data-act="dmode" data-m="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
-  if(dm==='auto'){
-    h+='<div class="sub">Приложение само делит на '+k+' команды так, чтобы они были равными по силе. Нажимать может только админ или владелец.'+(k===3?' Если игроков не хватает до '+S.cfg.per+', команду добирают игроки из других команд.':' Игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
-      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'" data-n="'+k+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' команды</button>';
-  }else if(dm==='khan'){
-    h+='<div class="sub">'+(k===2?'Два хана':'Три хана')+' по очереди выбирают игроков. Каждый хан выбирает себя в приложении, или админ назначает.</div>'+
-      '<div class="seg" style="margin:8px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
-      '<div class="sub"><b>'+dt[0]+'</b></div>'+
-      (adm?'':'<details class="dd"><summary>Как это выглядит</summary>'+draftPreview(dsel,k)+'</details>')+
-      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:10px" data-act="'+L('draftstart')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button>';
-  }else{
-    h+='<div class="sub">Не знаете, кто будет ханом? Приложение случайно назначит '+(k===2?'двух ханов':'трёх ханов')+' из тех, кто едет, и сразу запустит выбор по схеме '+dsel+'.</div>'+
-      '<div class="seg" style="margin:8px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
-      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:6px" data-act="'+L('randkhans')+'"'+(adm&&n<k?' disabled':'')+'>🎲 Выбрать ханов жребием</button>';
-  }
-  return h+'</div>';
+  var dt=dschT(dsel,k);
+  return '<div class="sec">Как играем</div><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Сыграем в '+m+' команды</button>'}).join('')+'</div>'+
+    '<div class="card mode"><h3>👑 Выбор ханами · '+k+' '+(k===2?'хана':'хана')+'</h3><div class="sub">'+(k===2?'Два хана':'Три хана')+' сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
+    '<div class="seg" style="margin:10px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+    '<div class="sub" style="margin-bottom:10px"><b>'+dt[0]+'</b><br>'+dt[1]+'</div>'+
+    (adm?'':draftPreview(dsel,k))+
+    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button>'+
+    '<div class="sub" style="margin:12px 0 6px">Не можете решить, кто будет ханом? Приложение случайно назначит '+(k===2?'двух ханов':'трёх ханов')+' из тех, кто едет, и сразу запустит выбор по выбранной схеме.</div>'+
+    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'randkhans':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>🎲 Выбрать '+(k===2?'2 ханов':'3 ханов')+' автоматически</button></div>'+
+    '<div class="card mode"><h3>⚖️ Автоперемешка · '+k+' команды</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или админ — у игроков кнопки нет.'+(k===3?' Если в команде меньше игроков, чем нужно, недостающие добираются из двух других команд.':' Все игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
+    [3,2].map(function(m){return '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?(k===m?'split':'splitk'):'needcode')+'" data-n="'+m+'"'+(adm&&n<m*2?' disabled':'')+'>⚽ Разделить на '+m+' команды</button>'}).join('')+'</div>';
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
 
