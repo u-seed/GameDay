@@ -132,6 +132,8 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .kh{font-style:normal;font-weight:700;color:var(--mut);font-size:12.5px;margin-left:6px}
 .fill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}.fill small{display:block;font-weight:700;margin-bottom:4px}.pl.bor{opacity:.85;border-style:dashed}.pl.bor i{font-style:normal;color:var(--mut);font-size:11px}
 .sepoff{padding:10px 8px 2px;font-weight:700}
+.cmp .seg{display:flex;width:100%;margin:0 0 10px}.cmp .seg button{flex:1 1 0;white-space:nowrap;padding:9px 4px}
+.dd{margin-top:8px}.dd summary{cursor:pointer;font-weight:700;color:var(--mut);font-size:13px}
 .fakesel{text-align:left;color:var(--mut);font-weight:700;background:var(--card)}
 .khan{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.khan:first-child{border-top:0}.khan b{min-width:54px}.khan span{flex:1;font-weight:700}.khan i{color:var(--mut);font-weight:500}.btn.sm,.in.sm{padding:6px 10px;font-size:13px;min-height:0;border-radius:10px}
 .turn{margin-top:10px;font-size:15px}.pc.ro{opacity:.75;pointer-events:none}.card.mode{margin-top:10px}.draft .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -911,7 +913,7 @@ function meBox(){
   if(me)return '<div class="card meb"><div class="sub">Вы — <b>'+esc(nameOf(me))+'</b> <button class="lnk" data-act="notme">это не я</button></div><button class="btn primary big" style="width:100%;margin-top:8px" data-act="me2">✅ Я приду на '+d+'</button></div>'+fb;
   return '<div class="card meb"><button class="btn primary big" style="width:100%" data-act="join">✅ Я приду на '+d+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите себя из списка или добавьте, если вы новичок</div></div>'+friendBox();
 }
-var friendMode=false,gmT=0;
+var friendMode=false,gmT=0,dm='auto';
 function gmv(){return isAdmin()?(S.cfg.k===2?2:3):(gmT||(S.cfg.k===2?2:3))}
 function friendBox(){return '<div class="card meb fr"><button class="btn primary big" style="width:100%" data-act="friend">👥 Записать друга на '+fdShort(S.cur.date)+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите из списка, а если его там нет — добавьте новичком</div></div>'}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
@@ -961,15 +963,24 @@ function draftPreview(sch,k){
 }
 function modeHtml(adm,n,k){
   if(k===2&&dsel===3)dsel=2;
-  var dt=dschT(dsel,k);
-  return '<div class="sec">Как играем</div><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Сыграем в '+m+' команды</button>'}).join('')+'</div>'+
-    '<div class="card mode"><h3>👑 Выбор ханами · '+k+' '+(k===2?'хана':'хана')+'</h3><div class="sub">'+(k===2?'Два хана':'Три хана')+' сами выбирают игроков по очереди. Каждый хан заходит в приложение и выбирает себя, дальше выбор идёт по схеме. Состав зафиксируете вы.</div>'+
-    '<div class="seg" style="margin:10px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
-    '<div class="sub" style="margin-bottom:10px"><b>'+dt[0]+'</b><br>'+dt[1]+'</div>'+
-    (adm?'':draftPreview(dsel,k))+
-    '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%" data-act="'+(adm?'draftstart':'needcode')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button></div>'+
-    '<div class="card mode"><h3>⚖️ Автоперемешка · '+k+' команды</h3><div class="sub">У каждого игрока организатор заранее поставил скрытый уровень. Приложение само подбирает '+k+' команды так, чтобы их средняя сила была почти равной, а вратари и новички распределились поровну. Нажимать может только организатор или админ — у игроков кнопки нет.'+(k===3?' Если в команде меньше игроков, чем нужно, недостающие добираются из двух других команд.':' Все игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
-    [3,2].map(function(m){return '<button class="btn primary big'+(adm?'':' lockd')+'" style="width:100%;margin-top:10px" data-act="'+(adm?(k===m?'split':'splitk'):'needcode')+'" data-n="'+m+'"'+(adm&&n<m*2?' disabled':'')+'>⚽ Разделить на '+m+' команды</button>'}).join('')+'</div>';
+  var dt=dschT(dsel,k),lk=adm?'':' lockd',L=function(a){return adm?a:'needcode'};
+  var h='<div class="sec">Как играем</div><div class="card mode cmp"><div class="seg gmseg">'+[3,2].map(function(m){return '<button class="'+(k===m?'on':'')+'" data-act="gmode" data-n="'+m+'">Играем в '+m+' команды</button>'}).join('')+'</div>'+
+    '<div class="seg dmseg">'+[['auto','⚖️ Авто'],['khan','👑 Ханы'],['rand','🎲 Жребий']].map(function(x){return '<button class="'+(dm===x[0]?'on':'')+'" data-act="dmode" data-m="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(dm==='auto'){
+    h+='<div class="sub">Приложение само делит на '+k+' команды так, чтобы они были равными по силе. Нажимать может только админ или владелец.'+(k===3?' Если игроков не хватает до '+S.cfg.per+', команду добирают игроки из других команд.':' Игроки делятся поровну, например 6 на 6 или 5 на 5.')+'</div>'+
+      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:10px" data-act="'+(adm?'split':'needcode')+'" data-n="'+k+'"'+(adm&&n<k*2?' disabled':'')+'>⚽ Разделить на '+k+' команды</button>';
+  }else if(dm==='khan'){
+    h+='<div class="sub">'+(k===2?'Два хана':'Три хана')+' по очереди выбирают игроков. Каждый хан выбирает себя в приложении, или админ назначает.</div>'+
+      '<div class="seg" style="margin:8px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+      '<div class="sub"><b>'+dt[0]+'</b></div>'+
+      (adm?'':'<details class="dd"><summary>Как это выглядит</summary>'+draftPreview(dsel,k)+'</details>')+
+      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:10px" data-act="'+L('draftstart')+'"'+(adm&&n<k?' disabled':'')+'>Запустить выбор ханами</button>';
+  }else{
+    h+='<div class="sub">Не знаете, кто будет ханом? Приложение случайно назначит '+(k===2?'двух ханов':'трёх ханов')+' из тех, кто едет, и сразу запустит выбор по схеме '+dsel+'.</div>'+
+      '<div class="seg" style="margin:8px 0">'+(k===2?[1,2]:[1,2,3]).map(function(i){return '<button class="'+(dsel===i?'on':'')+'" data-act="dscheme" data-s="'+i+'">Схема '+i+'</button>'}).join('')+'</div>'+
+      '<button class="btn primary big'+lk+'" style="width:100%;margin-top:6px" data-act="'+L('randkhans')+'"'+(adm&&n<k?' disabled':'')+'>🎲 Выбрать ханов жребием</button>';
+  }
+  return h+'</div>';
 }
 function ballSvg(){return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 20l10.4 7.6-4 12.2H25.6l-4-12.2z"/><path d="M32 6v14M52.800 25L42.400 27.600M45 52l-7.200-12.200M19 52l7.200-12.200M11.200 25l10.400 2.600"/></svg>'}
 
@@ -1392,6 +1403,17 @@ var A={
   needcode:function(){toast('Это может делать только тот, у кого есть код доступа. Запросите код у владельца')},
   vreset:function(){S.cur.variants=null;S.cur.sel=null;commit();window.scrollTo(0,0);toast('Выбор сброшен — можно запустить выбор ханами или перемешать заново')},
   splitk:function(el){var n=+el.dataset.n;if(S.cfg.k!==n){S.cfg.k=n;S.cur.variants=null}A.split()},
+  dmode:function(el){dm=el.dataset.m;render()},
+  randkhans:function(){
+    var k=S.cfg.k,ids=S.cur.present.filter(function(id){return P(id)});
+    if(ids.length<k){toast('Нужно хотя бы '+k+' игрока');return}
+    var ng=ids.filter(function(id){return !P(id).gk});if(ng.length>=k)ids=ng;
+    for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ids[i];ids[i]=ids[j];ids[j]=t}
+    var kk={};for(i=0;i<k;i++)kk[i]=ids[i];
+    if(k===2&&dsel===3)dsel=2;
+    var d={a:1,s:dsel,k:kk};S.cur.draft=d;S.cur.variants=null;dm='khan';render();draftW('draft',d,true);
+    toast('🎲 Ханы: '+ids.slice(0,k).map(function(id){return nameOf(id)}).join(', '));
+  },
   gmode:function(el){
     var n=+el.dataset.n;
     if(isAdmin()){if(S.cfg.k!==n){S.cfg.k=n;S.cur.variants=null;S.cur.sel=null;commit()}}
@@ -1694,7 +1716,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
