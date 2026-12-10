@@ -130,6 +130,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .codein{-webkit-text-security:disc;text-security:disc}
 .rl{display:flex;flex-direction:column;gap:8px}.rl .pc{width:100%;text-align:left;padding:13px 14px;border-radius:14px;font-size:16px;font-weight:700}
 .kh{font-style:normal;font-weight:700;color:var(--mut);font-size:12.5px;margin-left:6px}
+.rs{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--mut);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}
 .fill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}.fill small{display:block;font-weight:700;margin-bottom:4px}.pl.bor{opacity:.85;border-style:dashed}.pl.bor i{font-style:normal;color:var(--mut);font-size:11px}
 .sepoff{padding:10px 8px 2px;font-weight:700}
 .cmp .seg{display:flex;width:100%;margin:0 0 10px}.cmp .seg button{flex:1 1 0;white-space:nowrap;padding:9px 4px}
@@ -1017,16 +1018,18 @@ function leadOf(teams,v,ses){
 }
 var revealNow=false;
 function teamsHtml(teams,edit,ses,lead){
-  var rv=!ses&&revealNow;revealNow=false;var q=0,plan=fillPlan(teams);
+  var rv=!ses&&revealNow;revealNow=false;var q=0,plan=fillPlan(teams),per=S.cfg.per,rs3=teams.length===3;
   return teams.map(function(t,i){
-    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+(unlocked&&!ses?tStat(t)+' · ':'')+plural(t.length,'игрок','игрока','игроков')+'</span></div><div class="tp">'+
-      t.map(function(id){
+    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+(unlocked&&!ses?tStat(t)+' · ':'')+(rs3&&t.length>per?per+' + '+(t.length-per)+' резерв':plural(t.length,'игрок','игрока','игроков'))+'</span></div><div class="tp">'+
+      t.map(function(id,j){
+        var rsv=rs3&&j>=per,tag=rsv?' <i class="rs">резерв</i>':'';
         var p=P(id),extra=(p&&p.gk?' <i>🧤</i>':'');
-        if(edit)return '<button class="pl'+(S.cur.sel===id?' sel':'')+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+' data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+extra+lvTag(id)+'</button>';
-        return '<span class="pl'+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+'>'+esc(nameOf(id,ses))+extra+lvTag(id)+'</span>';
+        if(edit)return '<button class="pl'+(S.cur.sel===id?' sel':'')+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+' data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+extra+tag+lvTag(id)+'</button>';
+        return '<span class="pl'+(rv?' rv':'')+'"'+(rv?' style="animation-delay:'+(.3+i*.35+(q++)*.09)+'s"':'')+'>'+esc(nameOf(id,ses))+extra+tag+lvTag(id)+'</span>';
       }).join('')+'</div>'+fillHtml(plan,i,ses)+'</div>';
   }).join('');
 }
+function teams3Rsv(teams){return teams.length===3&&teams.some(function(t){return t.length>S.cfg.per})}
 function balInfo(v){var e=B.evaluate(presentPlayers(),v.teams,{rules:S.rules});return e?'разница средних уровней: '+e.spread.toFixed(2):''}
 function lvB(id){var p=P(id);return p?B.eff(p).toFixed(1).replace(/\.0$/,''):''}
 function vVariants(){
@@ -1037,6 +1040,7 @@ function vVariants(){
    '<div class="balrow"><span class="chip '+(v.grade==='uneven'?'w':'g')+'">Баланс: '+v.label+'</span><span class="sub">'+(unlocked?balInfo(v):'уровни игроков не показываются')+'</span></div>'+
    teamsHtml(v.teams,true,null,leadOf(v.teams,v,null))+
    (fillPlan(v.teams)?'<div class="hintline">В неполных командах недостающие игроки добираются из других команд — они подписаны через дефис.</div>':'')+
+   (teams3Rsv(v.teams)?'<div class="hintline">Резерв — лишний игрок сверх '+S.cfg.per+' в команде, он играет по замене.</div>':'')+
    '<div class="hintline">Нажмите на двух игроков из разных команд — они поменяются местами.</div>'+
    '<div class="acts"><button class="btn" data-act="split">🔀 Перемешать</button><button class="btn" data-act="vreset">↩︎ Сбросить выбор</button><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
    '<button class="btn primary big" data-act="lock">✓ Зафиксировать составы</button>'+
@@ -1298,7 +1302,7 @@ function shareText(){
   var l=['⚽ Футбол, '+fd(date)+' — составы',''],plan=fillPlan(teams),ld=ses?leadOf(teams,null,ses):leadOf(teams,S.cur.variants[S.cur.vi],null);
   teams.forEach(function(t,i){
     l.push(TEAM[i].e+' '+tname(i,ses)+(ld&&ld.ids[i]?' — '+ld.t+' '+nameOf(ld.ids[i],ses):'')+' ('+t.length+'):');
-    t.forEach(function(id,j){l.push((j+1)+'. '+nameOf(id,ses))});
+    t.forEach(function(id,j){l.push((j+1)+'. '+nameOf(id,ses)+(teams.length===3&&j>=S.cfg.per?' (резерв)':''))});
     if(plan)plan[i].forEach(function(f){
       l.push('   Против '+TEAM[f.opp].e+' '+tname(f.opp,ses)+' добавляются:');
       f.ids.forEach(function(id){l.push('   – '+nameOf(id,ses)+' ('+tname(f.from,ses)+')')});
