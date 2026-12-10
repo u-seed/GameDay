@@ -129,6 +129,9 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .gmseg{margin:0 0 10px}.gmseg button{flex:1}
 .codein{-webkit-text-security:disc;text-security:disc}
 .rl{display:flex;flex-direction:column;gap:8px}.rl .pc{width:100%;text-align:left;padding:13px 14px;border-radius:14px;font-size:16px;font-weight:700}
+.ksm{display:block;font-size:11px;font-weight:700;color:var(--mut);line-height:1.2;margin-top:1px}
+.champ .ksm{color:inherit;opacity:.85;font-size:12px}
+.gmt .tn{flex-wrap:wrap}.gmt .ksm{flex-basis:100%;display:block}
 .kh{font-style:normal;font-weight:700;color:var(--mut);font-size:12.5px;margin-left:6px}
 .rs{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--mut);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}
 .fill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mut)}.fill small{display:block;font-weight:700;margin-bottom:4px}.pl.bor{opacity:.85;border-style:dashed}.pl.bor i{font-style:normal;color:var(--mut);font-size:11px}
@@ -1004,6 +1007,8 @@ function fillHtml(plan,i,ses){
 function topLeads(teams){
   return teams.map(function(t){var b=null,bv=-1;t.forEach(function(id){var p=P(id);if(!p)return;var v=B.eff(p);if(v>bv){bv=v;b=id}});return b});
 }
+function klab(i,ses){var l=ses&&leadOf(null,null,ses);return l&&l.ids[i]?l.t+' '+nameOf(l.ids[i],ses):''}
+function ksm(i,ses){var k=klab(i,ses);return k?'<small class="ksm">'+esc(k)+'</small>':''}
 function leadOf(teams,v,ses){
   if(ses)return ses.kh&&ses.kh.length?{ids:ses.kh,t:ses.kt||'хан'}:null;
   if(v&&v.dk&&v.kh)return{ids:v.kh,t:'хан'};
@@ -1049,7 +1054,7 @@ function scorerLine(g,ses){
 }
 function gameRow(g,ses,edit){
   var wa=g.sa>g.sb,wb=g.sb>g.sa;
-  return '<div class="gmc"><div class="gmt"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+'</span><span class="gsc"><b class="'+(wa?'w':'')+'">'+g.sa+'</b><i>:</i><b class="'+(wb?'w':'')+'">'+g.sb+'</b></span><span class="tn r">'+esc(tname(g.b,ses))+'<i class="dot" style="--tc:'+tcol(g.b)+'"></i></span></div>'+
+  return '<div class="gmc"><div class="gmt"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+ksm(g.a,ses)+'</span><span class="gsc"><b class="'+(wa?'w':'')+'">'+g.sa+'</b><i>:</i><b class="'+(wb?'w':'')+'">'+g.sb+'</b></span><span class="tn r">'+esc(tname(g.b,ses))+ksm(g.b,ses)+'<i class="dot" style="--tc:'+tcol(g.b)+'"></i></span></div>'+
     scorerLine(g,ses)+(edit?'<div class="gact"><button class="btn sm" data-act="gedit" data-sid="'+ses.id+'" data-id="'+g.id+'">✏️ Изменить</button><button class="btn sm danger" data-act="gdel" data-sid="'+ses.id+'" data-id="'+g.id+'">Удалить</button></div>':'')+'</div>';
 }
 function tableHtml(ses){
@@ -1142,12 +1147,12 @@ function leagueHtml(ses){
   var rows=teamTable(ses),any=ses.games.length>0;
   return '<div class="lg"><div class="lh"><span class="rk">#</span><span class="ln">Команда</span><span>И</span><span>В</span><span>Н</span><span>П</span><span>М</span><span class="po">О</span></div>'+
     rows.map(function(r,i){
-      return '<div class="lr'+(any&&i===0?' lead':'')+'" style="--tc:'+tcol(r.i)+'"><span class="rk">'+(any&&i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="ln"><b>'+esc(tname(r.i,ses))+'</b>'+(r.f.length?formDots(r.f):'')+'</span><span>'+r.g+'</span><span>'+r.w+'</span><span>'+r.d+'</span><span>'+r.l+'</span><span>'+r.gf+':'+r.ga+'</span><span class="po">'+r.pts+'</span></div>';
+      return '<div class="lr'+(any&&i===0?' lead':'')+'" style="--tc:'+tcol(r.i)+'"><span class="rk">'+(any&&i<3?['🥇','🥈','🥉'][i]:i+1)+'</span><span class="ln"><b>'+esc(tname(r.i,ses))+'</b>'+ksm(r.i,ses)+(r.f.length?formDots(r.f):'')+'</span><span>'+r.g+'</span><span>'+r.w+'</span><span>'+r.d+'</span><span>'+r.l+'</span><span>'+r.gf+':'+r.ga+'</span><span class="po">'+r.pts+'</span></div>';
     }).join('')+'</div><div class="legend2">И — игры · В/Н/П — победы/ничьи/поражения · М — мячи · О — очки (победа 3, ничья 1)</div>';
 }
 function tableText(ses){
   var l=['📊 Таблица, '+fd(ses.date),''];
-  teamTable(ses).forEach(function(r,i){l.push((i+1)+'. '+TEAM[r.i].e+' '+tname(r.i,ses)+' — '+r.pts+' оч. ('+r.w+'В '+r.d+'Н '+r.l+'П, мячи '+r.gf+':'+r.ga+')')});
+  teamTable(ses).forEach(function(r,i){l.push((i+1)+'. '+TEAM[r.i].e+' '+tname(r.i,ses)+(klab(r.i,ses)?' ('+klab(r.i,ses)+')':'')+' — '+r.pts+' оч. ('+r.w+'В '+r.d+'Н '+r.l+'П, мячи '+r.gf+':'+r.ga+')')});
   var sc=scorers([ses]).slice(0,5);
   if(sc.length){l.push('','⚽ Бомбардиры:');sc.forEach(function(r){l.push('• '+r.name+' — '+r.n)})}
   return l.join('\n');
@@ -1166,12 +1171,12 @@ function vStats(){
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
-  if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b></div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
+  if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
   h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
   var sc=scorers([ses]),best=sc[0],ga=tr.slice().filter(function(r){return r.g>0}).sort(function(a,b){return a.ga/a.g-b.ga/b.g})[0];
   var top=gs.slice().sort(function(a,b){return (b.sa+b.sb)-(a.sa+a.sb)})[0];
   if(gs.length)h+='<div class="tiles tl4"><div class="tile t-a"><b>'+gs.length+'</b><span>матчей</span></div><div class="tile t-b"><b>'+goals+'</b><span>голов</span></div><div class="tile t-c"><b>'+(goals/gs.length).toFixed(1).replace(/\.0$/,'')+'</b><span>за матч</span></div><div class="tile t-d"><b>'+(best?best.n:0)+'</b><span>у лучшего</span></div></div>'+
-    '<div class="awards"><div class="aw"><i>⚽</i><span>Король бомбардиров</span><b>'+(best?esc(best.name)+' · '+best.n:'—')+'</b></div><div class="aw"><i>🧤</i><span>Лучшая оборона</span><b>'+(ga?esc(tname(ga.i,ses))+' · '+(ga.ga/ga.g).toFixed(1).replace(/\.0$/,'')+' / матч':'—')+'</b></div><div class="aw"><i>🔥</i><span>Самый результативный</span><b>'+esc(tname(top.a,ses))+' '+top.sa+':'+top.sb+' '+esc(tname(top.b,ses))+'</b></div></div>';
+    '<div class="awards"><div class="aw"><i>⚽</i><span>Король бомбардиров</span><b>'+(best?esc(best.name)+' · '+best.n:'—')+'</b></div><div class="aw"><i>🧤</i><span>Лучшая оборона</span><b>'+(ga?esc(tname(ga.i,ses))+(klab(ga.i,ses)?' ('+esc(klab(ga.i,ses))+')':'')+' · '+(ga.ga/ga.g).toFixed(1).replace(/\.0$/,'')+' / матч':'—')+'</b></div><div class="aw"><i>🔥</i><span>Самый результативный</span><b>'+esc(tname(top.a,ses))+' '+top.sa+':'+top.sb+' '+esc(tname(top.b,ses))+'</b></div></div>';
   h+='<div class="card"><div class="ch"><h3>Матчи</h3><span class="chip">'+gs.length+'</span></div>'+(gs.length?gs.slice().reverse().map(function(g){return gameRow(g,ses,true)}).join(''):'<div class="note">Пока нет матчей. Нажмите «Записать счёт матча» — счёт и авторов голов может вписать любой игрок.</div>')+'</div>';
   var pool=topRange==='all'?scorers(all):sc;
   h+='<div class="card"><div class="ch"><h3>⚽ Бомбардиры</h3><div class="seg"><button class="'+(topRange==='ses'?'on':'')+'" data-act="topr" data-r="ses">Суббота</button><button class="'+(topRange==='all'?'on':'')+'" data-act="topr" data-r="all">Всё время</button></div></div>'+
