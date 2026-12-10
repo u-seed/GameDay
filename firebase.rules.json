@@ -38,9 +38,12 @@
     },
     "chat": {
       ".read": true,
-      "$id": {
-        ".write": "!data.exists() || (auth != null && auth.token.email === 'gd-owner@gameday.app')",
-        ".validate": "!newData.exists() || (newData.hasChildren(['n', 'x', 't']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 40 && newData.child('x').isString() && newData.child('x').val().length >= 1 && newData.child('x').val().length <= 500 && newData.child('t').isNumber() && newData.child('t').val() <= now + 600000)"
+      "$date": {
+        ".validate": "$date.length === 10",
+        "$id": {
+          ".write": "!data.exists() || (auth != null && auth.token.email === 'gd-owner@gameday.app')",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n', 'x', 't']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 40 && newData.child('x').isString() && newData.child('x').val().length >= 1 && newData.child('x').val().length <= 500 && newData.child('t').isNumber() && newData.child('t').val() <= now + 600000)"
+        }
       }
     },
     "priv": {

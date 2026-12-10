@@ -142,6 +142,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .cm.me .cb{background:var(--em);color:#fff;border-color:transparent;border-radius:16px 16px 4px 16px}
 .cb i{display:block;font-style:normal;font-size:10.5px;opacity:.6;text-align:right;margin-top:2px}.cb i a{color:inherit;margin-left:6px;cursor:pointer}
 .cnm{padding:12px;border-top:1px solid var(--line);font-size:14px}
+.arch{margin:2px 0 12px}.arch>span{display:block;font-size:12px;font-weight:800;color:var(--dim);margin-bottom:6px}.arch .seg{overflow-x:auto;flex-wrap:nowrap}.arch .seg button{white-space:nowrap}
 .cday{align-self:center;font-size:11px;font-weight:700;color:var(--dim);margin:6px 0}
 .cmp2{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}.chat .cmp2 textarea.in{flex:1;resize:none;height:44px!important;min-height:44px!important;max-height:110px;font:inherit;padding:10px 12px}.cmp2 .btn{height:44px}
 .kh{font-style:normal;font-weight:700;color:var(--mut);font-size:12.5px;margin-left:6px}
@@ -934,7 +935,13 @@ var friendMode=false,gmT=0,dm='auto';
 function gmv(){return isAdmin()?(S.cfg.k===2?2:3):(gmT||(S.cfg.k===2?2:3))}
 function friendBox(){return '<div class="card meb fr"><button class="btn primary big" style="width:100%" data-act="friend">👥 Записать друга на '+fdShort(S.cur.date)+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите из списка, а если его там нет — добавьте новичком</div></div>'}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
-function vGame(){
+function archStrip(){
+  var all=S.sessions.filter(function(x){return x.id!==S.cur.sid||true}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,8);
+  if(!all.length)return '';
+  return '<div class="arch"><span>📅 Архив суббот</span><div class="seg"><button class="on" data-act="tab" data-t="game">'+fd(S.cur.date,1)+' · эта</button>'+all.filter(function(x){return x.id!==S.cur.sid}).map(function(x){return '<button data-act="arch" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div></div>';
+}
+function vGame(){return archStrip()+vGame0()}
+function vGame0(){
   var k=S.cfg.k,per=S.cfg.per,target=k*per,ses=S.cur.sid?SES(S.cur.sid):null;
   var n=ses?ses.teams.reduce(function(a,t){return a+t.length},0):S.cur.present.length;
   var pct=Math.min(100,Math.round(n/target*100)),hint;
@@ -1299,15 +1306,18 @@ function crowdCard(){
 }
 
 /* ---------- чат ---------- */
-var CH={list:[],last:0,loaded:false,fail:false,busy:false};
-function chatSeen(){try{return +localStorage.getItem('gd.cs')||0}catch(e){return 0}}
-function chatMark(){var t=CH.list.length?CH.list[CH.list.length-1].t:0;try{localStorage.setItem('gd.cs',String(t))}catch(e){}}
+var CH={list:[],last:0,loaded:false,fail:false,busy:false,d:'',dates:[]};
+function chD(){return CH.d||S.cur.date}
+function chatSeen(){try{return +localStorage.getItem('gd.cs.'+S.cur.date)||0}catch(e){return 0}}
+function chatMark(){if(chD()!==S.cur.date)return;var t=CH.list.length?CH.list[CH.list.length-1].t:0;try{localStorage.setItem('gd.cs.'+S.cur.date,String(t))}catch(e){}}
 function chatMe(){var id=myId();if(id)return P(id).name;try{return localStorage.getItem('gd.cn')||''}catch(e){return ''}}
-function chatUnread(){var sn=chatSeen(),me=chatMe();return CH.list.filter(function(m){return m.t>sn&&m.n!==me}).length}
+function chatUnread(){if(chD()!==S.cur.date)return 0;var sn=chatSeen(),me=chatMe();return CH.list.filter(function(m){return m.t>sn&&m.n!==me}).length}
 function chatPull(){
   if(CH.busy||document.hidden)return;CH.busy=true;
-  fetch(FB.db+'/chat.json?orderBy=%22%24key%22&limitToLast=80',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
-    CH.busy=false;CH.fail=false;CH.loaded=true;
+  var dd=chD();
+  if(tab==='chat')fetch(FB.db+'/chat.json?shallow=true',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(x){if(x){var n=Object.keys(x).filter(function(k){return /^\d{4}-\d\d-\d\d$/.test(k)}).sort().reverse();if(n.join()!==CH.dates.join()){CH.dates=n;var e=$('#chdt');if(e)e.innerHTML=chatDatesHtml()}}}).catch(function(){});
+  fetch(FB.db+'/chat/'+dd+'.json?orderBy=%22%24key%22&limitToLast=80',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){
+    CH.busy=false;if(dd!==chD())return;CH.fail=false;CH.loaded=true;
     var l=Object.keys(d||{}).map(function(k){var m=d[k]||{};return{id:k,n:String(m.n||''),x:String(m.x||''),t:+m.t||0}}).sort(function(a,b){return a.t-b.t||(a.id<b.id?-1:1)});
     var ch=l.length!==CH.list.length||(l.length&&CH.list.length&&l[l.length-1].id!==CH.list[CH.list.length-1].id);
     CH.list=l;if(tab==='chat'){chatMark();if(ch)chatPaint()}else if(ch)render();
@@ -1327,21 +1337,27 @@ function chatPaint(){
   var el=$('#chl');if(!el)return;var nb=el.scrollHeight-el.scrollTop-el.clientHeight<80||!el.dataset.p;
   el.innerHTML=chatListHtml();el.dataset.p='1';if(nb)el.scrollTop=el.scrollHeight;
 }
+function chatDatesHtml(){
+  var m={};m[S.cur.date]=1;S.sessions.forEach(function(x){m[x.date]=1});CH.dates.forEach(function(d){m[d]=1});
+  var l=Object.keys(m).sort().reverse().slice(0,8);if(l.length<2)return '';
+  return '<div class="seg" style="margin-bottom:10px;overflow-x:auto">'+l.map(function(d){return '<button class="'+(d===chD()?'on':'')+'" data-act="chd" data-d="'+d+'">'+fd(d,1)+(d===S.cur.date?' · эта':'')+'</button>'}).join('')+'</div>';
+}
 function vChat(){
   var nm=chatMe();
-  var h='<div class="stH"><div><div class="stT">💬 Чат</div><div class="sub" style="margin:0">Пишет любой игрок. Сообщения видят все.</div></div></div>';
-  var comp=nm?'<div class="cmp2"><textarea id="ctx" class="in" rows="1" maxlength="500" placeholder="Написать сообщение…"></textarea><button class="btn primary" data-act="csend">➤</button></div>':
+  var h='<div class="stH"><div><div class="stT">💬 Чат</div><div class="sub" style="margin:0">Пишет любой игрок. Каждая суббота — свой чат.</div></div></div><div id="chdt">'+chatDatesHtml()+'</div>';
+  var arc=chD()!==S.cur.date;
+  var comp=arc?'<div class="cnm">Это архив чата за '+fd(chD(),1)+'. Писать можно только в чат ближайшей субботы.</div>':nm?'<div class="cmp2"><textarea id="ctx" class="in" rows="1" maxlength="500" placeholder="Написать сообщение…"></textarea><button class="btn primary" data-act="csend">➤</button></div>':
     '<div class="cnm"><b>Чтобы написать, укажите своё имя</b><div class="cmp2" style="border:0;padding:8px 0 0"><input id="cname" class="in" maxlength="30" placeholder="Ваше имя" style="flex:1;height:44px"><button class="btn primary" data-act="cname">Дальше</button></div></div>';
-  return h+'<div class="chat"><div id="chl" class="chl"></div>'+comp+'</div>'+(nm?'<div class="sub" style="text-align:center;margin-top:8px">Вы пишете как «'+esc(nm)+'»'+(myId()?'':' · <a data-act="cname2" style="text-decoration:underline">сменить имя</a>')+'</div>':'');
+  return h+'<div class="chat"><div id="chl" class="chl"></div>'+comp+'</div>'+(nm&&!arc?'<div class="sub" style="text-align:center;margin-top:8px">Вы пишете как «'+esc(nm)+'»'+(myId()?'':' · <a data-act="cname2" style="text-decoration:underline">сменить имя</a>')+'</div>':'');
 }
 function chatAfter(){chatPaint();chatMark();chatPull();var t=$('#ctx');if(t)t.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend()}})}
 var chatLast=0;
 function chatSend(){
   var t=$('#ctx'),x=t?t.value.trim():'',n=chatMe();
-  if(!x||!n)return;if(Date.now()-chatLast<1500){toast('Не так быстро');return}
+  if(!x||!n||chD()!==S.cur.date)return;if(Date.now()-chatLast<1500){toast('Не так быстро');return}
   chatLast=Date.now();var ts=Date.now(),id=ts.toString(36)+Math.random().toString(36).slice(2,6),m={n:n,x:x.slice(0,500),t:ts};
   t.value='';CH.list.push({id:id,n:n,x:m.x,t:ts});chatMark();chatPaint();
-  fetch(FB.db+'/chat/'+id+'.json',{method:'PUT',body:JSON.stringify(m)}).then(function(r){if(!r.ok)throw 0}).catch(function(){toast('Не отправилось — проверьте связь и правила базы');CH.list=CH.list.filter(function(q){return q.id!==id});chatPaint()});
+  fetch(FB.db+'/chat/'+S.cur.date+'/'+id+'.json',{method:'PUT',body:JSON.stringify(m)}).then(function(r){if(!r.ok)throw 0}).catch(function(){toast('Не отправилось — проверьте связь и правила базы');CH.list=CH.list.filter(function(q){return q.id!==id});chatPaint()});
 }
 /* ---------- каркас ---------- */
 function render(){
@@ -1406,7 +1422,7 @@ function demo(){
 var A={
   tab:function(el){tab=el.dataset.t;window.scrollTo(0,0);render()},
   csend:function(){chatSend()},
-  cdel:function(el){if(!isOwner())return;var id=el.dataset.id;fbReq('DELETE','chat/'+id,undefined,true).then(function(){CH.list=CH.list.filter(function(m){return m.id!==id});chatPaint()}).catch(function(){toast('Не удалось удалить')})},
+  cdel:function(el){if(!isOwner())return;var id=el.dataset.id;fbReq('DELETE','chat/'+chD()+'/'+id,undefined,true).then(function(){CH.list=CH.list.filter(function(m){return m.id!==id});chatPaint()}).catch(function(){toast('Не удалось удалить')})},
   cname:function(){var v=($('#cname')||{}).value||'';v=v.trim().slice(0,30);if(v.length<2){toast('Введите имя, минимум 2 буквы');return}try{localStorage.setItem('gd.cn',v)}catch(e){}render()},
   cname2:function(){try{localStorage.removeItem('gd.cn')}catch(e){}render()},
   closesheet:function(){closeSheet()},
@@ -1485,6 +1501,8 @@ var A={
     if(isAdmin()){if(S.cfg.k!==n){S.cfg.k=n;S.cur.variants=null;S.cur.sel=null;commit()}}
     else{gmT=n;render()}
   },
+  arch:function(el){stSid=el.dataset.id||null;tab='stats';window.scrollTo(0,0);render()},
+  chd:function(el){CH.d=el.dataset.d===S.cur.date?'':el.dataset.d;CH.list=[];CH.loaded=false;render()},
   stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
   gnew:function(){
