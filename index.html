@@ -1018,7 +1018,7 @@ var revealNow=false;
 function teamsHtml(teams,edit,ses,lead){
   var rv=!ses&&revealNow;revealNow=false;var q=0,plan=fillPlan(teams),per=S.cfg.per,rs3=teams.length===3;
   return teams.map(function(t,i){
-    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+(unlocked&&!ses?tStat(t)+' · ':'')+(rs3&&t.length>per?per+' + '+(t.length-per)+' резерв':plural(t.length,'игрок','игрока','игроков'))+'</span></div><div class="tp">'+
+    return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+(unlocked?tStat(t)+' · ':'')+(rs3&&t.length>per?per+' + '+(t.length-per)+' резерв':plural(t.length,'игрок','игрока','игроков'))+'</span></div><div class="tp">'+
       t.map(function(id,j){
         var rsv=rs3&&j>=per,tag=rsv?' <i class="rs">резерв</i>':'';
         var p=P(id),extra=(p&&p.gk?' <i>🧤</i>':'');
