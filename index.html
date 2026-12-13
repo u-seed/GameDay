@@ -142,6 +142,10 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .cm.me .cb{background:var(--em);color:#fff;border-color:transparent;border-radius:16px 16px 4px 16px}
 .cb i{display:block;font-style:normal;font-size:10.5px;opacity:.6;text-align:right;margin-top:2px}.cb i a{color:inherit;margin-left:6px;cursor:pointer}
 .cnm{padding:12px;border-top:1px solid var(--line);font-size:14px}
+.cl{margin-top:8px}.clh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.clh b{font-size:16px}.clh button{border:0;background:var(--em-bg,#e3f1e9);color:var(--em);border-radius:10px;width:38px;height:38px;font-size:20px;font-weight:800}
+.clg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.clg .w{font-style:normal;font-size:11.5px;font-weight:700;color:var(--dim);padding:2px 0}.clg .w.sat{color:var(--em)}
+.cd{height:40px;border:0;border-radius:11px;background:none;color:var(--dim);opacity:.4;font:inherit;font-size:15px}.cd.on{opacity:1;background:var(--bg);color:var(--ink);font-weight:700}.cd.sat.on{color:var(--em)}.cd.mk{box-shadow:inset 0 0 0 2px var(--em)}.cd.td{text-decoration:underline}.cd.cur{background:var(--em)!important;color:#fff!important;opacity:1}
+.hdt{margin-top:12px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;font-size:13px}
 .arch{margin:2px 0 12px}.arch>span{display:block;font-size:12px;font-weight:800;color:var(--dim);margin-bottom:6px}.arch .seg{overflow-x:auto;flex-wrap:nowrap}.arch .seg button{white-space:nowrap}
 .cday{align-self:center;font-size:11px;font-weight:700;color:var(--dim);margin:6px 0}
 .cmp2{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}.chat .cmp2 textarea.in{flex:1;resize:none;height:44px!important;min-height:44px!important;max-height:110px;font:inherit;padding:10px 12px}.cmp2 .btn{height:44px}
@@ -936,9 +940,8 @@ function gmv(){return isAdmin()?(S.cfg.k===2?2:3):(gmT||(S.cfg.k===2?2:3))}
 function friendBox(){return '<div class="card meb fr"><button class="btn primary big" style="width:100%" data-act="friend">👥 Записать друга на '+fdShort(S.cur.date)+'</button><div class="sub" style="margin-top:8px;text-align:center">Выберите из списка, а если его там нет — добавьте новичком</div></div>'}
 function fdShort(d){try{return parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}catch(e){return 'субботу'}}
 function archStrip(){
-  var all=S.sessions.filter(function(x){return x.id!==S.cur.sid||true}).slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,8);
-  if(!all.length)return '';
-  return '<div class="arch"><span>📅 Архив суббот</span><div class="seg"><button class="on" data-act="tab" data-t="game">'+fd(S.cur.date,1)+' · эта</button>'+all.filter(function(x){return x.id!==S.cur.sid}).map(function(x){return '<button data-act="arch" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div></div>';
+  if(!S.sessions.length)return '';
+  return '<div class="arch"><button class="btn" style="width:100%" data-act="calopen" data-m="arch">📅 Архив суббот — выбрать дату</button></div>';
 }
 function vGame(){return archStrip()+vGame0()}
 function vGame0(){
@@ -953,7 +956,7 @@ function vGame0(){
   var date=ses?ses.date:S.cur.date;
   var h='<section class="hero"><div class="hk">'+(ses?'Игра':'Ближайшая игра')+'</div><div class="hd">'+fd(date)+'</div>'+
     '<div class="hrow"><div class="hn"><b>'+n+'</b><span>из '+target+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+hint+'</div></div></div>'+
-    (ses||!isAdmin()?'':'<label class="hdt">Дата <input type="date" value="'+date+'" data-act="date"></label>')+cd(date)+'<span class="sheen"></span></section>';
+    (ses||!isAdmin()?'':'<button class="hdt" data-act="calopen" data-m="set">📅 Изменить дату</button>')+cd(date)+'<span class="sheen"></span></section>';
 
   if(ses)return h+vLocked(ses);
   if(!S.players.length){
@@ -1187,7 +1190,7 @@ function vStats(){
   var ses=statSes(),pend=!ses.id;
   var live=ses.id&&ses.id===S.cur.sid,gs=ses.games,goals=gs.reduce(function(a,g){return a+g.sa+g.sb},0);
   var h='<div class="stH"><div><div class="stT">Лига субботы '+(live?'<span class="chip live">● идёт игра</span>':'')+'</div><div class="sub" style="margin:0">'+fd(ses.date)+'</div></div></div>';
-  if(all.length)h+='<div class="seg" style="margin-bottom:12px">'+(S.cur.sid?'':'<button class="'+(pend?'on':'')+'" data-act="stses" data-id="">'+fd(S.cur.date,1)+' · ближайшая</button>')+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'</div>';
+  if(all.length)h+='<div class="seg" style="margin-bottom:12px">'+(S.cur.sid?'':'<button class="'+(pend?'on':'')+'" data-act="stses" data-id="">'+fd(S.cur.date,1)+' · ближайшая</button>')+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'<button data-act="calopen" data-m="arch">📅 Все даты</button></div>';
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
@@ -1305,6 +1308,33 @@ function crowdCard(){
   return h+'</div>';
 }
 
+
+/* ---------- календарь ---------- */
+var CAL={mode:'',m:null,marks:{}};
+var MONN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function calMarks(){var m={};S.sessions.forEach(function(x){m[x.date]=1});if(CAL.mode==='chat'){m[S.cur.date]=1;CH.dates.forEach(function(d){m[d]=1})}return m}
+function calOpen(mode){
+  CAL.mode=mode;CAL.marks=calMarks();
+  var base=mode==='set'?S.cur.date:(mode==='chat'?chD():(Object.keys(CAL.marks).sort().pop()||S.cur.date));
+  var d=parse(base);CAL.m=new Date(d.getFullYear(),d.getMonth(),1,12);
+  sheet(calInner());
+}
+function calInner(){
+  var y=CAL.m.getFullYear(),mo=CAL.m.getMonth(),first=(new Date(y,mo,1,12).getDay()+6)%7,days=new Date(y,mo+1,0).getDate(),today=iso(new Date()),
+      sel=CAL.mode==='set'?S.cur.date:(CAL.mode==='chat'?chD():(statSes().date||'')),h='';
+  var title=CAL.mode==='set'?'Дата игры':CAL.mode==='chat'?'Чат за дату':'Архив суббот';
+  var hint=CAL.mode==='set'?'Выберите день, когда играете. Обычно это суббота, но можно любой другой.':CAL.mode==='chat'?'Выберите день, за который открыть чат. Дни с перепиской отмечены.':'Выберите день: откроется таблица, бомбардиры и результаты. Дни с играми отмечены.';
+  h+='<h3>'+title+'</h3><div class="sub">'+hint+'</div><div class="cl"><div class="clh"><button data-act="calnav" data-n="-1">‹</button><b>'+MONN[mo]+' '+y+'</b><button data-act="calnav" data-n="1">›</button></div><div class="clg">';
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(w,i){h+='<i class="w'+(i===5?' sat':'')+'">'+w+'</i>'});
+  for(var i=0;i<first;i++)h+='<span></span>';
+  for(var d=1;d<=days;d++){
+    var ds=y+'-'+pad(mo+1)+'-'+pad(d),wd=(first+d-1)%7,ok=CAL.mode==='set'?ds>=today:!!CAL.marks[ds];
+    h+='<button class="cd'+(ok?' on':'')+(ds===sel?' cur':'')+(ds===today?' td':'')+(wd===5?' sat':'')+(CAL.marks[ds]&&CAL.mode!=='set'?' mk':'')+'" '+(ok?'data-act="calpick" data-d="'+ds+'"':'disabled')+'>'+d+'</button>';
+  }
+  h+='</div></div>';
+  if(CAL.mode==='set')h+='<button class="btn big" style="width:100%;margin-top:10px" data-act="calpick" data-d="'+nextSat()+'">Ближайшая суббота — '+fd(nextSat(),1)+'</button>';
+  return h+'<button class="btn" style="width:100%;margin-top:8px" data-act="closesheet">Закрыть</button>';
+}
 /* ---------- чат ---------- */
 var CH={list:[],last:0,loaded:false,fail:false,busy:false,d:'',dates:[]};
 function chD(){return CH.d||S.cur.date}
@@ -1339,8 +1369,8 @@ function chatPaint(){
 }
 function chatDatesHtml(){
   var m={};m[S.cur.date]=1;S.sessions.forEach(function(x){m[x.date]=1});CH.dates.forEach(function(d){m[d]=1});
-  var l=Object.keys(m).sort().reverse().slice(0,8);if(l.length<2)return '';
-  return '<div class="seg" style="margin-bottom:10px;overflow-x:auto">'+l.map(function(d){return '<button class="'+(d===chD()?'on':'')+'" data-act="chd" data-d="'+d+'">'+fd(d,1)+(d===S.cur.date?' · эта':'')+'</button>'}).join('')+'</div>';
+  if(Object.keys(m).length<2)return '';
+  return '<div style="margin-bottom:10px;display:flex;gap:8px"><button class="btn" style="flex:1" data-act="calopen" data-m="chat">📅 '+fd(chD(),1)+(chD()===S.cur.date?' · эта неделя':' · архив')+'</button>'+(chD()!==S.cur.date?'<button class="btn primary" data-act="chd" data-d="'+S.cur.date+'">К текущему</button>':'')+'</div>';
 }
 function vChat(){
   var nm=chatMe();
@@ -1502,6 +1532,14 @@ var A={
     else{gmT=n;render()}
   },
   arch:function(el){stSid=el.dataset.id||null;tab='stats';window.scrollTo(0,0);render()},
+  calopen:function(el){calOpen(el.dataset.m)},
+  calnav:function(el){CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()+(+el.dataset.n),1,12);var p=$('#sheet .sp');if(p)p.innerHTML=calInner()},
+  calpick:function(el){
+    var d=el.dataset.d;
+    if(CAL.mode==='set'){if(!isAdmin())return;if(S.cur.sid){toast('Сначала отмените фиксацию составов');return}S.cur.date=d;S.cur.variants=null;closeSheet();commit();toast('Дата игры: '+fd(d));return}
+    if(CAL.mode==='chat'){CH.d=d===S.cur.date?'':d;CH.list=[];CH.loaded=false;closeSheet();render();return}
+    var x=S.sessions.filter(function(q){return q.date===d})[0];stSid=x?x.id:null;tab='stats';closeSheet();window.scrollTo(0,0);render();
+  },
   chd:function(el){CH.d=el.dataset.d===S.cur.date?'':el.dataset.d;CH.list=[];CH.loaded=false;render()},
   stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
