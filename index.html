@@ -691,7 +691,7 @@ function codeFail(e){var m=$('#cmsg'),el=$('#code');if(m){m.style.color='var(--b
 function afterLogin(){if(isAdmin()&&!isOwner()){FA.hw=lastSun();faSave();fbReq('PUT','pub/hp',Date.now(),true).catch(function(){})}hideLv=false;SY.ready=false;SY.sig='';closeSheet();render();pull();toast(isOwner()?'Вы вошли как владелец':'Вы вошли как админ')}
 function adminSheet(){
   if(!isOwner()){sheet('<h3>Режим админа</h3><div class="sub">Вы можете перемешивать и фиксировать составы и записывать матчи. Уровни игроков видит только владелец.</div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');return}
-  sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Админам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код админа</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');
+  sheet('<h3>Режим владельца</h3><div class="sub">Вы видите уровни. Админам доступен только свой код — уровней они не видят.</div><div class="acts"><button class="btn" data-act="lvtoggle">'+(hideLv?'👁 Показать уровни':'🙈 Скрыть уровни')+'</button><button class="btn" data-act="codechg">Мой код</button></div><div class="acts"><button class="btn" data-act="helperset">Код админа</button><button class="btn" data-act="cloudpush">Загрузить с этого устройства</button></div><div class="srow"><button class="btn" data-act="lvimp">📥 Вернуть уровни из копии</button></div><div class="srow"><button class="btn danger" data-act="adminout">Выйти</button></div>');
 }
 function myId(){try{var m=localStorage.getItem('gd.me');return m&&P(m)?m:null}catch(e){return null}}
 function cloudPresent(id,on){if(!isAdmin())return;fbReq(on?'PUT':'DELETE','pub/present/'+id,on?true:undefined,true).catch(function(){})}
@@ -1637,6 +1637,15 @@ var A={
       helperSet(v).then(function(){HC=v;closeSheet();toast('Код админа сохранён')}).catch(codeFail);
     });
   },
+  lvimp:function(){sheet('<h3>Вернуть уровни из копии</h3><div class="sub">На старом телефоне (лучше без интернета): «Ещё» → «Скопировать». Вставьте сюда этот текст. Уровни подставятся игрокам по именам и запишутся в общую базу.</div><textarea id="lvtx" class="in" rows="5" style="width:100%;margin:8px 0" placeholder="Вставьте скопированный текст"></textarea><button class="btn primary big" style="width:100%" data-act="lvimpok">Применить уровни</button>')},
+  lvimpok:function(){
+    var t=($('#lvtx')||{}).value||'',d;try{d=JSON.parse(t)}catch(e){toast('Не похоже на копию данных');return}
+    var src=d&&d.players;if(!src||!src.length){toast('В копии нет игроков');return}
+    var by={};src.forEach(function(p){if(p&&p.name)by[String(p.name).trim().toLowerCase()]=p});
+    var n=0;S.players.forEach(function(p){var q=by[p.name.trim().toLowerCase()];if(q&&q.lvl!=null){p.lvl=+q.lvl||3;p.adj=+q.adj||0;if(q.gk!=null)p.gk=!!q.gk;n++}});
+    if(!n){toast('Имена из копии не совпали с игроками');return}
+    SY.lvOk=true;SY.dirtyP=true;closeSheet();commit();pushNow();toast('Уровни восстановлены: '+n+' игроков')
+  },
   lvtoggle:function(){hideLv=!hideLv;closeSheet();render()},
   adminout:function(){closeSheet();adminOut();render();toast('Вы вышли')},
   cloudpush:function(){if(!confirm('Записать данные с этого устройства в общую базу? То, что там сейчас, будет заменено.'))return;closeSheet();SY.ready=true;SY.dirtyP=true;pushNow();toast('Данные записаны в общую базу')},
@@ -1844,7 +1853,7 @@ A.rskip=function(el){
   fbReq('DELETE','ratings/'+RS.me+'/'+id).catch(function(){RS.my[id]=prev;rateSaveLocal();rateRender();toast('Нет связи — не удалось убрать оценку')});
 };
 
-var OW={};'lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
+var OW={};'lvimp lvimpok lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
 var AA={};'randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
