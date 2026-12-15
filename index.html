@@ -712,7 +712,11 @@ function pushNow(){
   S.players.forEach(function(p){lv[p.id]={l:Math.round((+p.lvl||3)*10)/10,a:Math.round((+p.adj||0)*100)/100};ro[p.id]=p.name});
   SY.dirtyP=false;
   var jobs=[fbReq('PATCH','pub',body,true),fbReq('PUT','roster',ro,true)];
-  if(isOwner())jobs.push(fbReq('PUT','priv/levels',lv,true));
+  var dflt=S.players.every(function(p){return Math.round((+p.lvl||3)*10)/10===3&&!(+p.adj)});
+  if(isOwner()){
+    if(SY.lvOk&&!(SY.lvNon&&dflt&&S.players.length>3))jobs.push(fbReq('PUT','priv/levels',lv,true));
+    else if(!SY.warnLv2){SY.warnLv2=true;toast('Уровни не записаны: не удалось сверить их с базой. Обновите страницу')}
+  }
   Promise.all(jobs).then(function(){
     SY.pend=false;SY.warned=false;
   }).catch(function(e){
@@ -733,20 +737,22 @@ function adminDefaults(){
     if(!S.rules.some(function(r){return (r.a===a.id&&r.b===b.id)||(r.a===b.id&&r.b===a.id)}))S.rules.push({a:a.id,b:b.id,type:'apart'});
   }
 }
-function applyPub(pub,lv,cnt){
-  var adm=isAdmin();
+function applyPub(pub,lvr,cnt){
+  var adm=isAdmin(),lvok=!!(lvr&&lvr.ok),lv=lvok?lvr.v:null;
+  if(adm&&lvok){SY.lvOk=true;if(lv&&Object.keys(lv).some(function(k){return lv[k]&&(+lv[k].l!==3||+lv[k].a)}))SY.lvNon=true}
+  if(adm&&!lvok&&!SY.warnLv){SY.warnLv=true;toast('Уровни не загрузились — пока ничего не меняю. Обновите страницу')}
   if(SY.pend)return;
   if(!pub||!pub.players){
     if(adm&&!SY.ready){SY.ready=true;SY.dirtyP=true;adminDefaults();save();pushNow()}
     return;
   }
-  var sig=JSON.stringify([pub,lv,adm,cnt]);
+  var sig=JSON.stringify([pub,lvr,adm,cnt]);
   if(sig===SY.sig&&(SY.ready||!adm))return;
   var old={};S.players.forEach(function(p){old[p.id]=p});
   var ids=Object.keys(pub.players).sort(function(a,b){return (pub.players[a].o||0)-(pub.players[b].o||0)});
   var np=ids.map(function(id){
     var c=pub.players[id],o=old[id],l=lv&&lv[id];
-    return{id:id,name:c.n,lvl:l?(+l.l||3):(adm&&!lv&&o&&o.lvl!=null?o.lvl:3),adj:l?(+l.a||0):(adm&&!lv&&o?+o.adj||0:0),gk:!!c.g,newbie:!!c.b,games:c.m||0,demo:false}
+    return{id:id,name:c.n,lvl:l?(+l.l||3):(adm&&(!lv||!lvok)&&o&&o.lvl!=null?o.lvl:3),adj:l?(+l.a||0):(adm&&(!lv||!lvok)&&o?+o.adj||0:0),gk:!!c.g,newbie:!!c.b,games:c.m||0,demo:false}
   });
   var ss=Object.keys(pub.sessions||{}).map(function(k){
     var x=pub.sessions[k];
@@ -777,6 +783,7 @@ function applyPub(pub,lv,cnt){
   if(isOwner()&&cnt!==undefined){S.cnt=cnt||{};SY.cntOk=true;lc=learn()}
   save();SY.applying=false;
   if(lc)schedulePush();
+  if(isOwner()&&lvok&&lv&&SY.lvNon){var td=iso(new Date());try{if(localStorage.getItem('gd.lvb')!==td){localStorage.setItem('gd.lvb',td);fbReq('PUT','priv/lvbak/'+td,lv,true).catch(function(){})}}catch(e){}}
   if(busyUI())SY.late=true;else{SY.late=false;render()}
 }
 function r4(x){return Math.round(x*1e4)/1e4}
@@ -814,7 +821,7 @@ function pull(){
   if(RATE||SY.pulling)return;
   SY.pulling=true;
   var p1=fetch(FB.db+'/pub.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
-  var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).catch(function(){return null}):Promise.resolve(null);
+  var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).then(function(x){return{ok:1,v:x}}).catch(function(){return{ok:0}}):Promise.resolve({ok:1,v:null});
   var p3=isOwner()?fbReq('GET','priv/cnt',undefined,true).then(function(x){return x||{}}).catch(function(){return undefined}):Promise.resolve(undefined);
   Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;applyPub(a[0],a[1],a[2]);ownerWeekly()}).catch(function(){SY.pulling=false});
 }
