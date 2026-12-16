@@ -1048,7 +1048,11 @@ function topLeads(teams){
 function klab(i,ses){var l=ses&&leadOf(null,null,ses);return l&&l.ids[i]?l.t+' '+nameOf(l.ids[i],ses):''}
 function ksm(i,ses){var k=klab(i,ses);return k?'<small class="ksm">'+esc(k)+'</small>':''}
 function leadOf(teams,v,ses){
-  if(ses)return ses.kh&&ses.kh.length?{ids:ses.kh,t:ses.kt||'хан'}:null;
+  if(ses){
+    if(!(ses.kh&&ses.kh.length))return null;
+    var tl=ses.kt==='команда'&&isAdmin()?topLeads(ses.teams):null;
+    return{ids:ses.teams.map(function(t,i){var k=ses.kh[i];return tl?tl[i]:(k&&t.indexOf(k)>=0?k:(t[0]||null))}),t:ses.kt||'хан'};
+  }
   if(v&&v.dk&&v.kh)return{ids:v.kh,t:'хан'};
   return isAdmin()?{ids:topLeads(teams),t:'команда'}:null;
 }
