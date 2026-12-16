@@ -146,6 +146,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .clg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.clg .w{font-style:normal;font-size:11.5px;font-weight:700;color:var(--dim);padding:2px 0}.clg .w.sat{color:var(--em)}
 .cd{height:40px;border:0;border-radius:11px;background:none;color:var(--dim);opacity:.4;font:inherit;font-size:15px}.cd.on{opacity:1;background:var(--bg);color:var(--ink);font-weight:700}.cd.sat.on{color:var(--em)}.cd.mk{box-shadow:inset 0 0 0 2px var(--em)}.cd.td{text-decoration:underline}.cd.cur{background:var(--em)!important;color:#fff!important;opacity:1}
 .hdt{margin-top:12px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;font-size:13px}
+.rline{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px}.rline span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-size:13px}.rline b{color:var(--em)}
 .arch{margin:2px 0 12px}.arch>span{display:block;font-size:12px;font-weight:800;color:var(--dim);margin-bottom:6px}.arch .seg{overflow-x:auto;flex-wrap:nowrap}.arch .seg button{white-space:nowrap}
 .cday{align-self:center;font-size:11px;font-weight:700;color:var(--dim);margin:6px 0}
 .cmp2{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}.chat .cmp2 textarea.in{flex:1;resize:none;height:44px!important;min-height:44px!important;max-height:110px;font:inherit;padding:10px 12px}.cmp2 .btn{height:44px}
@@ -600,17 +601,17 @@ function fbErr(e){
   return 'Нет связи с сервером';
 }
 function aggregate(data){
-  var sum={},cnt={},raters=0,vs={};
+  var sum={},cnt={},raters=0,vs={},by={};
   Object.keys(data||{}).forEach(function(r){
     var row=data[r]||{},any=false;
     Object.keys(row).forEach(function(t){
       if(t===r)return;var v=+row[t];if(!(v>=1&&v<=5))return;
-      sum[t]=(sum[t]||0)+v;cnt[t]=(cnt[t]||0)+1;(vs[t]=vs[t]||[]).push(v);any=true;
+      sum[t]=(sum[t]||0)+v;cnt[t]=(cnt[t]||0)+1;(vs[t]=vs[t]||[]).push(v);(by[r]=by[r]||{})[t]=v;any=true;
     });
     if(any)raters++;
   });
   var out={};Object.keys(cnt).forEach(function(t){out[t]={avg:Math.round(sum[t]/cnt[t]*100)/100,n:cnt[t],v:vs[t].sort(function(a,b){return b-a})}});
-  return{crowd:out,raters:raters};
+  return{crowd:out,raters:raters,by:by};
 }
 function rateUrl(){return location.origin+location.pathname.replace(/[^\/]*$/,'')+'?rate'}
 
@@ -1278,13 +1279,13 @@ function gsOpen(){
 /* ---------- Ещё ---------- */
 function vMore(){
   if(isAdmin())return vMoreAdmin();
-  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>никто не увидит</b> — всё <b style="color:var(--bad)">анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
+  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
    '<div class="card"><h3>Организатор</h3><div class="sub">Перемешивать и фиксировать составы может только тот, у кого есть код.</div><button class="btn" style="margin-top:8px" data-act="lockbtn">🔒 Вход по коду</button></div>'+
    '<div class="card"><details class="how"><summary>Как делим на команды</summary><ul><li>Перебираем сотни случайных разбиений и дотягиваем их обменами игроков, пока средний уровень команд не станет почти равным.</li><li>Сильные и слабые игроки, вратари и новички распределяются поровну.</li><li>Уровни игроков никому не показываются — в составах только имена.</li></ul></details></div>'+
    '<div class="foot">GameDay</div>';
 }
 function vMoreAdmin(){
-  var c=S.cfg,h='<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>никто не увидит</b> — всё <b style="color:var(--bad)">анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>';
+  var c=S.cfg,h='<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>';
   h+='<div class="card"><h3>Формат игры</h3>'+
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
@@ -1327,7 +1328,14 @@ function crowdCard(){
         return '<tr><td class="nm">'+esc(r.p.name)+'</td><td>'+ownOf(r.p).toFixed(1)+'</td><td class="pt">'+(r.n>=1?r.avg.toFixed(1):'—')+'</td><td>'+(r.v.length?r.v.join(' · '):'—')+'</td><td><b>'+(+r.p.lvl||3).toFixed(1)+'</b></td></tr>';
       }).join('')+'</tbody></table></div>';
     }else h+='<div class="note">Чтобы увидеть оценки, нажмите «Показать» у строки «Уровни игроков» выше.</div>';
-    h+='<button class="btn primary big" style="margin-top:10px" data-act="fbapply"'+(ready?'':' disabled')+'>Пересчитать уровни</button>';
+    if(unlocked&&S.by){
+      var rl=Object.keys(S.by).map(function(r){return{r:r,n:Object.keys(S.by[r]).length}}).sort(function(a,b){return nameOf(a.r).localeCompare(nameOf(b.r),'ru')});
+      h+='<h3 style="margin-top:14px">Кто что поставил</h3><div class="sub">Нажмите на имя, чтобы увидеть его оценки.</div>'+rl.map(function(q){
+        var row=S.by[q.r],ts=Object.keys(row).sort(function(a,b){return row[b]-row[a]||nameOf(a).localeCompare(nameOf(b),'ru')});
+        return '<details class="dd"><summary><b>'+esc(nameOf(q.r))+'</b> · оценил '+q.n+'</summary><div class="rline">'+ts.map(function(t){return '<span>'+esc(nameOf(t))+' <b>'+row[t]+'</b></span>'}).join('')+'</div></details>';
+      }).join('');
+    }
+    h+='<div class="sub" style="margin-top:10px">Уровни пересчитываются сами при загрузке оценок. Кнопка нужна, только если вы вручную поменяли что-то и хотите пересчитать.</div><button class="btn primary big" style="margin-top:6px" data-act="fbapply"'+(ready?'':' disabled')+'>Пересчитать уровни</button>';
   }
   return h+'</div>';
 }
@@ -1511,7 +1519,7 @@ var A={
     x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=5;x.strokeRect(40,40,W-80,H-80);x.beginPath();x.moveTo(40,H/2);x.lineTo(W-40,H/2);x.stroke();
     x.fillStyle='#f0c35a';x.font='800 34px Manrope,sans-serif';x.textAlign='center';x.fillText('GAMEDAY · СОСТАВЫ',W/2,130);
     x.fillStyle='#fff';x.font='800 70px Manrope,sans-serif';var d=fd(date);x.fillText(d.charAt(0).toUpperCase()+d.slice(1)+' · 11:00',W/2,215);
-    var cw=(W-120)/teams.length,cols=['#f0c35a','#7fd4ff','#ff8a7a','#b6f08a'];
+    var cw=(W-120)/teams.length,cols=['#ff7a68','#6fb8ff','#f4c542','#d5dbe6'];
     teams.forEach(function(t,i){
       var cx=60+cw*i+cw/2,y=320;
       x.fillStyle='rgba(0,0,0,.25)';x.fillRect(60+cw*i+8,y-50,cw-16,t.length*86+110);
@@ -1772,7 +1780,7 @@ var A={
 };
 A.fbpull=function(silent){
   fbReq('GET','ratings',undefined,true).then(function(d){
-    var a=aggregate(d);S.crowd=a.crowd;S.raters=a.raters;S.crowdAt=new Date().toISOString();
+    var a=aggregate(d);S.crowd=a.crowd;S.raters=a.raters;S.by=a.by;S.crowdAt=new Date().toISOString();
     var n=crowdApply();if(n)S.cur.variants=null;commit();
     toast(silent===true?(n?'Оценки группы учтены в уровнях: '+n:'Оценок: '+a.raters+' чел.'):'Оценок загружено, оценили: '+a.raters+(n?' · уровни обновлены: '+n:''));
   }).catch(function(e){if(silent!==true)toast(fbErr(e))});
@@ -1798,7 +1806,7 @@ A.suno=function(el){
   var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
   fbReq('DELETE','signup/'+x.id,undefined,true).then(function(){SU=SU.filter(function(z){return z!==x});render();toast('Заявка отклонена')}).catch(function(e){toast(fbErr(e))});
 };
-A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Оценки анонимные — никто не увидит, кто как оценил:\n'+rateUrl()),'_blank')};
+A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Оценки видит только владелец группы, другие игроки не увидят:\n'+rateUrl()),'_blank')};
 A.rcopy=function(){copyText(rateUrl()).then(function(ok){toast(ok?'Ссылка скопирована':'Не удалось скопировать')})};
 
 /* --- страница игрока: ?rate --- */
@@ -1836,7 +1844,7 @@ function rateRender(){
   }else{
     var others=ids.filter(function(i){return i!==RS.me}).sort(byName),done=others.filter(function(i){return RS.my[i]}).length,pct=others.length?Math.round(done/others.length*100):0;
     h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Вы — '+esc(RS.roster[RS.me])+'</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
-      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Ваши оценки <b>никто не увидит</b> — всё <b style="color:var(--bad)">анонимно</b>.</div>'+
+      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div>'+
       '<div class="acts" style="margin:0 0 6px"><button class="btn sm" data-act="rnot">Это не я</button></div>'+
       '<div class="leg"><span>1 любитель</span><span>3 средний</span><span>5 топ</span></div>'+
       others.map(function(id){
