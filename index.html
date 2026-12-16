@@ -1110,9 +1110,13 @@ function lockAddCard(ses){
    '<select id="lat" class="in" style="width:100%;margin-bottom:8px">'+ses.teams.map(function(t,i){return '<option value="'+i+'"'+(i===sm?' selected':'')+'>'+esc(tname(i,ses))+' ('+t.length+')</option>'}).join('')+'</select>'+
    '<button class="btn primary big" style="width:100%" data-act="lockadd">Добавить</button></div>';
 }
+var lkEdit=false;
 function vLocked(ses){
   var adm=isAdmin(),opts=ses.teams.map(function(_,i){return '<option value="'+i+'">'+esc(tname(i,ses))+'</option>'}).join('');
-  var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,false,ses,leadOf(ses.teams,null,ses))+
+  var ed=adm&&lkEdit,sl=ed&&S.cur.sel,sa=-1;
+  if(sl)ses.teams.forEach(function(t,i){if(t.indexOf(sl)>=0)sa=i});
+  var bar=!adm?'':ed?(sl&&sa>=0?'<div class="card" style="margin-top:10px"><div class="sub" style="margin:0 0 8px"><b>'+esc(nameOf(sl,ses))+'</b>: нажмите на игрока из другой команды, чтобы поменяться, или перенесите:</div><div class="acts">'+ses.teams.map(function(_,i){return i===sa?'':'<button class="btn" data-act="lmove" data-i="'+i+'">→ '+esc(tname(i,ses))+'</button>'}).join('')+'<button class="btn danger" data-act="lrem">Убрать из состава</button></div></div>':'<div class="note">Нажмите на игрока, потом на другого — они поменяются командами.</div>')+'<div class="acts"><button class="btn primary" data-act="ledit">✔ Готово</button></div>':'<div class="acts"><button class="btn" data-act="ledit">✏️ Менять игроков в командах</button></div>';
+  var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,ed,ses,leadOf(ses.teams,null,ses))+bar+
    '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
    (adm?'<div class="acts"><button class="btn" data-act="unfix">↩︎ Отменить фиксацию</button><button class="btn" data-act="newgame">Новая игра</button></div>':'');
   if(adm)h+=lockAddCard(ses);
@@ -1501,7 +1505,27 @@ var A={
     var el=$('.sec');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
   },
   vi:function(el){S.cur.vi=+el.dataset.i;S.cur.sel=null;commit()},
+  ledit:function(){lkEdit=!lkEdit;S.cur.sel=null;render()},
+  lmove:function(el){
+    var ses=SES(S.cur.sid),sel=S.cur.sel,b=+el.dataset.i;if(!ses||!sel||!ses.teams[b])return;
+    ses.teams.forEach(function(t){var k=t.indexOf(sel);if(k>=0)t.splice(k,1)});ses.teams[b].push(sel);
+    S.cur.sel=null;commit();toast(nameOf(sel,ses)+' → '+tname(b,ses));
+  },
+  lrem:function(){
+    var ses=SES(S.cur.sid),sel=S.cur.sel;if(!ses||!sel)return;
+    ses.teams.forEach(function(t){var k=t.indexOf(sel);if(k>=0)t.splice(k,1)});
+    S.cur.sel=null;commit();toast(nameOf(sel,ses)+' убран из состава');
+  },
   pick:function(el){
+    var ses0=S.cur.sid?SES(S.cur.sid):null;
+    if(ses0){
+      var id0=el.dataset.id,sl=S.cur.sel;
+      if(!sl||sl===id0){S.cur.sel=sl===id0?null:id0;render();return}
+      var a0=-1,b0=-1;ses0.teams.forEach(function(t,i){if(t.indexOf(sl)>=0)a0=i;if(t.indexOf(id0)>=0)b0=i});
+      if(a0<0||b0<0||a0===b0){S.cur.sel=id0;render();return}
+      ses0.teams[a0][ses0.teams[a0].indexOf(sl)]=id0;ses0.teams[b0][ses0.teams[b0].indexOf(id0)]=sl;
+      S.cur.sel=null;commit();toast('Поменялись: '+nameOf(sl,ses0)+' ⇄ '+nameOf(id0,ses0));return;
+    }
     var id=el.dataset.id,v=S.cur.variants[S.cur.vi],sel=S.cur.sel;
     if(!sel||sel===id){S.cur.sel=sel===id?null:id;render();return}
     var a=-1,b=-1;v.teams.forEach(function(t,i){if(t.indexOf(sel)>=0)a=i;if(t.indexOf(id)>=0)b=i});
@@ -1886,7 +1910,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvimp lvimpok lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
