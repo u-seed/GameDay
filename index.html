@@ -1279,13 +1279,13 @@ function gsOpen(){
 /* ---------- Ещё ---------- */
 function vMore(){
   if(isAdmin())return vMoreAdmin();
-  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
+  return '<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>другие игроки не увидят</b> — всё <b style="color:var(--bad)">анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>'+
    '<div class="card"><h3>Организатор</h3><div class="sub">Перемешивать и фиксировать составы может только тот, у кого есть код.</div><button class="btn" style="margin-top:8px" data-act="lockbtn">🔒 Вход по коду</button></div>'+
    '<div class="card"><details class="how"><summary>Как делим на команды</summary><ul><li>Перебираем сотни случайных разбиений и дотягиваем их обменами игроков, пока средний уровень команд не станет почти равным.</li><li>Сильные и слабые игроки, вратари и новички распределяются поровну.</li><li>Уровни игроков никому не показываются — в составах только имена.</li></ul></details></div>'+
    '<div class="foot">GameDay</div>';
 }
 function vMoreAdmin(){
-  var c=S.cfg,h='<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>';
+  var c=S.cfg,h='<div class="card"><h3>Оценить игроков</h3><div class="sub">Помогите сделать составы честнее: оцените, как играют остальные. Ваши оценки <b>другие игроки не увидят</b> — всё <b style="color:var(--bad)">анонимно</b>.</div><a class="btn primary big" style="width:100%;margin-top:10px;text-decoration:none" href="?rate">Оценить игроков</a></div>';
   h+='<div class="card"><h3>Формат игры</h3>'+
    '<div class="setrow"><div>Команд<small>2, 3 или 4</small></div><div class="seg">'+[2,3,4].map(function(n){return '<button class="'+(c.k===n?'on':'')+'" data-act="k" data-n="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
    '<div class="setrow"><div>Игроков в команде<small>для шкалы «набрано из …»</small></div><div class="stepper"><button data-act="per" data-d="-1">−</button><b>'+c.per+'</b><button data-act="per" data-d="1">+</button></div></div>'+
@@ -1806,7 +1806,7 @@ A.suno=function(el){
   var x=(SU||[]).find(function(z){return z.id===el.dataset.id});if(!x)return;
   fbReq('DELETE','signup/'+x.id,undefined,true).then(function(){SU=SU.filter(function(z){return z!==x});render();toast('Заявка отклонена')}).catch(function(e){toast(fbErr(e))});
 };
-A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Оценки видит только владелец группы, другие игроки не увидят:\n'+rateUrl()),'_blank')};
+A.rwa=function(){window.open('https://wa.me/?text='+encodeURIComponent('Оцените, пожалуйста, уровень игры наших футболистов — это нужно, чтобы делить команды поровну. Оценки анонимные — другие игроки не увидят, кто как оценил:\n'+rateUrl()),'_blank')};
 A.rcopy=function(){copyText(rateUrl()).then(function(ok){toast(ok?'Ссылка скопирована':'Не удалось скопировать')})};
 
 /* --- страница игрока: ?rate --- */
@@ -1844,7 +1844,7 @@ function rateRender(){
   }else{
     var others=ids.filter(function(i){return i!==RS.me}).sort(byName),done=others.filter(function(i){return RS.my[i]}).length,pct=others.length?Math.round(done/others.length*100):0;
     h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Вы — '+esc(RS.roster[RS.me])+'</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
-      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Ваши оценки увидит <b>только владелец группы</b> — другие игроки их не увидят.</div>'+
+      '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 1 до 5. Не знаете человека — «?». Ваши оценки <b>другие игроки не увидят</b> — всё <b style="color:var(--bad)">анонимно</b>.</div>'+
       '<div class="acts" style="margin:0 0 6px"><button class="btn sm" data-act="rnot">Это не я</button></div>'+
       '<div class="leg"><span>1 любитель</span><span>3 средний</span><span>5 топ</span></div>'+
       others.map(function(id){
