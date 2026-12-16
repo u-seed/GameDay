@@ -66,7 +66,7 @@
       "$rater": {
         "$target": {
           ".write": true,
-          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && $rater != $target && root.child('roster').hasChild($rater) && root.child('roster').hasChild($target)"
+          ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 5 && $rater != $target && root.child('roster').hasChild($rater) && root.child('roster').hasChild($target)"
         }
       }
     },
