@@ -1727,12 +1727,13 @@ var A={
     if(v.length<2){m.textContent='Введите имя';return}
     if(S.players.some(function(p){return p.name.toLowerCase()===v.toLowerCase()})){m.textContent='Такое имя уже есть — выберите из списка выше';return}
     var id=uid(),o=S.players.reduce(function(a,p,i){return Math.max(a,i+1)},0);
+    if(A.newme.busy)return;A.newme.busy=true;
     m.textContent='Добавляем…';
     fbReq('PUT','pub/players/'+id,{n:v,o:o,g:0,b:1,m:0}).then(function(){return fbReq('PUT','roster/'+id,v)}).then(function(){return fbReq('PUT','pub/present/'+id,true)}).then(function(){
-      S.players.push({id:id,name:v,lvl:3,adj:0,gk:false,newbie:true,games:0});S.cur.present.push(id);
+      if(!P(id))S.players.push({id:id,name:v,lvl:3,adj:0,gk:false,newbie:true,games:0});if(S.cur.present.indexOf(id)<0)S.cur.present.push(id);
       if(!friendMode){try{localStorage.setItem('gd.me',id)}catch(e){}}
-      SY.applying=true;save();SY.applying=false;closeSheet();render();confetti();toast(friendMode?'Записали: '+v:'Вы записаны, '+v+'!');
-    }).catch(function(){m.textContent='Нет связи или нет доступа — попробуйте ещё раз'});
+      SY.applying=true;save();SY.applying=false;closeSheet();render();confetti();toast(friendMode?'Записали: '+v:'Вы записаны, '+v+'!');A.newme.busy=false;
+    }).catch(function(){A.newme.busy=false;m.textContent='Нет связи или нет доступа — попробуйте ещё раз'});
   },
   reqform:function(){sheet('<h3>Заявка на субботу</h3><div class="sub">Напишите имя — организатор подтвердит, и вы появитесь в списке «Кто едет» на '+fdShort(S.cur.date)+'.</div><div class="fld"><input class="in" id="reqn" maxlength="30" autocomplete="off" placeholder="Ваше имя"></div><div class="note" id="reqm"></div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="reqsend">Отправить</button></div>')},
   reqsend:function(){
@@ -1880,7 +1881,7 @@ function rateRender(){
     h='<section class="hero"><div class="hk">Оценка игроков</div><div class="hd">Вы — '+esc(RS.roster[RS.me])+'</div><div class="hrow"><div class="hn"><b>'+done+'</b><span>из '+others.length+'</span></div><div class="hr"><div class="bar"><i style="width:'+pct+'%"></i></div><div class="hh">'+(done===others.length?'Готово, спасибо!':'Оценивайте — сохраняется сразу')+'</div></div></div></section>'+
       '<div class="note" style="text-align:left;margin:10px 2px">Оцените уровень игры от 3 до 5. Не знаете человека — «?». Ваши оценки <b>другие игроки не увидят</b> — всё <b style="color:var(--bad)">анонимно</b>.</div>'+
       '<div class="acts" style="margin:0 0 6px"><button class="btn sm" data-act="rnot">Это не я</button></div>'+
-      '<div class="leg"><span>1 любитель</span><span>3 средний</span><span>5 топ</span></div>'+
+      '<div class="leg"><span>3 средний</span><span>4 хорошо</span><span>5 топ</span></div>'+
       others.map(function(id){
         var cur=RS.my[id];
         return '<div class="card rcard"><div class="rn">'+esc(RS.roster[id])+'<small>'+(cur?'ваша оценка: '+cur:'не оценён')+'</small></div><div class="rt">'+
