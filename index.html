@@ -1150,7 +1150,7 @@ function vPlayers(){
   }).join('')+'</div>';
 }
 function vPlayersAdmin(){
-  var att=attMap(),list0=sorted(),list=byPresence(),onP={};S.cur.present.forEach(function(id){onP[id]=1});
+  var att=attMap(),list0=sorted(),list=sorted().sort(function(x,y){return B.eff(y)-B.eff(x)||x.name.localeCompare(y.name,'ru')}),onP={};S.cur.present.forEach(function(id){onP[id]=1});
   var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+
    '<form class="addf" data-form="add"><input class="in" name="name" placeholder="Имя нового игрока" maxlength="30" autocomplete="off"><button class="btn primary">Добавить</button></form>'+
    '<div class="links"><button class="lnk" data-act="bulk">Вставить список из WhatsApp</button></div></div>';
