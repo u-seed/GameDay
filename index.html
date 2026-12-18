@@ -329,7 +329,7 @@ details.dcard summary{list-style:none;cursor:pointer;display:flex;align-items:ce
 .fld label{display:block;font-size:12.5px;font-weight:800;color:var(--mut);margin-bottom:5px}
 .lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .lvls button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 2px;font-weight:800;font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:2px;align-items:center}
-.lvls button b{font-size:19px;color:var(--ink)}
+.lvls button{font-size:11px;text-align:center}.lvls button b{font-size:19px;color:var(--ink)}
 .lvls button.on{background:var(--chipon);border-color:var(--chipon);color:var(--chiponink)}
 .lvls button.on b{color:var(--chiponink)}
 .tg{display:flex;gap:8px;flex-wrap:wrap}
@@ -472,7 +472,7 @@ var LS='gameday.v1';
 var FB={db:'https://gameday-ee5ab-default-rtdb.firebaseio.com',key:'AIzaSyDSw5jw8UeO0waMvPmosV0suPRyJsOZXEE'};   // Web API Key не секрет: доступ защищают правила базы (firebase.rules.json)
 var RATE=/[?&]rate(=|&|$)/.test(location.search);
 var TEAM=[{n:'Красные',e:'🟥'},{n:'Синие',e:'🟦'},{n:'Жёлтые',e:'🟨'},{n:'Чёрные',e:'⬛'}];
-var LVL=['','Любитель','Ниже среднего','Средний','Сильный','Топ'];
+var LVL={3:'Средний',3.5:'Выше среднего',4:'Сильный',4.5:'Очень сильный',5:'Топ'};
 var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 var DOW=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 var ICON={
@@ -530,12 +530,12 @@ function lastTeams(){
 /* ---------- мелочи интерфейса ---------- */
 var toastT;
 function ownOf(p){return p.own!=null?+p.own:(+p.lvl||3)}
-function r1(x){return Math.max(1,Math.min(5,Math.round(x*10)/10))}
+function r1(x){return Math.max(3,Math.min(5,Math.round(x*10)/10))}
 function crowdApply(){
   var n=0;S.players.forEach(function(p){var c=S.crowd[p.id];if(!c||!(c.n>=1))return;var o=ownOf(p);p.own=o;var nl=r1((o+c.avg)/2);if(nl!==p.lvl){p.lvl=nl;n++}else if(p.own==null)p.own=o});
   return n;
 }
-function setLv(v){v=Math.max(1,Math.min(5,Math.round(v*10)/10));var e=$('#lvv');e.dataset.v=v;e.textContent=v.toFixed(1)}
+function setLv(v){v=Math.max(3,Math.min(5,Math.round(v*10)/10));var e=$('#lvv');e.dataset.v=v;e.textContent=v.toFixed(1)}
 function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
 function sheet(html){
   var el=$('#sheet');el.innerHTML='<div class="sb" data-act="closesheet"></div><div class="sp">'+html+'</div>';
@@ -1774,7 +1774,7 @@ var A={
   bulkok:function(){var n=addPlayers(bulk.filter(function(x){return x.on}).map(function(x){return x.n}));bulk=[];closeSheet();commit();toast(n?'Добавлено: '+n:'Новых имён не найдено')},
   pedit:function(el){
     var p=P(el.dataset.id);if(!p)return;
-    var lv=unlocked?'<div class="fld"><label>Ваш уровень (видите только вы)</label><div class="lvbig"><button type="button" data-act="lvstep" data-d="-0.1">−</button><b id="lvv" data-v="'+(Math.round((+ownOf(p)||3)*10)/10)+'">'+(Math.round((+ownOf(p)||3)*10)/10).toFixed(1)+'</b><button type="button" data-act="lvstep" data-d="0.1">+</button></div><div class="lvls">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-act="lvl" data-v="'+n+'"><b>'+n+'</b>'+LVL[n]+'</button>'}).join('')+'</div>'+(p.adj?'<div class="sub">Форма по результатам: '+(p.adj>0?'+':'')+p.adj.toFixed(2)+' (сейчас '+B.eff(p).toFixed(2)+')</div>':'')+'</div>':
+    var lv=unlocked?'<div class="fld"><label>Ваш уровень (видите только вы)</label><div class="lvbig"><button type="button" data-act="lvstep" data-d="-0.1">−</button><b id="lvv" data-v="'+Math.max(3,Math.round((+ownOf(p)||3)*10)/10)+'">'+Math.max(3,Math.round((+ownOf(p)||3)*10)/10).toFixed(1)+'</b><button type="button" data-act="lvstep" data-d="0.1">+</button></div><div class="lvls">'+[3,3.5,4,4.5,5].map(function(n){return '<button type="button" data-act="lvl" data-v="'+n+'"><b>'+n+'</b>'+LVL[n]+'</button>'}).join('')+'</div>'+(p.adj?'<div class="sub">Форма по результатам: '+(p.adj>0?'+':'')+p.adj.toFixed(2)+' (сейчас '+B.eff(p).toFixed(2)+')</div>':'')+'</div>':
       (isOwner()?'<div class="fld"><label>Уровень</label><button class="btn" data-act="unlock2" data-id="'+p.id+'">🔒 Показать уровни</button></div>':'');
     sheet('<h3>Игрок</h3><div class="fld"><label>Имя</label><input class="in" id="pname" value="'+esc(p.name)+'" maxlength="30"></div>'+lv+
       '<div class="fld"><label>Особенности</label><div class="tg"><button type="button" class="'+(p.gk?'on':'')+'" data-act="flag" data-f="gk">🧤 Вратарь</button><button type="button" class="'+(p.newbie?'on':'')+'" data-act="flag" data-f="newbie">🆕 Новичок</button></div></div>'+
