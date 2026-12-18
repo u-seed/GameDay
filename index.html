@@ -540,7 +540,7 @@ function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');cle
 function sheet(html){
   var el=$('#sheet');el.innerHTML='<div class="sb" data-act="closesheet"></div><div class="sp">'+html+'</div>';
   el.hidden=false;sheetOpen=true;requestAnimationFrame(function(){el.classList.add('on')});
-  var f=$('input,textarea',el);if(f&&f.type!=='range')setTimeout(function(){try{f.focus()}catch(e){}},230);
+  var f=$('input,textarea',el);if(f&&f.type!=='range'&&f.id!=='pname')setTimeout(function(){try{f.focus()}catch(e){}},230);
 }
 function closeSheet(){var el=$('#sheet');el.classList.remove('on');sheetOpen=false;setTimeout(function(){if(!sheetOpen){el.hidden=true;el.innerHTML=''}},220)}
 function copyText(t){
