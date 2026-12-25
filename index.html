@@ -769,7 +769,7 @@ function applyPub(pub,lvr,cnt){
     arr(x.games).forEach(function(g){if(g.id)by[g.id]=g});
     Object.keys(gm).forEach(function(id){var q=gm[id];if(q)by[id]={id:id,a:+q.a,b:+q.b,sa:+q.sa,sb:+q.sb,g:q.g||{},t:+q.t||0}});
     var gl=Object.keys(by).map(function(id){return by[id]}).sort(function(u,v){return (u.t||0)-(v.t||0)});
-    return{id:x.id||k,date:x.date,k:x.k,teams:arr(x.teams).map(arr),names:arr(x.names),pn:x.pn||{},games:gl,kh:arr(x.kh),kt:x.kt||''};
+    return{id:x.id||k,date:x.date,k:x.k,teams:arr(x.teams).map(arr),names:arr(x.names),pn:x.pn||{},games:gl,kh:arr(x.kh),kt:x.kt||'',kc:!!x.kc};
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   SY.applying=true;
   S.players=np;S.sessions=ss;S.rules=arr(pub.rules);
@@ -1051,7 +1051,7 @@ function ksm(i,ses){var k=klab(i,ses);return k?'<small class="ksm">'+esc(k)+'</s
 function leadOf(teams,v,ses){
   if(ses){
     if(!(ses.kh&&ses.kh.length))return null;
-    var tl=ses.kt==='команда'&&isAdmin()?topLeads(ses.teams):null;
+    var tl=ses.kt==='команда'&&isAdmin()&&!ses.kc?topLeads(ses.teams):null;
     return{ids:ses.teams.map(function(t,i){var k=ses.kh[i];return tl?tl[i]:(k&&t.indexOf(k)>=0?k:(t[0]||null))}),t:ses.kt||'хан'};
   }
   if(v&&v.dk&&v.kh)return{ids:v.kh,t:'хан'};
@@ -1105,6 +1105,13 @@ function tableHtml(ses){
   return '<div class="tw"><table><thead><tr><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr></thead><tbody>'+
     rows.map(function(r){return '<tr><td class="nm"><i class="dot" style="--tc:'+tcol(r.i)+';display:inline-block;margin-right:6px"></i>'+esc(tname(r.i,ses))+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td class="pt">'+r.pts+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
+function lockCapCard(ses){
+  var l=leadOf(ses.teams,null,ses),w=ses.kt==='команда'?'команда':'хан';
+  return '<div class="card"><h3>👑 Капитаны команд</h3><div class="sub">Выберите капитана каждой команды. Название команды рядом с ней сразу поменяется на «'+w+' Имя».</div>'+
+   ses.teams.map(function(t,i){
+     return '<div class="wlr"><b>'+TEAM[i].e+' '+esc(tname(i,ses))+'</b><select class="in" data-cap="'+i+'">'+t.map(function(id){return '<option value="'+id+'"'+(l&&l.ids[i]===id?' selected':'')+'>'+esc(nameOf(id,ses))+'</option>'}).join('')+'</select></div>';
+   }).join('')+'<button class="btn primary big" style="width:100%;margin-top:10px" data-act="lcapsave">Сохранить капитанов</button></div>';
+}
 function lockAddCard(ses){
   var inn={};ses.teams.forEach(function(t){t.forEach(function(id){inn[id]=1})});
   var pres={};S.cur.present.forEach(function(id){pres[id]=1});
@@ -1119,7 +1126,7 @@ function lockAddCard(ses){
 var lkEdit=false;
 function fixLead(ses){
   if(!ses||!ses.kh||!ses.kh.length)return;
-  if(ses.kt==='команда'){ses.kh=topLeads(ses.teams);return}
+  if(ses.kt==='команда'&&!ses.kc){ses.kh=topLeads(ses.teams);return}
   ses.kh=ses.teams.map(function(t,i){var k=ses.kh[i];return k&&t.indexOf(k)>=0?k:(t[0]||null)});
 }
 function vLocked(ses){
@@ -1130,7 +1137,7 @@ function vLocked(ses){
   var h='<div class="sec">Составы <span class="chip g">зафиксированы</span></div>'+teamsHtml(ses.teams,ed,ses,leadOf(ses.teams,null,ses))+bar+
    '<div class="acts"><button class="btn wa" data-act="wa">WhatsApp</button><button class="btn" data-act="copy">Скопировать</button><button class="btn" data-act="img">🖼 Картинка</button></div>'+
    (adm?'<div class="acts"><button class="btn" data-act="unfix">↩︎ Отменить фиксацию</button><button class="btn" data-act="newgame">Новая игра</button></div>':'');
-  if(adm)h+=lockAddCard(ses);
+  if(adm)h+=lockCapCard(ses)+lockAddCard(ses);
   h+='<div class="sec">Счёт и таблица</div><div class="card"><div class="sub">Любой игрок может записывать счёт матчей и авторов голов — таблица лиги строится сама.</div>'+
     (ses.games.length?'<div style="margin:10px 0">'+tableHtml(ses)+'</div>':'')+
     '<button class="btn primary big" style="width:100%" data-act="tab" data-t="stats">📊 Открыть таблицу и записать счёт</button></div>';
@@ -1546,6 +1553,12 @@ var A={
   },
   vi:function(el){S.cur.vi=+el.dataset.i;S.cur.sel=null;commit()},
   ledit:function(){lkEdit=!lkEdit;S.cur.sel=null;render()},
+  lcapsave:function(){
+    var ses=SES(S.cur.sid);if(!ses)return;
+    var kh=ses.teams.map(function(t,i){var e=document.querySelector('[data-cap="'+i+'"]');return e&&t.indexOf(e.value)>=0?e.value:(t[0]||null)});
+    ses.kh=kh;ses.kc=true;if(!ses.kt)ses.kt='команда';
+    commit();toast('Капитаны сохранены')
+  },
   lmove:function(el){
     var ses=SES(S.cur.sid),sel=S.cur.sel,b=+el.dataset.i;if(!ses||!sel||!ses.teams[b])return;
     ses.teams.forEach(function(t){var k=t.indexOf(sel);if(k>=0)t.splice(k,1)});ses.teams[b].push(sel);
@@ -1964,7 +1977,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvimp lvimpok lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'wlopen wlnext wlok ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'lcapsave wlopen wlnext wlok ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
