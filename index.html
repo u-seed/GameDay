@@ -148,6 +148,7 @@ body{background:var(--bg) radial-gradient(900px 420px at 85% -80px,rgba(240,195,
 .hdt{margin-top:12px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;font-size:13px}
 .rline{display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px}.rline span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-size:13px}.rline b{color:var(--em)}
 .gt .ksm{font-size:10.5px;font-weight:700;opacity:.8;margin-top:1px}
+.wl{max-height:52vh;overflow-y:auto;margin:8px 0}.wlr{padding:8px 0;border-bottom:1px solid var(--line)}.wlr b{display:block;margin-bottom:4px}.wlr select{width:100%}.wlc{display:block;font-size:12.5px;color:var(--mut);margin-top:4px}.wlc input{margin-right:6px}
 .arch{margin:2px 0 12px}.arch>span{display:block;font-size:12px;font-weight:800;color:var(--dim);margin-bottom:6px}.arch .seg{overflow-x:auto;flex-wrap:nowrap}.arch .seg button{white-space:nowrap}
 .cday{align-self:center;font-size:11px;font-weight:700;color:var(--dim);margin:6px 0}
 .cmp2{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}.chat .cmp2 textarea.in{flex:1;resize:none;height:44px!important;min-height:44px!important;max-height:110px;font:inherit;padding:10px 12px}.cmp2 .btn{height:44px}
@@ -1153,7 +1154,7 @@ function vPlayersAdmin(){
   var att=attMap(),list0=sorted(),list=sorted().sort(function(x,y){return B.eff(y)-B.eff(x)||x.name.localeCompare(y.name,'ru')}),onP={};S.cur.present.forEach(function(id){onP[id]=1});
   var h='<div class="card"><div class="ch" style="margin-bottom:0"><h3>Игроки <small>'+list.length+'</small></h3></div>'+
    '<form class="addf" data-form="add"><input class="in" name="name" placeholder="Имя нового игрока" maxlength="30" autocomplete="off"><button class="btn primary">Добавить</button></form>'+
-   '<div class="links"><button class="lnk" data-act="bulk">Вставить список из WhatsApp</button></div></div>';
+   '<div class="links"><button class="lnk" data-act="wlopen">✅ Отметить, кто едет, по списку</button><button class="lnk" data-act="bulk">Вставить список из WhatsApp</button></div></div>';
   if(!list.length)return h+'<div class="card empty">'+ballSvg()+'<b>Список пуст</b>Добавьте игроков выше или вставьте список целиком.</div>';
   h+='<div class="card list">'+list.map(function(p,idx){
     var sub=[];if(onP[p.id])sub.push('✅ едет');sub.push('сыграл '+plural(att[p.id]||0,'субботу','субботы','суббот'));if(p.gk)sub.push('🧤 вратарь');if(B.isNewbie(p))sub.push('🆕 новичок');
@@ -1474,6 +1475,35 @@ function cleanNames(text){
   });
   return out;
 }
+
+/* ---------- отметка по списку из WhatsApp ---------- */
+var WL=[];
+function nrm(x){return String(x).toLowerCase().replace(/ё/g,'е').replace(/[ғ]/g,'г').replace(/[қ]/g,'к').replace(/[ңн]/g,'н').replace(/[өо]/g,'у').replace(/[ұү]/g,'у').replace(/[әа]/g,'а').replace(/[іи]/g,'и').replace(/[һх]/g,'х').replace(/[^a-zа-я0-9]/g,'')}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function wlGuess(name){
+  var q=nrm(name),best=null,bd=99;
+  S.players.forEach(function(p){var full=nrm(p.name),ft=nrm(p.name.split(' ')[0]);[full,ft].forEach(function(c){var d=lev(q,c);if(d<bd){bd=d;best=p}})});
+  if(best&&bd<=(q.length>6?2:1))return best.id;
+  var qf=nrm(name.split(' ')[0]),hit=S.players.filter(function(p){return p.name.indexOf(' ')>0&&nrm(p.name.split(' ')[0])===qf&&name.indexOf(' ')>0});
+  return hit.length===1?hit[0].id:'';
+}
+function wlParse(text){
+  var lines=text.replace(/[\u200b-\u200f\u2060\ufeff]/g,'').split(/\r?\n/),num=lines.filter(function(l){return /^\s*\d+\s*[.)\]]\s*\S/.test(l)}),out=[],seen={};
+  (num.length?num:lines).forEach(function(l){
+    var raw=l.replace(/[\u200b-\u200f\u2060\ufeff]/g,'').replace(/^\s*\d+\s*[.)\]]\s*/,''),note=(raw.match(/\(([^)]*)\)/)||[])[1]||'';
+    var nm=raw.replace(/\([^)]*\)/g,'').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim();
+    if(nm.length<2||nm.length>30||seen[nm.toLowerCase()])return;seen[nm.toLowerCase()]=1;
+    out.push({n:nm,gk:/ворот|вратар/i.test(note),g:wlGuess(nm)});
+  });
+  return out;
+}
+function wlView(){
+  var opts=S.players.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+  $('#sheet .sp').innerHTML='<h3>Кто едет — по списку</h3><div class="sub">Для каждой строки выберите игрока из списка или «➕ новый». Угаданные подставлены сами — проверьте. Галочка «имя как в списке» переименует игрока.</div><div class="wl">'+
+   WL.map(function(x,i){
+     return '<div class="wlr"><b>'+esc(x.n)+(x.gk?' 🧤':'')+'</b><select class="in" data-wl="'+i+'"><option value="">➕ новый игрок</option>'+opts.map(function(p){return '<option value="'+p.id+'"'+(p.id===x.g?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select><label class="wlc"><input type="checkbox" data-wr="'+i+'"> имя как в списке</label></div>';
+   }).join('')+'</div><div class="srow"><button class="btn" data-act="closesheet">Отмена</button><button class="btn primary" data-act="wlok">Отметить '+WL.length+'</button></div>';
+}
 var bulk=[];
 function looksLikeTitle(n){return n.split(' ').length>2||/футбол|суббот|воскрес|список|игр|поле|время|состав|команд|человек|игрок/i.test(n)}
 function bulkView(){
@@ -1771,6 +1801,19 @@ var A={
     bulkView();
   },
   bulktog:function(el){var x=bulk[+el.dataset.i];if(x&&!x.dup){x.on=!x.on;bulkView()}},
+  wlopen:function(){sheet('<h3>Кто едет — по списку</h3><div class="sub">Вставьте список из WhatsApp (с номерами). Заголовок «Футбол…» и время не страшны.</div><textarea id="wltx" class="in" rows="8" style="width:100%;margin:8px 0" placeholder="1. Имя\n2. Имя\n…"></textarea><button class="btn primary big" style="width:100%" data-act="wlnext">Дальше</button>')},
+  wlnext:function(){var t=($('#wltx')||{}).value||'';WL=wlParse(t);if(!WL.length){toast('Не нашёл имён');return}wlView()},
+  wlok:function(){
+    var sels=document.querySelectorAll('[data-wl]'),n=0,nw=0;
+    Array.prototype.forEach.call(sels,function(sel){
+      var i=+sel.dataset.wl,x=WL[i],id=sel.value,p=id?P(id):null,rn=document.querySelector('[data-wr="'+i+'"]');
+      if(!p){p={id:uid(),name:x.n,lvl:3,adj:0,gk:false,newbie:false,games:0};S.players.push(p);nw++}
+      else if(rn&&rn.checked)p.name=x.n;
+      if(x.gk)p.gk=true;
+      if(S.cur.present.indexOf(p.id)<0){S.cur.present.push(p.id);n++}
+    });
+    SY.dirtyP=true;S.cur.variants=null;closeSheet();commit();toast('Отмечено: '+n+' · новых игроков: '+nw);
+  },
   bulkok:function(){var n=addPlayers(bulk.filter(function(x){return x.on}).map(function(x){return x.n}));bulk=[];closeSheet();commit();toast(n?'Добавлено: '+n:'Новых имён не найдено')},
   pedit:function(el){
     var p=P(el.dataset.id);if(!p)return;
@@ -1921,7 +1964,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvimp lvimpok lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'wlopen wlnext wlok ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
