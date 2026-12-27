@@ -1254,7 +1254,7 @@ function vStats(){
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   if(S.cur.sid&&ses.id===S.cur.sid)h+=liveHtml(ses);
   var mv=ses.id?mvpHtml(ses,live):'';if(mv)h+=mv;
-  h+=boardCard()+soundCard();
+
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
   h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
@@ -1279,12 +1279,13 @@ function vStats(){
       teamsHtml(x.teams,false,x,leadOf(x.teams,null,x))+(x.games.length?tableHtml(x)+'<div style="margin-top:6px">'+x.games.map(function(g){return gameRow(g,x,false)}).join('')+'</div>':'')+
       (isAdmin()?'<div style="text-align:right;margin:6px 0 8px"><button class="btn danger sm" data-act="delses" data-id="'+x.id+'">Удалить субботу</button></div>':'')+'</details>';
   }).join('')+'</div>';
+  h+=boardCard()+soundCard();
   return h;
 }
 /* --- звук, озвучка и живой матч --- */
 var SND={ctx:null,cfg:null},LV=null,LVT=null,LVS=null;
 function sndCfg(){
-  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,fx:1,min:7};
+  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,cm:1,fx:1,min:7};
     try{var j=JSON.parse(localStorage.getItem('gd.snd'));if(j)Object.keys(j).forEach(function(k){d[k]=j[k]})}catch(e){}
     SND.cfg=d}
   return SND.cfg;
@@ -1296,16 +1297,40 @@ function actx(){
   if(SND.ctx.state==='suspended'){try{SND.ctx.resume()}catch(e){}}
   return SND.ctx;
 }
-function say(text){
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+function pickVoice(){
+  var vs=(window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[],c=sndCfg();
+  if(c.vn){var x=vs.filter(function(v){return v.name===c.vn})[0];if(x)return x}
+  var r=vs.filter(function(v){return /^ru/i.test(v.lang)});
+  return r.filter(function(v){return /google|yandex|milena|alena|katya|natural|online/i.test(v.name)})[0]||r[0]||null;
+}
+function say(text,cb){
+  var done=false,fin=function(){if(done)return;done=true;if(cb)cb()};
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){fin();return}
   try{
-    var u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=1;u.volume=1;
-    var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^ru/i.test(x.lang)})[0];if(v)u.voice=v;
-    speechSynthesis.speak(u);
-  }catch(e){}
+    var u=new SpeechSynthesisUtterance(text),v=pickVoice(),c=sndCfg();
+    u.lang=v?v.lang:'ru-RU';if(v)u.voice=v;u.rate=c.cm?1.1:1;u.pitch=c.cm?1.15:1;u.volume=1;u.onend=fin;u.onerror=fin;
+    speechSynthesis.speak(u);setTimeout(fin,Math.max(3000,text.length*140));
+  }catch(e){fin()}
+}
+function genit(n){
+  var w=String(n||'').trim().split(/\s+/)[0]||'';if(w.length<2||/[^А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі-]/.test(w))return w;
+  var l=w.slice(-1),L=l.toLowerCase(),b=w.slice(0,-1);
+  if('оеиуыэюёіұү'.indexOf(L)>=0)return w;
+  if(L==='й'||L==='ь')return b+'я';
+  if(L==='а'||L==='я'){var p=w.slice(-2,-1).toLowerCase();if(L==='я'&&p==='и')return b+'и';return b+('гкхжчшщ'.indexOf(p)>=0||L==='я'?'и':'ы')}
+  return w+'а';
+}
+function goalPhrase(name){
+  var v=pickVoice(),kk=v&&/^kk/i.test(v.lang),c=sndCfg();
+  if(!name)return kk?'Гооол!':'Гооол!';
+  var n=String(name).trim().split(/\s+/)[0],g=genit(name),L;
+  if(!c.cm)return 'Гол от '+g;
+  L=kk?['Гооол! '+n+' соқты!','Гол! '+n+', тамаша!','Гооол! Гол! '+n+'!']
+       :['Гооол! Гол от '+g+'!','Го-о-ол! '+n+'! Невероятно!',n+' забивает! Какой гол!','Мяч в воротах! Гол от '+g+'!',n+'! Гол, гол, гол!','Красавчик '+n+'! Гооол!','Гол от '+g+'! Вот это удар!'];
+  var q=L.filter(function(x){return x!==SND.lp});if(!q.length)q=L;var r=q[Math.floor(Math.random()*q.length)];SND.lp=r;return r;
 }
 var SB=[['s01','Dop Tер — удары по мячу'],['s02','Свисток №1 (короткий двойной)'],['s03','Свисток №2 (длинный)'],['s04','Пенальти (Реал Мадрид)'],['s05','Гимн Лиги чемпионов'],['s06','Freed From Desire'],['s07','Dai Dai — World Cup'],['s08','Стадион: Гоооол'],['s09','Уо-уо-уо, кричалка'],['s10','Аплодирует стадион'],['s11','Аплодируют девушки'],['s12','Сиуу (короткий)'],['s13','Сиууу (полный)'],['s14','Гол-гол-гол, комментатор'],['s15','«Уйй, қандай шебер гол»'],['s16','«Білгеніңді істеп жатыр»'],['s17','«Европа қарашы, қазақ»'],['s18','Сатпаев: Гоооол'],['s19','Темирлан Анарбеков'],['s20','«Не дегөн сейв»']];
-var GDEF=['s10','s08'];
+var GDEF=['s06','s07','s08','s09','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19'];
 function sbName(id){var r=SB.filter(function(x){return x[0]===id})[0];return r?r[1]:id}
 function sbLoad(id,cb){
   var c=actx();if(!c){cb(null);return}SND.buf=SND.buf||{};
@@ -1317,11 +1342,12 @@ function playSnd(id){
   sbLoad(id,function(b){var c=actx();if(!c||!b)return;try{if(SND.cur)SND.cur.stop()}catch(e){}var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();SND.cur=s});
 }
 function sbPre(){['s02','s03','s20','s01'].concat(goalSet()).forEach(function(id){sbLoad(id,function(){})})}
-function goalSet(){var c=sndCfg();return Array.isArray(c.gs)?c.gs.filter(function(id){return SB.some(function(r){return r[0]===id})}):GDEF}
+function goalSet(){var c=sndCfg();return Array.isArray(c.gs2)?c.gs2.filter(function(id){return SB.some(function(r){return r[0]===id})}):GDEF}
 function goalSnd(name){
-  var pool=goalSet();
-  if(sndOn('fx')&&pool.length)playSnd(pool[Math.floor(Math.random()*pool.length)]);
-  if(sndOn('say'))setTimeout(function(){say(name?'Гол от '+name:'Гол!')},sndOn('fx')&&pool.length?700:0);
+  var pool=goalSet(),pick=null;
+  if(sndOn('fx')&&pool.length){var q=pool.filter(function(x){return x!==SND.last});if(!q.length)q=pool;pick=q[Math.floor(Math.random()*q.length)];SND.last=pick;sbLoad(pick,function(){})}
+  var after=function(){if(pick)playSnd(pick)};
+  if(sndOn('say'))say(goalPhrase(name),after);else after();
 }
 /* таймер матча */
 function lvLoad(){
@@ -1347,6 +1373,12 @@ function lvSel(){
   LVS={a:best[0],b:best[1]};return LVS;
 }
 function swHtml(k,t,s){return '<div class="swr"><div><b>'+t+'</b><small>'+s+'</small></div><button class="sw'+(sndCfg()[k]?' on':'')+'" data-act="sndt" data-k="'+k+'" aria-label="'+t+'"><i></i></button></div>'}
+function voiceSel(){
+  var vs=((window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[]).filter(function(v){return /^(ru|kk)/i.test(v.lang)}),c=sndCfg();
+  if(!vs.length)return '<div class="swr"><div><b>Голос</b><small>На телефоне не найдено русских голосов — используется стандартный</small></div></div>';
+  return '<div class="swr"><div><b>Голос</b><small>Голоса вашего телефона (русские и казахские). Попробуйте разные</small><select id="vsel" class="in" style="width:100%;margin-top:6px">'+vs.map(function(v){return '<option value="'+esc(v.name)+'"'+(c.vn===v.name?' selected':'')+'>'+esc(v.name)+' ('+v.lang+')</option>'}).join('')+'</select></div></div>';
+}
+if(window.speechSynthesis){try{speechSynthesis.onvoiceschanged=function(){if(KEEP.ss)render()}}catch(e){}}
 function soundCard(){
   var c=sndCfg();
   return '<details class="card dcard" data-keep="ss"'+(KEEP.ss?' open':'')+'><summary><h3 style="display:inline">🔊 Звук и озвучка</h3><small>'+(c.all?'включено':'выключено')+'</small></summary><div style="margin-top:8px">'+
@@ -1355,7 +1387,8 @@ function soundCard(){
     swHtml('end','Конец матча','Свисток, когда время вышло')+
     swHtml('m1','Осталась 1 минута','Голос «Осталась одна минута»')+
     swHtml('s10','Осталось 10 секунд','Голос «Играем до аута»')+
-    swHtml('say','Озвучка гола','Голос называет автора гола: «Гол от Алихан»')+
+    swHtml('say','Озвучка гола','Голос называет автора гола: «Гол от Марата»')+
+    swHtml('cm','Комментатор','Оживлённо и по-разному: «Гооол! Гол от Марата!», «Красавчик Марат!»')+voiceSel()+
     swHtml('fx','Звук после гола','Один из отмеченных ⚽ звуков в панели «Звуки»')+
     '<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="sndtest">▶ Проверить озвучку</button></div>'+
     '<div class="hintline">Чтобы звучало из колонки (в том числе Алисы): подключите телефон к ней по Bluetooth как к обычной колонке. Звук включайте после первого нажатия на экран, а громкость поставьте погромче.</div></div></details>';
@@ -1807,7 +1840,7 @@ var A={
   topr:function(el){topRange=el.dataset.r;render()},
   sndt:function(el){var c=sndCfg(),k=el.dataset.k;c[k]=c[k]?0:1;sndSave();render()},
   snd:function(el){playSnd(el.dataset.k)},
-  gsel:function(el){var c=sndCfg(),id=el.dataset.k,g=goalSet().slice(),x=g.indexOf(id);if(x>=0)g.splice(x,1);else g.push(id);c.gs=g;sndSave();el.classList.toggle('on',x<0)},
+  gsel:function(el){var c=sndCfg(),id=el.dataset.k,g=goalSet().slice(),x=g.indexOf(id);if(x>=0)g.splice(x,1);else g.push(id);c.gs2=g;sndSave();el.classList.toggle('on',x<0)},
   sndtest:function(){actx();var ses=SES(S.cur.sid),nm=S.cur.present.length&&P(S.cur.present[0])?P(S.cur.present[0]).name:'Алихан';goalSnd(nm)},
   lvteam:function(el){var s=lvSel(),x=el.dataset.s,i=+el.dataset.i,o=x==='a'?'b':'a';if(s[o]===i)return;s[x]=i;render()},
   lvmin:function(el){var c=sndCfg();c.min=Math.max(1,Math.min(30,c.min+(+el.dataset.d)));sndSave();render()},
@@ -2170,6 +2203,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   var el=e.target;
+  if(el&&el.id==='vsel'){var c=sndCfg();c.vn=el.value;sndSave();say(goalPhrase('Марат'));return}
   if(el.dataset&&(el.dataset.act==='date'||el.dataset.name!=null||el.dataset.file==='import')&&!isAdmin()){toast('Только для организатора');return}
   if(el.dataset&&el.dataset.act==='date'){A.date(el);return}
   if(el.dataset&&el.dataset.name!=null){var i=+el.dataset.name,v=el.value.trim()||TEAM[i].n;S.cfg.names[i]=v;save();return}

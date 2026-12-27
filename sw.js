@@ -1,5 +1,5 @@
 // network-first для страницы и скриптов, кэш как запасной вариант (офлайн)
-const V='gameday-v49',SHELL=['./','index.html','balance.js','manifest.json','icon-192.png','icon-512.png','sounds/s01.mp3','sounds/s02.mp3','sounds/s03.mp3','sounds/s04.mp3','sounds/s05.mp3','sounds/s06.mp3','sounds/s07.mp3','sounds/s08.mp3','sounds/s09.mp3','sounds/s10.mp3','sounds/s11.mp3','sounds/s12.mp3','sounds/s13.mp3','sounds/s14.mp3','sounds/s15.mp3','sounds/s16.mp3','sounds/s17.mp3','sounds/s18.mp3','sounds/s19.mp3','sounds/s20.mp3'];
+const V='gameday-v50',SHELL=['./','index.html','balance.js','manifest.json','icon-192.png','icon-512.png','sounds/s01.mp3','sounds/s02.mp3','sounds/s03.mp3','sounds/s04.mp3','sounds/s05.mp3','sounds/s06.mp3','sounds/s07.mp3','sounds/s08.mp3','sounds/s09.mp3','sounds/s10.mp3','sounds/s11.mp3','sounds/s12.mp3','sounds/s13.mp3','sounds/s14.mp3','sounds/s15.mp3','sounds/s16.mp3','sounds/s17.mp3','sounds/s18.mp3','sounds/s19.mp3','sounds/s20.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
