@@ -436,6 +436,14 @@ details.how li{margin:5px 0}
 .lvq{display:flex;align-items:center;gap:7px;width:100%;margin:5px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:800;font-family:inherit;text-align:left}.lvq.on{border-color:var(--em2);background:var(--goodbg)}.lvq small{margin-left:auto;color:var(--mut);font-weight:600}
 .mvp{margin:14px 0;border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#4a1a0c,#a63a1d 55%,#f0a444)}.mvh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.5px;color:#ffe08a}.mvh i{margin-left:auto;font-style:normal;font-weight:800;background:#e8562a;border-radius:999px;padding:3px 12px;color:#fff}.mvn{font-size:24px;font-weight:800;margin:8px 0}.mvc{display:flex;gap:8px;flex-wrap:wrap}.mvc span{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 11px;font-weight:700;font-size:13px}
 .gno{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.infc{line-height:1.7;font-size:14.5px}.infc b{color:var(--mut);font-weight:700}
+.mnu{margin:12px 0;display:flex;flex-direction:column;gap:8px}.mi{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;font-weight:800;font-size:15px;font-family:inherit;text-align:left}.mi span{font-size:20px}.mi i{margin-left:auto;font-style:normal;color:var(--dim);font-size:22px}
+.gold .ksm{color:#ffe9b0}.gold{border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#1a1405,#7a5a14 55%,#d9b34a);margin:6px 0 10px}.gold .mvh i{background:rgba(255,255,255,.2)}.gold .mvn{display:flex;align-items:center;gap:8px}
+.king{border-left:4px solid var(--gold2);background:var(--card);border-radius:12px;padding:10px 14px;box-shadow:var(--sh)}.king small{color:var(--gold);font-weight:800}.king span{display:block;color:var(--mut);font-size:13px}
+.mrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.mrow b{flex:1}.mrow span{color:var(--mut);font-weight:700}
+.hgm{padding:12px 0;border-bottom:1px solid var(--line);text-align:center}.hgm .gno{text-align:right}.hgr{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}.hgr b{font-size:26px}.hgs{color:var(--mut);margin-top:2px}
+.rrow{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;margin:6px 0;font-family:inherit}.rrow.on{border-color:var(--em2);background:var(--goodbg)}.rrow small{display:block;color:var(--mut);margin-top:3px;font-size:12.5px;line-height:1.35}
+.lvwin{text-align:center;color:#ffe08a;font-weight:800;margin:-4px 0 8px}.inf p{margin:10px 0}
 </style>
 </head>
 <body>
@@ -1252,12 +1260,12 @@ function vStats(){
   if(all.length)h+='<div class="seg" style="margin-bottom:12px">'+(S.cur.sid?'':'<button class="'+(pend?'on':'')+'" data-act="stses" data-id="">'+fd(S.cur.date,1)+' · ближайшая</button>')+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'<button data-act="calopen" data-m="arch">📅 Все даты</button></div>';
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
-  if(S.cur.sid&&ses.id===S.cur.sid)h+=liveHtml(ses);
-  var mv=ses.id?mvpHtml(ses,live):'';if(mv)h+=mv;
+  if(S.cur.sid&&ses.id===S.cur.sid)h+=infoCard(ses)+liveHtml(ses);
 
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
   h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
+  h+=menuHtml();
   var sc=scorers([ses]),best=sc[0],ga=tr.slice().filter(function(r){return r.g>0}).sort(function(a,b){return a.ga/a.g-b.ga/b.g})[0];
   var top=gs.slice().sort(function(a,b){return (b.sa+b.sb)-(a.sa+a.sb)})[0];
   if(gs.length)h+='<div class="tiles tl4"><div class="tile t-a"><b>'+gs.length+'</b><span>матчей</span></div><div class="tile t-b"><b>'+goals+'</b><span>голов</span></div><div class="tile t-c"><b>'+(goals/gs.length).toFixed(1).replace(/\.0$/,'')+'</b><span>за матч</span></div><div class="tile t-d"><b>'+(best?best.n:0)+'</b><span>у лучшего</span></div></div>'+
@@ -1285,7 +1293,7 @@ function vStats(){
 /* --- звук, озвучка и живой матч --- */
 var SND={ctx:null,cfg:null},LV=null,LVT=null,LVS=null;
 function sndCfg(){
-  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,cm:1,fx:1,min:7};
+  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,cm:1,fx:1,mn:6,gl:2,rule:'w'};
     try{var j=JSON.parse(localStorage.getItem('gd.snd'));if(j)Object.keys(j).forEach(function(k){d[k]=j[k]})}catch(e){}
     SND.cfg=d}
   return SND.cfg;
@@ -1337,16 +1345,16 @@ function sbLoad(id,cb){
   if(SND.buf[id]){cb(SND.buf[id]);return}
   fetch('sounds/'+id+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){return new Promise(function(ok,no){c.decodeAudioData(ab,ok,no)})}).then(function(b){SND.buf[id]=b;cb(b)},function(){cb(null)});
 }
-function playSnd(id){
+function playSnd(id,cb){
   actx();
-  sbLoad(id,function(b){var c=actx();if(!c||!b)return;try{if(SND.cur)SND.cur.stop()}catch(e){}var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();SND.cur=s});
+  sbLoad(id,function(b){var c=actx();if(!c||!b){if(cb)cb();return}try{if(SND.cur){SND.cur.onended=null;SND.cur.stop()}}catch(e){}var x=c.createBufferSource();x.buffer=b;x.connect(c.destination);if(cb)x.onended=cb;x.start();SND.cur=x});
 }
 function sbPre(){['s02','s03','s20','s01'].concat(goalSet()).forEach(function(id){sbLoad(id,function(){})})}
 function goalSet(){var c=sndCfg();return Array.isArray(c.gs2)?c.gs2.filter(function(id){return SB.some(function(r){return r[0]===id})}):GDEF}
-function goalSnd(name){
+function goalSnd(name,done){
   var pool=goalSet(),pick=null;
   if(sndOn('fx')&&pool.length){var q=pool.filter(function(x){return x!==SND.last});if(!q.length)q=pool;pick=q[Math.floor(Math.random()*q.length)];SND.last=pick;sbLoad(pick,function(){})}
-  var after=function(){if(pick)playSnd(pick)};
+  var after=function(){if(pick)playSnd(pick,done);else if(done)done()};
   if(sndOn('say'))say(goalPhrase(name),after);else after();
 }
 /* таймер матча */
@@ -1365,12 +1373,33 @@ function lvTick(){
   if(l<=10000&&!LV.f10){LV.f10=1;if(sndOn('s10'))say('Играем до аута')}
   if(l<=0){LV.run=false;LV.left=0;LV.fe=1;clearInterval(LVT);if(sndOn('end'))playSnd('s03');lvSave();render()}
 }
+var DRW={};
+function lvNext(ses){
+  var k=ses.teams.length,gs=ses.games,r=sndCfg().rule||'w',i,j;
+  if(k<3||r==='r2'||!gs.length){
+    if(!gs.length&&k>=3&&r!=='r2'){var all=[];for(i=0;i<k;i++)for(j=i+1;j<k;j++)all.push([i,j]);var q=all[Math.floor(Math.random()*all.length)];return{a:q[0],b:q[1],why:'первая пара выбрана случайно'}}
+    var z=lvPairs(ses)[0];return{a:z.a,b:z.b,why:r==='r2'?'каждый с каждым':''};
+  }
+  var last=gs[gs.length-1],prev=gs.length>1?gs[gs.length-2]:null,stay=-1,rest=-1,why='';
+  var inPrev=function(t){return !!prev&&(prev.a===t||prev.b===t)};
+  var w=last.sa>last.sb?last.a:last.sb>last.sa?last.b:-1;
+  if(w>=0){stay=w;why='победитель остаётся'}
+  else if(inPrev(last.a)&&!inPrev(last.b)){stay=last.b;why='ничья: остаётся новая команда'}
+  else if(inPrev(last.b)&&!inPrev(last.a)){stay=last.a;why='ничья: остаётся новая команда'}
+  else{if(DRW[last.id]==null)DRW[last.id]=Math.random()<.5?last.a:last.b;stay=DRW[last.id];why='ничья в первом матче: остаётся случайная'}
+  if(r==='w3'&&stay>=0){
+    var st=0;for(i=gs.length-1;i>=0;i--){if(gs[i].a===stay||gs[i].b===stay)st++;else break}
+    if(st>=3){rest=stay;stay=-1;why='3 игры подряд — команда уходит на отдых'}
+  }
+  var li={};for(i=0;i<k;i++)li[i]=-1;gs.forEach(function(g,n){li[g.a]=n;li[g.b]=n});
+  var c=[];for(i=0;i<k;i++)if(i!==stay&&i!==rest)c.push(i);
+  c.sort(function(x,y){return li[x]-li[y]||x-y});
+  return stay>=0?{a:stay,b:c[0],why:why}:{a:c[0],b:c[1],why:why};
+}
 function lvSel(){
   if(LVS)return LVS;
-  var ses=SES(S.cur.sid),k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
-  ses.games.forEach(function(g){var key=Math.min(g.a,g.b)+'-'+Math.max(g.a,g.b);cnt[key]=(cnt[key]||0)+1});
-  for(i=0;i<k;i++)for(j=i+1;j<k;j++){var c=cnt[i+'-'+j]||0;if(c<bv){bv=c;best=[i,j]}}
-  LVS={a:best[0],b:best[1]};return LVS;
+  var ses=SES(S.cur.sid),n=lvNext(ses);
+  LVS={a:n.a,b:n.b,sug:[n.a,n.b],why:n.why};return LVS;
 }
 function swHtml(k,t,s){return '<div class="swr"><div><b>'+t+'</b><small>'+s+'</small></div><button class="sw'+(sndCfg()[k]?' on':'')+'" data-act="sndt" data-k="'+k+'" aria-label="'+t+'"><i></i></button></div>'}
 function voiceSel(){
@@ -1423,23 +1452,75 @@ function lvSheetHtml(s){
   var ses=SES(LV.sid),i=LV[s];
   return '<h3>⚽ Гол — '+esc(tname(i,ses))+'</h3><div class="gl">Кто забил?</div><div class="gpl">'+ses.teams[i].map(function(id){return '<button class="gp" style="--tc:'+tcol(i)+'" data-act="lvscore" data-s="'+s+'" data-id="'+id+'">'+esc(nameOf(id,ses))+'</button>'}).join('')+'</div><div class="acts" style="margin-top:12px"><button class="btn" data-act="lvscore" data-s="'+s+'" data-id="">Без автора</button><button class="btn" data-act="closesheet">Отмена</button></div>';
 }
+var RULES=[['w','Победитель остаётся','Первую пару выбираем случайно или вручную. Матч идёт до лимита голов или до конца времени. Победитель остаётся, проигравший уходит. Если время вышло при ничьей — остаётся новая команда, а та, что уже играла, уходит.'],['w3','Победитель остаётся, максимум 3 игры подряд','То же самое, но команда, сыгравшая 3 игры подряд, тоже уходит на отдых.'],['r2','Ровно 2 игры','Каждый с каждым: у каждой команды ровно по 2 игры (для 3 команд).']];
+function ruleName(){var r=sndCfg().rule;var x=RULES.filter(function(q){return q[0]===r})[0];return x?x[1]:RULES[0][1]}
+function infoCard(ses){
+  var c=sndCfg(),per=S.cfg.per;
+  return '<div class="card infc"><div><b>Формат:</b> '+per+'x'+per+'</div><div><b>Команд:</b> '+ses.teams.length+'</div><div><b>Время матча:</b> '+c.mn+' '+plural(c.mn,'минута','минуты','минут').replace(/^\d+ /,'')+'</div><div><b>Играем до:</b> '+(c.gl>0?plural(c.gl,'гол','гола','голов')+' или до конца времени':'конца времени')+'</div><div><b>Правила:</b> '+esc(ruleName())+'</div><button class="btn sm" data-act="rules" style="margin-top:8px">⚙️ Настроить матч</button></div>';
+}
+function rulesHtml(){
+  var c=sndCfg();
+  return '<h3>⚙️ Настройка матча</h3><div class="gl">Правила игры</div>'+RULES.map(function(q){return '<button class="rrow'+(c.rule===q[0]?' on':'')+'" data-act="rrule" data-r="'+q[0]+'"><b>'+q[1]+'</b><small>'+q[2]+'</small></button>'}).join('')+
+    '<div class="gl">Время матча</div><div class="lvmin"><button class="btn sm" data-act="rmn" data-d="-1">−</button><b>'+c.mn+' мин</b><button class="btn sm" data-act="rmn" data-d="1">+</button></div>'+
+    '<div class="gl">Играем до голов</div><div class="gvl">'+[[0,'Без лимита'],[1,'1 гол'],[2,'2 гола'],[3,'3 гола']].map(function(q){return '<button class="gt'+(c.gl===q[0]?' on':'')+'" style="--tc:var(--em2)" data-act="rgl" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')+'</div>'+
+    '<div class="hintline">Настройки хранятся на этом телефоне. Матч ведёт тот, у кого нажато GO.</div><div class="acts"><button class="btn primary" data-act="closesheet">Готово</button></div>';
+}
+function menuHtml(){
+  return '<div class="mnu">'+[['mbest','👍','Лучшие игроки'],['mchamp','🏆','Чемпионы'],['mhist','🕘','История игр'],['minfo','ℹ️','Инфо'],['mall','📅','Результаты всех игр']].map(function(m){return '<button class="mi" data-act="'+m[0]+'"><span>'+m[1]+'</span>'+m[2]+'<i>›</i></button>'}).join('')+'</div>';
+}
+function bestSheet(ses){
+  var sc=scorers([ses]),b=sc[0];
+  if(!b)return '<h3>Лучшие игроки</h3><div class="note">Пока нет голов — лучший игрок появится после первого гола.</div>';
+  var col=b.ti>=0?tcol(b.ti):'var(--em)';
+  return '<h3>Лучшие игроки</h3><div class="mvp"><div class="mvh"><span>🏆</span><b>ЛУЧШИЙ ИГРОК</b><i>MVP</i></div><div class="mvn"><i class="dot" style="--tc:'+col+'"></i>'+esc(b.name)+'</div><div class="mvc"><span>'+b.n+' '+plural(b.n,'гол','гола','голов').replace(/^\d+ /,'')+' ⚽</span></div></div>'+
+    '<div class="gl">Лучший бомбардир ⚽</div>'+sc.slice(0,5).map(function(r,i){return '<div class="mrow"><i class="dot" style="--tc:'+(r.ti>=0?tcol(r.ti):'var(--em)')+'"></i><b>'+esc(r.name)+'</b><span>'+r.n+' '+plural(r.n,'гол','гола','голов').replace(/^\d+ /,'')+' ⚽</span></div>'}).join('')+'<div class="hintline">Лучший игрок — тот, кто забил больше всех голов за субботу.</div>';
+}
+function champSheet(ses){
+  var tr=teamTable(ses);if(!ses.games.length)return '<h3>Чемпионы</h3><div class="note">Пока нет сыгранных матчей.</div>';
+  var l=tr[0],king=scorers([ses]).filter(function(r){return r.ti===l.i})[0];
+  return '<h3>Чемпионы</h3><div class="gold"><div class="mvh"><span>🏆</span><b>ПЕРВОЕ МЕСТО</b><i>TOP 1</i></div><div class="mvn"><i class="dot" style="--tc:'+tcol(l.i)+'"></i>'+esc(tname(l.i,ses))+ksm(l.i,ses)+'</div><div class="mvc"><span>ОЧ: '+l.pts+'</span><span>В: '+l.w+' · Н: '+l.d+' · П: '+l.l+'</span><span>Голы: '+l.gf+'-'+l.ga+'</span></div></div>'+
+    '<div class="king"><small>КОРОЛЬ МАТЧА</small><span>Самый ценный игрок команды</span><div class="mrow"><i class="dot" style="--tc:'+tcol(l.i)+'"></i><b>'+(king?esc(king.name):'—')+'</b><span>'+(king?'⚽ '+king.n:'голов нет')+'</span></div></div>';
+}
+function histText(ses){
+  return ['🕘 История игр, '+fd(ses.date),''].concat(ses.games.map(function(g,n){return 'Игра #'+(n+1)+': '+tname(g.a,ses)+' '+g.sa+':'+g.sb+' '+tname(g.b,ses)})).join('\n');
+}
+function histSheet(ses){
+  if(!ses.games.length)return '<h3>История игр</h3><div class="note">Матчей пока нет.</div>';
+  return '<div class="ch"><h3>История игр</h3><button class="btn sm" data-act="mhshare">Поделиться</button></div>'+ses.games.slice().reverse().map(function(g){
+    var n=ses.games.indexOf(g)+1,res=g.sa===g.sb?'Ничья':'Победа: '+esc(tname(g.sa>g.sb?g.a:g.b,ses));
+    return '<div class="hgm"><div class="gno">Игра #'+n+(g.du?' · ⏱ '+lvFmt(g.du*1000):'')+'</div><div class="hgr"><span>'+esc(tname(g.a,ses))+' <i class="dot" style="--tc:'+tcol(g.a)+'"></i></span><b>'+g.sa+' - '+g.sb+'</b><span><i class="dot" style="--tc:'+tcol(g.b)+'"></i> '+esc(tname(g.b,ses))+'</span></div><div class="hgs">'+res+'</div></div>';
+  }).join('');
+}
+function infoSheet(){
+  return '<h3>Инфо</h3><div class="inf"><p><b>Как вести матч:</b> выберите пару, нажмите GO. Когда забили — «⚽ Гол» у нужной команды и имя игрока: голос назовёт автора. FINISH — завершить, счёт откроется для проверки и сохранения.</p><p><b>Таблица:</b></p><div class="mrow"><b>И</b><span>игр</span></div><div class="mrow"><b>В</b><span>выигрыши (3 очка)</span></div><div class="mrow"><b>Н</b><span>ничьи (1 очко)</span></div><div class="mrow"><b>П</b><span>поражения</span></div><div class="mrow"><b>М</b><span>мячи: забитые : пропущенные</span></div><div class="mrow"><b>О</b><span>очки</span></div><p><b>Правила сейчас:</b> '+esc(ruleName())+'. '+esc(RULES.filter(function(q){return q[0]===sndCfg().rule})[0][2])+'</p><p><b>Звуки:</b> внизу вкладки — «Звуки» (послушать и выбрать для гола) и «Звук и озвучка» (включить или выключить).</p></div>';
+}
+function allSheet(){
+  var all=S.sessions.slice().sort(function(a,b){return a.date<b.date?1:-1}),sc=scorers(S.sessions);
+  var h='<h3>Результаты всех игр</h3><div class="gl">Лучшие бомбардиры за всё время</div>';
+  h+=sc.length?sc.slice(0,10).map(function(r,i){return '<div class="mrow"><b>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+' '+esc(r.name)+'</b><span>'+r.n+' ⚽</span></div>'}).join(''):'<div class="note">Пока нет голов.</div>';
+  h+='<div class="gl">Чемпионы суббот</div>';
+  var ch=all.filter(function(x){return x.games.length});
+  h+=ch.length?ch.map(function(x){var l=teamTable(x)[0];return '<div class="mrow"><b>🏆 '+fd(x.date,1)+'</b><span>'+esc(tname(l.i,x))+' · '+l.pts+' оч.</span></div>'}).join(''):'<div class="note">Пока нет сыгранных суббот.</div>';
+  return h;
+}
 function liveHtml(ses){
   lvLoad();
   var h='';
   if(!LV){
-    var s=lvSel(),min=sndCfg().min;
-    h+='<div class="card lvc"><h3>⏱ Живой матч</h3><div class="sub">Таймер со свистками, голосом и записью голов. После финиша счёт откроется для проверки.</div><div class="gl">Следующие играют</div>'+lvPairs(ses).slice(0,3).map(function(q){return '<button class="lvq'+(s.a===q.a&&s.b===q.b?' on':'')+'" data-act="lvpair" data-a="'+q.a+'" data-b="'+q.b+'"><i class="dot" style="--tc:'+tcol(q.a)+'"></i>'+esc(tname(q.a,ses))+' — '+esc(tname(q.b,ses))+'<i class="dot" style="--tc:'+tcol(q.b)+'"></i><small>сыграно '+q.n+'</small></button>'}).join('');
+    var s=lvSel();
+    h+='<div class="card lvc"><h3>⏱ Живой матч</h3><div class="sub">Таймер со свистками, голосом и записью голов. После финиша счёт откроется для проверки.</div><div class="gl">Следующие играют'+(s.why?' <small class="sub" style="display:inline">· '+esc(s.why)+'</small>':'')+'</div>'+
+      lvPairs(ses).slice(0,6).map(function(q){var same=function(x,y){return (x===q.a&&y===q.b)||(x===q.b&&y===q.a)},star=s.sug&&same(s.sug[0],s.sug[1]);return '<button class="lvq'+(same(s.a,s.b)?' on':'')+'" data-act="lvpair" data-a="'+q.a+'" data-b="'+q.b+'"><i class="dot" style="--tc:'+tcol(q.a)+'"></i>'+esc(tname(q.a,ses))+' — '+esc(tname(q.b,ses))+'<i class="dot" style="--tc:'+tcol(q.b)+'"></i><small>'+(star?'★ по правилам · ':'')+'сыграно '+q.n+'</small></button>'}).join('')+
+      '<div class="acts"><button class="btn sm" data-act="lvrand">🎲 Выбрать пару случайно</button></div>';
     if(ses.teams.length>3)['a','b'].forEach(function(x,k){var o=x==='a'?'b':'a';
       h+='<div class="gl">Команда '+(k+1)+'</div><div class="gtb">'+ses.teams.map(function(_,i){return '<button class="gt'+(s[x]===i?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="lvteam" data-s="'+x+'" data-i="'+i+'"'+(s[o]===i?' disabled':'')+'>'+TEAM[i].e+' '+esc(tname(i,ses))+ksm(i,ses)+'</button>'}).join('')+'</div>';
     });
-    h+='<div class="lvmin"><button class="btn sm" data-act="lvmin" data-d="-1">−</button><b>'+min+' мин</b><button class="btn sm" data-act="lvmin" data-d="1">+</button><span class="sub">время матча</span></div>'+
-      '<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>';
+    h+='<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>';
     return h;
   }
   var A_=LV.a,B_=LV.b;
-  h+='<div class="card lvc live"><div class="lvtop"><span class="chip live">'+(LV.fe?'ВРЕМЯ ВЫШЛО':LV.run?'● LIVE':'ПАУЗА')+'</span></div><div class="lvsc">'+
+  h+='<div class="card lvc live"><div class="lvtop"><span class="chip live">'+(LV.fe?(LV.win?'🏁 ПОБЕДА':'ВРЕМЯ ВЫШЛО'):LV.run?'● LIVE':'ПАУЗА')+'</span></div><div class="lvsc">'+
     [['a',A_,LV.sa],['b',B_,LV.sb]].map(function(r){return '<div class="lvt" style="--tc:'+tcol(r[1])+'"><small>'+esc(tname(r[1],ses))+(klab(r[1],ses)?' · '+esc(klab(r[1],ses)):'')+'</small><b>'+r[2]+'</b><button class="btn sm" data-act="lvgoal" data-s="'+r[0]+'" data-k="g">⚽ Гол</button></div>'}).join('<span class="gcol">:</span>')+'</div>'+
-    '<div class="lvclk" id="lvt">'+lvFmt(lvLeft())+'</div>'+
+    '<div class="lvclk" id="lvt">'+lvFmt(lvLeft())+'</div>'+(LV.win?'<div class="lvwin">'+esc(tname(LV[LV.win],ses))+' набрала '+LV['s'+LV.win]+' — матч закончен. Нажмите FINISH.</div>':'')+
     '<div class="acts"><button class="btn" data-act="lvpp"'+(LV.fe?' disabled':'')+'>'+(LV.run?'⏸ Пауза':'▶ Продолжить')+'</button><button class="btn danger" data-act="lvfin">FINISH 🏁</button></div>'+
     (LV.log.length?'<div class="acts"><button class="btn sm" data-act="lvundo">↩︎ Отменить последний гол</button></div>':'')+
     '<div class="lvsb"><button class="btn sm" data-act="snd" data-k="s01">Dop Tер</button><button class="btn sm" data-act="snd" data-k="s02">Свисток №1</button><button class="btn sm" data-act="snd" data-k="s03">Свисток №2</button></div></div>';
@@ -1843,11 +1924,10 @@ var A={
   gsel:function(el){var c=sndCfg(),id=el.dataset.k,g=goalSet().slice(),x=g.indexOf(id);if(x>=0)g.splice(x,1);else g.push(id);c.gs2=g;sndSave();el.classList.toggle('on',x<0)},
   sndtest:function(){actx();var ses=SES(S.cur.sid),nm=S.cur.present.length&&P(S.cur.present[0])?P(S.cur.present[0]).name:'Алихан';goalSnd(nm)},
   lvteam:function(el){var s=lvSel(),x=el.dataset.s,i=+el.dataset.i,o=x==='a'?'b':'a';if(s[o]===i)return;s[x]=i;render()},
-  lvmin:function(el){var c=sndCfg();c.min=Math.max(1,Math.min(30,c.min+(+el.dataset.d)));sndSave();render()},
   lvgo:function(){
     var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
-    var s=lvSel(),m=sndCfg().min;actx();say('');
-    LV={sid:ses.id,a:s.a,b:s.b,sa:0,sb:0,g:{},x:{},log:[],min:m,left:m*60000,run:true,end:Date.now()+m*60000,f1:m<=1?1:0,f10:0,fe:0};
+    var s=lvSel(),m=sndCfg().mn;actx();say('');
+    LV={sid:ses.id,a:s.a,b:s.b,sa:0,sb:0,g:{},x:{},win:null,log:[],min:m,left:m*60000,run:true,end:Date.now()+m*60000,f1:m<=1?1:0,f10:0,fe:0};
     if(sndOn('start')){playSnd('s02')}sbPre();lvSave();lvStart();render();
   },
   lvpp:function(){
@@ -1855,17 +1935,32 @@ var A={
     if(LV.run){LV.left=lvLeft();LV.run=false;clearInterval(LVT)}else{LV.end=Date.now()+LV.left;LV.run=true;lvStart()}
     lvSave();render();
   },
-  lvpair:function(el){LVS={a:+el.dataset.a,b:+el.dataset.b};render()},
+  rules:function(){sheet(rulesHtml())},
+  rrule:function(el){sndCfg().rule=el.dataset.r;sndSave();LVS=null;var sp=$('#sheet .sp');if(sp)sp.innerHTML=rulesHtml();render()},
+  rmn:function(el){var c=sndCfg();c.mn=Math.max(1,Math.min(30,c.mn+(+el.dataset.d)));sndSave();var sp=$('#sheet .sp');if(sp)sp.innerHTML=rulesHtml();render()},
+  rgl:function(el){sndCfg().gl=+el.dataset.v;sndSave();var sp=$('#sheet .sp');if(sp)sp.innerHTML=rulesHtml();render()},
+  mbest:function(){sheet(bestSheet(statSes()))},
+  mchamp:function(){sheet(champSheet(statSes()))},
+  mhist:function(){sheet(histSheet(statSes()))},
+  mhshare:function(){var t=histText(statSes());copyText(t).then(function(){toast('Скопировано')})},
+  minfo:function(){sheet(infoSheet())},
+  mall:function(){sheet(allSheet())},
+  lvpair:function(el){var o=lvSel();LVS={a:+el.dataset.a,b:+el.dataset.b,sug:o.sug,why:o.why};render()},
+  lvrand:function(){var ses=SES(S.cur.sid),k=ses.teams.length,a=Math.floor(Math.random()*k),b;do{b=Math.floor(Math.random()*k)}while(b===a);LVS={a:Math.min(a,b),b:Math.max(a,b),sug:null,why:'выбрано случайно'};render()},
   lvgoal:function(el){if(!LV)return;sheet(lvSheetHtml(el.dataset.s))},
   lvscore:function(el){
     if(!LV)return;var s=el.dataset.s,id=el.dataset.id,ses=SES(LV.sid);
     LV['s'+s]++;if(id)LV.g[id]=(LV.g[id]||0)+1;LV.log.push({s:s,id:id,k:'g'});
-    closeSheet();lvSave();render();goalSnd(id?nameOf(id,ses):'');
+    var gl=sndCfg().gl,win=gl>0&&LV['s'+s]>=gl&&!LV.fe;
+    if(win){LV.left=lvLeft();LV.run=false;LV.fe=1;LV.win=s;clearInterval(LVT)}
+    closeSheet();lvSave();render();
+    goalSnd(id?nameOf(id,ses):'',win?function(){if(sndOn('end'))playSnd('s03')}:null);
   },
   lvundo:function(){
     if(!LV||!LV.log.length)return;var e=LV.log.pop(),k=e.k||'g';
     if(k==='g'){LV['s'+e.s]=Math.max(0,LV['s'+e.s]-1);if(e.id){LV.g[e.id]=(LV.g[e.id]||1)-1;if(LV.g[e.id]<=0)delete LV.g[e.id]}}
     else if(e.id&&LV.x&&LV.x[e.id]){LV.x[e.id][k]=(LV.x[e.id][k]||1)-1;if(LV.x[e.id][k]<=0)delete LV.x[e.id][k];if(!Object.keys(LV.x[e.id]).length)delete LV.x[e.id]}
+    if(LV.fe&&LV.win!=null&&LV['s'+LV.win]<(sndCfg().gl||99)){LV.fe=0;LV.win=null}
     lvSave();render();
   },
   lvfin:function(){
