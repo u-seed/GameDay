@@ -431,6 +431,7 @@ details.how li{margin:5px 0}
 .lvc.live .btn{color:var(--ink)}.lvc.live .btn.danger{color:#b3261e}.lvc.live .lvt small,.lvc.live .lvt b{color:#fff}.lvtop{text-align:center}.lvsc{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}.lvt{flex:1;text-align:center;border-radius:16px;padding:10px 6px;background:color-mix(in srgb,var(--tc) 28%,transparent);border:2px solid var(--tc)}.lvt small{display:block;font-weight:800;font-size:12px}.lvt b{display:block;font-size:46px;line-height:1.1}.lvc.live .gcol{color:#9bb8aa}
 .lvclk{text-align:center;font-size:54px;font-weight:800;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .lvmin{display:flex;align-items:center;gap:10px;margin:14px 0}.lvmin b{min-width:70px;text-align:center}.lvsb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.gvl{display:flex;flex-wrap:wrap;gap:6px}.gvw{display:inline-flex;gap:3px;align-items:center}
 </style>
 </head>
 <body>
@@ -1321,9 +1322,49 @@ function say(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+var GVN=['Стадион ревёт','Аплодисменты','Барабаны трибун','Фанфары','Вувузелы','Оле-оле'];
+function noiseBuf(c,sec){var n=Math.floor(c.sampleRate*sec),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function nz(c,t,dur,freq,q,vol,type){
+  var s=c.createBufferSource();s.buffer=noiseBuf(c,dur+.05);var f=c.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;
+  var g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.01,dur/3));g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);
+}
+function crowd(c,t,dur,vol){
+  var s=c.createBufferSource();s.buffer=noiseBuf(c,dur);var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1000;f.Q.value=.5;
+  var l=c.createOscillator(),lg=c.createGain();l.frequency.value=6;lg.gain.value=250;l.connect(lg);lg.connect(f.frequency);
+  var g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.5);g.gain.setValueAtTime(vol,t+dur-1);g.gain.linearRampToValueAtTime(0,t+dur);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);l.start(t);l.stop(t+dur);
+}
+function tone(c,t,fr,dur,vol,type,filt){
+  var o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type=type||'sawtooth';o.frequency.value=fr;f.type='lowpass';f.frequency.value=filt||1600;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+function kick(c,t,vol){
+  var o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.32);
+}
+function vowel(c,t,fr,dur,vol,f1,f2){
+  var o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(fr,t);var g=c.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+dur-.06);g.gain.linearRampToValueAtTime(0,t+dur);
+  [[f1,1],[f2,.6]].forEach(function(p){var b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=p[0];b.Q.value=5;var h=c.createGain();h.gain.value=p[1];o.connect(b);b.connect(h);h.connect(g)});
+  g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+function playGoal(v){
+  var c=actx();if(!c)return;var t=c.currentTime+.02,i;
+  if(v===1){crowd(c,t,3.4,.8);[233,311,370].forEach(function(f){tone(c,t,f,.9,.12,'sawtooth',1400)})}
+  else if(v===2){for(i=0;i<130;i++){var at=t+Math.random()*3.4,w=Math.sin(Math.PI*(at-t)/3.4);nz(c,at,.07,1800+Math.random()*2500,1.2,.5*Math.max(.15,w))}crowd(c,t,3.4,.18)}
+  else if(v===3){for(i=0;i<4;i++){var b=t+i*.9;kick(c,b,.9);kick(c,b+.3,.9);nz(c,b+.6,.12,2200,1,.7)}crowd(c,t+.3,3.3,.5)}
+  else if(v===4){var m=[[262,.0],[330,.28],[392,.56],[523,.84]];m.forEach(function(n){tone(c,t+n[1],n[0],.28,.16,'sawtooth',2200)});[523,659,784].forEach(function(f){tone(c,t+1.15,f,1.3,.13,'sawtooth',2200)});crowd(c,t+1,2.6,.7)}
+  else if(v===5){var o=c.createOscillator(),lf=c.createOscillator(),lg=c.createGain(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=233;lf.frequency.value=5;lg.gain.value=4;lf.connect(lg);lg.connect(o.frequency);f.type='lowpass';f.frequency.value=900;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.1);g.gain.setValueAtTime(.22,t+2.6);g.gain.linearRampToValueAtTime(0,t+3);o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);lf.start(t);o.stop(t+3.1);lf.stop(t+3.1);
+    [0,.55,1.1].forEach(function(d){tone(c,t+d,196,.5,.08,'sawtooth',800)});crowd(c,t,3.2,.55)}
+  else{var seq=[[392,0],[392,.4],[330,.8],[392,1.2],[392,1.6],[330,2.0]];seq.forEach(function(n,k){vowel(c,t+n[1],n[0],.34,.35,k%3===2?400:700,k%3===2?2000:1100);kick(c,t+n[1],.5)});crowd(c,t,2.6,.35)}
+}
 function goalSnd(name){
-  if(sndOn('fx')){cheer();horn()}
-  if(sndOn('say'))setTimeout(function(){say(name?'Гол от '+name:'Гол!')},sndOn('fx')?900:0);
+  var cf=sndCfg(),v=cf.gv||1+Math.floor(Math.random()*6);
+  if(sndOn('fx'))playGoal(v);
+  if(sndOn('say'))setTimeout(function(){say(name?'Гол от '+name:'Гол!')},sndOn('fx')?700:0);
 }
 /* таймер матча */
 function lvLoad(){
@@ -1359,6 +1400,7 @@ function soundCard(){
     swHtml('s10','Осталось 10 секунд','Голос «Играем до аута»')+
     swHtml('say','Озвучка гола','Голос называет автора гола: «Гол от Алихан»')+
     swHtml('fx','Звуки трибун','Рёв трибун и сирена после гола')+
+    '<div class="gl" style="margin-top:12px">Звук гола</div><div class="gvl"><button class="gt'+(!c.gv?' on':'')+'" style="--tc:var(--em2)" data-act="gvset" data-v="0">🎲 Случайный</button>'+GVN.map(function(n,k){return '<span class="gvw"><button class="gt'+(c.gv===k+1?' on':'')+'" style="--tc:var(--em2)" data-act="gvset" data-v="'+(k+1)+'">'+n+'</button><button class="gm1" data-act="gvplay" data-v="'+(k+1)+'" aria-label="Послушать">▶</button></span>'}).join('')+'</div>'+
     '<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="sndtest">▶ Проверить озвучку</button><button class="btn sm" data-act="snd" data-k="w1">Свисток №1</button><button class="btn sm" data-act="snd" data-k="w2">Свисток №2</button><button class="btn sm" data-act="snd" data-k="ch">Трибуны</button></div>'+
     '<div class="hintline">Чтобы звучало из колонки (в том числе Алисы): подключите телефон к ней по Bluetooth как к обычной колонке. Звук включайте после первого нажатия на экран, а громкость поставьте погромче.</div></div></details>';
 }
@@ -1778,6 +1820,8 @@ var A={
   stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
   sndt:function(el){var c=sndCfg(),k=el.dataset.k;c[k]=c[k]?0:1;sndSave();var f=function(){return $$('details.dcard').filter(function(e){return /Звук и озвучка/.test(e.textContent)})[0]};var o=f()&&f().open;render();if(o&&f())f().open=true},
+  gvset:function(el){var c=sndCfg();c.gv=+el.dataset.v;sndSave();var f=function(){return $$('details.dcard').filter(function(e){return /Звук и озвучка/.test(e.textContent)})[0]};var o=f()&&f().open;render();if(o&&f())f().open=true;if(c.gv)playGoal(c.gv)},
+  gvplay:function(el){actx();playGoal(+el.dataset.v)},
   snd:function(el){var k=el.dataset.k;if(k==='w1')whistle1();else if(k==='w2')whistle2();else{cheer();horn()}},
   sndtest:function(){actx();var ses=SES(S.cur.sid),nm=S.cur.present.length&&P(S.cur.present[0])?P(S.cur.present[0]).name:'Алихан';goalSnd(nm)},
   lvteam:function(el){var s=lvSel(),x=el.dataset.s,i=+el.dataset.i,o=x==='a'?'b':'a';if(s[o]===i)return;s[x]=i;render()},
