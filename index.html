@@ -425,6 +425,12 @@ details.how li{margin:5px 0}
 @keyframes twk{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none!important}*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.hn b{font-size:36px}.tiles{gap:6px}.tile b{font-size:21px}}
+.swr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.swr>div{flex:1}.swr b{display:block;font-size:14px}.swr small{color:var(--mut);font-size:12px}
+.sw{width:50px;height:30px;border-radius:999px;border:0;background:var(--seg);position:relative;flex:none;transition:.2s}.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}.sw.on{background:var(--em2)}.sw.on i{left:23px}
+.lvc.live{background:linear-gradient(160deg,#133a29,#0b2418);color:#fff;border-color:#1f5a40}.lvc.live .sub{color:#cfe3d8}
+.lvc.live .btn{color:var(--ink)}.lvc.live .btn.danger{color:#b3261e}.lvc.live .lvt small,.lvc.live .lvt b{color:#fff}.lvtop{text-align:center}.lvsc{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0}.lvt{flex:1;text-align:center;border-radius:16px;padding:10px 6px;background:color-mix(in srgb,var(--tc) 28%,transparent);border:2px solid var(--tc)}.lvt small{display:block;font-weight:800;font-size:12px}.lvt b{display:block;font-size:46px;line-height:1.1}.lvc.live .gcol{color:#9bb8aa}
+.lvclk{text-align:center;font-size:54px;font-weight:800;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.lvmin{display:flex;align-items:center;gap:10px;margin:14px 0}.lvmin b{min-width:70px;text-align:center}.lvsb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -1241,6 +1247,8 @@ function vStats(){
   if(all.length)h+='<div class="seg" style="margin-bottom:12px">'+(S.cur.sid?'':'<button class="'+(pend?'on':'')+'" data-act="stses" data-id="">'+fd(S.cur.date,1)+' · ближайшая</button>')+all.slice(-6).reverse().map(function(x){return '<button class="'+(x.id===ses.id?'on':'')+'" data-act="stses" data-id="'+x.id+'">'+fd(x.date,1)+'</button>'}).join('')+'<button data-act="calopen" data-m="arch">📅 Все даты</button></div>';
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
+  if(S.cur.sid&&ses.id===S.cur.sid)h+=liveHtml(ses);
+  h+=soundCard();
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
   h+='<div class="card lgc"><h3>Турнирная таблица</h3>'+leagueHtml(ses)+(gs.length?'<div class="acts" style="margin-top:10px"><button class="btn sm wa" data-act="twa">WhatsApp</button><button class="btn sm" data-act="tcopy">Скопировать</button></div>':'')+'</div>';
@@ -1265,6 +1273,115 @@ function vStats(){
       teamsHtml(x.teams,false,x,leadOf(x.teams,null,x))+(x.games.length?tableHtml(x)+'<div style="margin-top:6px">'+x.games.map(function(g){return gameRow(g,x,false)}).join('')+'</div>':'')+
       (isAdmin()?'<div style="text-align:right;margin:6px 0 8px"><button class="btn danger sm" data-act="delses" data-id="'+x.id+'">Удалить субботу</button></div>':'')+'</details>';
   }).join('')+'</div>';
+  return h;
+}
+/* --- звук, озвучка и живой матч --- */
+var SND={ctx:null,cfg:null},LV=null,LVT=null,LVS=null;
+function sndCfg(){
+  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,fx:1,min:7};
+    try{var j=JSON.parse(localStorage.getItem('gd.snd'));if(j)Object.keys(j).forEach(function(k){d[k]=j[k]})}catch(e){}
+    SND.cfg=d}
+  return SND.cfg;
+}
+function sndSave(){try{localStorage.setItem('gd.snd',JSON.stringify(SND.cfg))}catch(e){}}
+function sndOn(k){var c=sndCfg();return !!(c.all&&c[k])}
+function actx(){
+  if(!SND.ctx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{SND.ctx=new C()}catch(e){return null}}
+  if(SND.ctx.state==='suspended'){try{SND.ctx.resume()}catch(e){}}
+  return SND.ctx;
+}
+function whistle(len,delay){
+  var c=actx();if(!c)return;var t=c.currentTime+(delay||0);
+  var o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();
+  o.type='sine';o.frequency.value=2850;l.frequency.value=32;lg.gain.value=90;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.03);g.gain.setValueAtTime(.55,t+len-.05);g.gain.linearRampToValueAtTime(0,t+len);
+  o.connect(g);g.connect(c.destination);o.start(t);l.start(t);o.stop(t+len+.03);l.stop(t+len+.03);
+}
+function whistle1(){whistle(1.1)}
+function whistle2(){whistle(.28,0);whistle(.28,.4);whistle(.7,.8)}
+function cheer(){
+  var c=actx();if(!c)return;var n=Math.floor(c.sampleRate*3.2),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;
+  for(i=0;i<n;i++)d[i]=Math.random()*2-1;
+  var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=.6;
+  var g=c.createGain(),t=c.currentTime;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.5);g.gain.linearRampToValueAtTime(.5,t+1.8);g.gain.linearRampToValueAtTime(0,t+3.2);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);
+}
+function horn(){
+  var c=actx();if(!c)return;var t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1400;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.05);g.gain.setValueAtTime(.25,t+.7);g.gain.linearRampToValueAtTime(0,t+.95);
+  [233,311,370].forEach(function(fr){var o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+1)});
+  f.connect(g);g.connect(c.destination);
+}
+function say(text){
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+  try{
+    var u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=1;u.volume=1;
+    var v=(speechSynthesis.getVoices()||[]).filter(function(x){return /^ru/i.test(x.lang)})[0];if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function goalSnd(name){
+  if(sndOn('fx')){cheer();horn()}
+  if(sndOn('say'))setTimeout(function(){say(name?'Гол от '+name:'Гол!')},sndOn('fx')?900:0);
+}
+/* таймер матча */
+function lvLoad(){
+  if(LV)return;
+  try{var j=JSON.parse(localStorage.getItem('gd.live'));if(j&&j.sid&&SES(j.sid)&&j.sid===S.cur.sid){LV=j;if(LV.run)lvStart()}}catch(e){}
+}
+function lvSave(){try{if(LV)localStorage.setItem('gd.live',JSON.stringify(LV));else localStorage.removeItem('gd.live')}catch(e){}}
+function lvLeft(){return LV.run?Math.max(0,LV.end-Date.now()):LV.left}
+function lvFmt(ms){var s=Math.ceil(ms/1000);return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)}
+function lvStart(){clearInterval(LVT);LVT=setInterval(lvTick,250);try{if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}}
+function lvTick(){
+  if(!LV||!LV.run){clearInterval(LVT);return}
+  var l=lvLeft(),el=$('#lvt');if(el)el.textContent=lvFmt(l);
+  if(l<=60000&&!LV.f1){LV.f1=1;if(sndOn('m1'))say('Осталась одна минута')}
+  if(l<=10000&&!LV.f10){LV.f10=1;if(sndOn('s10'))say('Играем до аута')}
+  if(l<=0){LV.run=false;LV.left=0;LV.fe=1;clearInterval(LVT);if(sndOn('end'))whistle2();lvSave();render()}
+}
+function lvSel(){
+  if(LVS)return LVS;
+  var ses=SES(S.cur.sid),k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
+  ses.games.forEach(function(g){var key=Math.min(g.a,g.b)+'-'+Math.max(g.a,g.b);cnt[key]=(cnt[key]||0)+1});
+  for(i=0;i<k;i++)for(j=i+1;j<k;j++){var c=cnt[i+'-'+j]||0;if(c<bv){bv=c;best=[i,j]}}
+  LVS={a:best[0],b:best[1]};return LVS;
+}
+function swHtml(k,t,s){return '<div class="swr"><div><b>'+t+'</b><small>'+s+'</small></div><button class="sw'+(sndCfg()[k]?' on':'')+'" data-act="sndt" data-k="'+k+'" aria-label="'+t+'"><i></i></button></div>'}
+function soundCard(){
+  var c=sndCfg();
+  return '<details class="card dcard"><summary><h3 style="display:inline">🔊 Звук и озвучка</h3><small>'+(c.all?'включено':'выключено')+'</small></summary><div style="margin-top:8px">'+
+    swHtml('all','Все автоматические звуки','Включить или выключить все звуки и озвучку сразу')+
+    swHtml('start','Начало матча','Свисток при старте игры')+
+    swHtml('end','Конец матча','Свисток, когда время вышло')+
+    swHtml('m1','Осталась 1 минута','Голос «Осталась одна минута»')+
+    swHtml('s10','Осталось 10 секунд','Голос «Играем до аута»')+
+    swHtml('say','Озвучка гола','Голос называет автора гола: «Гол от Алихан»')+
+    swHtml('fx','Звуки трибун','Рёв трибун и сирена после гола')+
+    '<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="sndtest">▶ Проверить озвучку</button><button class="btn sm" data-act="snd" data-k="w1">Свисток №1</button><button class="btn sm" data-act="snd" data-k="w2">Свисток №2</button><button class="btn sm" data-act="snd" data-k="ch">Трибуны</button></div>'+
+    '<div class="hintline">Чтобы звучало из колонки (в том числе Алисы): подключите телефон к ней по Bluetooth как к обычной колонке. Звук включайте после первого нажатия на экран, а громкость поставьте погромче.</div></div></details>';
+}
+function liveHtml(ses){
+  lvLoad();
+  var h='';
+  if(!LV){
+    var s=lvSel(),min=sndCfg().min;
+    h+='<div class="card lvc"><h3>⏱ Живой матч</h3><div class="sub">Таймер со свистками, голосом и записью голов. После финиша счёт откроется для проверки.</div>';
+    ['a','b'].forEach(function(x,k){var o=x==='a'?'b':'a';
+      h+='<div class="gl">Команда '+(k+1)+'</div><div class="gtb">'+ses.teams.map(function(_,i){return '<button class="gt'+(s[x]===i?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="lvteam" data-s="'+x+'" data-i="'+i+'"'+(s[o]===i?' disabled':'')+'>'+TEAM[i].e+' '+esc(tname(i,ses))+ksm(i,ses)+'</button>'}).join('')+'</div>';
+    });
+    h+='<div class="lvmin"><button class="btn sm" data-act="lvmin" data-d="-1">−</button><b>'+min+' мин</b><button class="btn sm" data-act="lvmin" data-d="1">+</button><span class="sub">время матча</span></div>'+
+      '<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>';
+    return h;
+  }
+  var A_=LV.a,B_=LV.b;
+  h+='<div class="card lvc live"><div class="lvtop"><span class="chip live">'+(LV.fe?'ВРЕМЯ ВЫШЛО':LV.run?'● LIVE':'ПАУЗА')+'</span></div><div class="lvsc">'+
+    [['a',A_,LV.sa],['b',B_,LV.sb]].map(function(r){return '<div class="lvt" style="--tc:'+tcol(r[1])+'"><small>'+esc(tname(r[1],ses))+(klab(r[1],ses)?' · '+esc(klab(r[1],ses)):'')+'</small><b>'+r[2]+'</b><button class="btn sm" data-act="lvgoal" data-s="'+r[0]+'">⚽ Гол</button></div>'}).join('<span class="gcol">:</span>')+'</div>'+
+    '<div class="lvclk" id="lvt">'+lvFmt(lvLeft())+'</div>'+
+    '<div class="acts"><button class="btn" data-act="lvpp"'+(LV.fe?' disabled':'')+'>'+(LV.run?'⏸ Пауза':'▶ Продолжить')+'</button><button class="btn danger" data-act="lvfin">FINISH 🏁</button></div>'+
+    (LV.log.length?'<div class="acts"><button class="btn sm" data-act="lvundo">↩︎ Отменить последний гол</button></div>':'')+
+    '<div class="lvsb"><button class="btn sm" data-act="snd" data-k="w1">Свисток №1</button><button class="btn sm" data-act="snd" data-k="w2">Свисток №2</button><button class="btn sm" data-act="snd" data-k="ch">Трибуны</button></div></div>';
   return h;
 }
 /* --- запись счёта --- */
@@ -1660,6 +1777,42 @@ var A={
   chd:function(el){CH.d=el.dataset.d===S.cur.date?'':el.dataset.d;CH.list=[];CH.loaded=false;render()},
   stses:function(el){stSid=el.dataset.id||null;render()},
   topr:function(el){topRange=el.dataset.r;render()},
+  sndt:function(el){var c=sndCfg(),k=el.dataset.k;c[k]=c[k]?0:1;sndSave();var f=function(){return $$('details.dcard').filter(function(e){return /Звук и озвучка/.test(e.textContent)})[0]};var o=f()&&f().open;render();if(o&&f())f().open=true},
+  snd:function(el){var k=el.dataset.k;if(k==='w1')whistle1();else if(k==='w2')whistle2();else{cheer();horn()}},
+  sndtest:function(){actx();var ses=SES(S.cur.sid),nm=S.cur.present.length&&P(S.cur.present[0])?P(S.cur.present[0]).name:'Алихан';goalSnd(nm)},
+  lvteam:function(el){var s=lvSel(),x=el.dataset.s,i=+el.dataset.i,o=x==='a'?'b':'a';if(s[o]===i)return;s[x]=i;render()},
+  lvmin:function(el){var c=sndCfg();c.min=Math.max(1,Math.min(30,c.min+(+el.dataset.d)));sndSave();render()},
+  lvgo:function(){
+    var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
+    var s=lvSel(),m=sndCfg().min;actx();say('');
+    LV={sid:ses.id,a:s.a,b:s.b,sa:0,sb:0,g:{},log:[],min:m,left:m*60000,run:true,end:Date.now()+m*60000,f1:m<=1?1:0,f10:0,fe:0};
+    if(sndOn('start'))whistle1();lvSave();lvStart();render();
+  },
+  lvpp:function(){
+    if(!LV||LV.fe)return;
+    if(LV.run){LV.left=lvLeft();LV.run=false;clearInterval(LVT)}else{LV.end=Date.now()+LV.left;LV.run=true;lvStart()}
+    lvSave();render();
+  },
+  lvgoal:function(el){
+    if(!LV)return;var s=el.dataset.s,ses=SES(LV.sid),i=LV[s];
+    sheet('<h3>⚽ Гол — '+esc(tname(i,ses))+'</h3><div class="gpl">'+ses.teams[i].map(function(id){return '<button class="gp" style="--tc:'+tcol(i)+'" data-act="lvscore" data-s="'+s+'" data-id="'+id+'">'+esc(nameOf(id,ses))+'</button>'}).join('')+'</div><div class="acts" style="margin-top:12px"><button class="btn" data-act="lvscore" data-s="'+s+'" data-id="">Без автора</button><button class="btn" data-act="closesheet">Отмена</button></div>');
+  },
+  lvscore:function(el){
+    if(!LV)return;var s=el.dataset.s,id=el.dataset.id,ses=SES(LV.sid);
+    LV['s'+s]++;if(id)LV.g[id]=(LV.g[id]||0)+1;LV.log.push({s:s,id:id});
+    closeSheet();lvSave();render();goalSnd(id?nameOf(id,ses):'');
+  },
+  lvundo:function(){
+    if(!LV||!LV.log.length)return;var e=LV.log.pop();LV['s'+e.s]=Math.max(0,LV['s'+e.s]-1);
+    if(e.id){LV.g[e.id]=(LV.g[e.id]||1)-1;if(LV.g[e.id]<=0)delete LV.g[e.id]}
+    lvSave();render();
+  },
+  lvfin:function(){
+    if(!LV)return;if(!confirm('Вы точно хотите завершить этот матч?'))return;
+    var l=LV;if(sndOn('end')&&!l.fe)whistle2();
+    GS={id:null,sid:l.sid,a:l.a,b:l.b,sa:l.sa,sb:l.sb,g:Object.assign({},l.g)};
+    LV=null;clearInterval(LVT);lvSave();LVS=null;render();gsOpen();
+  },
   gnew:function(){
     var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
     stSid=ses.id;var k=ses.teams.length,cnt={},best=[0,1],bv=1e9,i,j;
@@ -1679,6 +1832,7 @@ var A={
   gscore:function(el){
     var id=el.dataset.id,d=+el.dataset.d,n=Math.max(0,Math.min(20,(GS.g[id]||0)+d));
     if(n)GS.g[id]=n;else delete GS.g[id];
+    if(d>0){try{goalSnd(nameOf(id,SES(GS.sid)))}catch(e){}}
     if(d>0){['a','b'].forEach(function(s){if(SES(GS.sid).teams[GS[s]].indexOf(id)>=0&&gsSum(s)>GS['s'+s])GS['s'+s]=gsSum(s)})}
     gsRender();
   },
