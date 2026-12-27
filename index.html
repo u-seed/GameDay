@@ -1322,7 +1322,15 @@ function say(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-var GVN=['Стадион ревёт','Аплодисменты','Барабаны трибун','Фанфары','Вувузелы','Оле-оле'];
+var GVF=['Зелёный 1','Синий Сиуу','Зелёный Гол 1','Синий Гол','Зелёный Гол 2'],GVN=GVF.concat(['Стадион (синтез)','Аплодисменты (синтез)','Барабаны (синтез)','Фанфары (синтез)','Вувузелы (синтез)','Оле-оле (синтез)']);
+function gvLoad(v,cb){
+  var c=actx();if(!c){cb(null);return}SND.buf=SND.buf||{};
+  if(SND.buf[v]){cb(SND.buf[v]);return}
+  fetch('sounds/goal'+v+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(ab){return new Promise(function(ok,no){c.decodeAudioData(ab,ok,no)})}).then(function(b){SND.buf[v]=b;cb(b)},function(){cb(null)});
+}
+function playFile(v){
+  gvLoad(v,function(b){var c=actx();if(!c)return;if(!b){playGoal(6+(v%6));return}var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start()});
+}
 function noiseBuf(c,sec){var n=Math.floor(c.sampleRate*sec),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;for(i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
 function nz(c,t,dur,freq,q,vol,type){
   var s=c.createBufferSource();s.buffer=noiseBuf(c,dur+.05);var f=c.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;
@@ -1351,6 +1359,7 @@ function vowel(c,t,fr,dur,vol,f1,f2){
   g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
 }
 function playGoal(v){
+  if(v<=5){playFile(v);return}v-=5;
   var c=actx();if(!c)return;var t=c.currentTime+.02,i;
   if(v===1){crowd(c,t,3.4,.8);[233,311,370].forEach(function(f){tone(c,t,f,.9,.12,'sawtooth',1400)})}
   else if(v===2){for(i=0;i<130;i++){var at=t+Math.random()*3.4,w=Math.sin(Math.PI*(at-t)/3.4);nz(c,at,.07,1800+Math.random()*2500,1.2,.5*Math.max(.15,w))}crowd(c,t,3.4,.18)}
@@ -1362,7 +1371,7 @@ function playGoal(v){
   else{var seq=[[392,0],[392,.4],[330,.8],[392,1.2],[392,1.6],[330,2.0]];seq.forEach(function(n,k){vowel(c,t+n[1],n[0],.34,.35,k%3===2?400:700,k%3===2?2000:1100);kick(c,t+n[1],.5)});crowd(c,t,2.6,.35)}
 }
 function goalSnd(name){
-  var cf=sndCfg(),v=cf.gv||1+Math.floor(Math.random()*6);
+  var cf=sndCfg(),v=cf.gv||1+Math.floor(Math.random()*5);
   if(sndOn('fx'))playGoal(v);
   if(sndOn('say'))setTimeout(function(){say(name?'Гол от '+name:'Гол!')},sndOn('fx')?700:0);
 }
