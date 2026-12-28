@@ -1336,7 +1336,7 @@ function goalPhrase(name){
   if(!name)return 'Гооол!';
   return 'Гол от '+genit(name);
 }
-var SB=[['c02','Dop Tep'],['c03','Свисток №1'],['c04','Свисток №2'],['c05','Penalti a favor del Real Madrid'],['c06','Лига Чемпионов'],['c07','Freed From Desire'],['c08','Dai Dai World Cup'],['c09','Стадион Гооооол'],['c10','UO UO UO'],['c11','Аплодирует Стадион'],['c12','Аплодируют девушки'],['c13','Suiii'],['c14','Suiiiii Full'],['c15','Голь Голь Голь'],['c16','Уиии шебер гол (обрезано)'],['c17','Уиии қандай шебер гол'],['c18','Білгенін істеп жатыр'],['c19','Европа қарашы'],['c20','Сатпаев Гооооол'],['c21','Темирлан Анарбеков'],['c22','Не деген сейв'],['c23','Какой сейв'],['c24','Тони Кроос пас'],['c25','Қандай ғаламат пас'],['c26','Модричтың пасы'],['c27','Тоңдырып тастаған'],['c28','Шәріп комментатор']];
+var SB=[['c02','Dop Tep'],['c15','Голь Голь Голь'],['c14','Suiiiii Full'],['c19','Европа қарашы'],['c20','Сатпаев Гооооол'],['c05','Penalti a favor del Real Madrid'],['c06','Лига Чемпионов'],['c07','Freed From Desire'],['c08','Dai Dai World Cup'],['c09','Стадион Гооооол'],['c10','UO UO UO'],['c11','Аплодирует Стадион'],['c12','Аплодируют девушки'],['c13','Suiii'],['c04','Свисток №2'],['c03','Свисток №1'],['c16','Уиии шебер гол (обрезано)'],['c17','Уиии қандай шебер гол'],['c18','Білгенін істеп жатыр'],['c21','Темирлан Анарбеков'],['c22','Не деген сейв'],['c23','Какой сейв'],['c24','Тони Кроос пас'],['c25','Қандай ғаламат пас'],['c26','Модричтың пасы'],['c27','Тоңдырып тастаған'],['c28','Шәріп комментатор']];
 var GDEF=['c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21'],WST='c03',WEN='c04';
 function sbName(id){var r=SB.filter(function(x){return x[0]===id})[0];return r?r[1]:id}
 function sbLoad(id,cb){
@@ -1428,7 +1428,7 @@ var KEEP={};
 document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.keep)KEEP[t.dataset.keep]=t.open},true);
 function boardCard(){
   var gs=goalSet();
-  return '<div class="sbw"><div class="sbh">🔊 Звуки: ▶ послушать, ⚽ — играет при голе. Листайте вбок ⟷</div><div class="sbg">'+SB.map(function(r){var on=gs.indexOf(r[0])>=0;return '<span class="sbc"><button class="sbp" data-act="snd" data-k="'+r[0]+'">▶ '+esc(r[1])+'</button><button class="sbt'+(on?' on':'')+'" data-act="gsel" data-k="'+r[0]+'" aria-label="Использовать при голе">⚽</button></span>'}).join('')+'</div></div>';
+  return '<div class="sbw"><div class="sbh">🔊 Звуки: ▶ послушать'+(isAdmin()?', ⚽ — играет при голе':'')+'. Листайте вбок ⟷</div><div class="sbg">'+SB.map(function(r){var on=gs.indexOf(r[0])>=0;return '<span class="sbc"><button class="sbp" data-act="snd" data-k="'+r[0]+'">▶ '+esc(r[1])+'</button>'+(isAdmin()?'<button class="sbt'+(on?' on':'')+'" data-act="gsel" data-k="'+r[0]+'" aria-label="Использовать при голе">⚽</button>':'')+'</span>'}).join('')+'</div></div>';
 }
 function actStats(ss){
   var m={};
@@ -2290,7 +2290,7 @@ A.rskip=function(el){
 };
 
 var OW={};'lvimp lvimpok lvl lvstep unlock2 fbpull fbapply export exportcopy cloudpush codechg codechgok helperset helperok lvtoggle rwa rcopy'.split(' ').forEach(function(k){OW[k]=1});
-var AA={};'lcapsave wlopen wlnext wlok ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
+var AA={};'gsel lcapsave wlopen wlnext wlok ledit lmove lrem lockadd randkhans splitk vreset unfix draftstart draftreset draftundo draftlock date tog all none split vi pick lock newgame addgame delgame delses bulk bulknext bulktog bulkok pedit lvl lvstep flag psave pdel delrule k per export exportcopy demo wipe fbpull fbapply fbsu suok suno rwa rcopy cloudpush codechg codechgok lvtoggle adminout unlock2'.split(' ').forEach(function(k){AA[k]=1});
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var f=A[el.dataset.act];if(!f)return;
