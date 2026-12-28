@@ -432,7 +432,7 @@ details.how li{margin:5px 0}
 .lvclk{text-align:center;font-size:54px;font-weight:800;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .lvmin{display:flex;align-items:center;gap:10px;margin:14px 0}.lvmin b{min-width:70px;text-align:center}.lvsb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .gvl{display:flex;flex-wrap:wrap;gap:6px}.gvw{display:inline-flex;gap:3px;align-items:center}
-.sbh{font-size:11px;color:var(--mut);margin-top:6px}.sbg{display:flex;flex-direction:row;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sbc{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}.sbp{border:0;background:transparent;color:var(--ink);padding:7px 8px 7px 12px;font-weight:600;font-family:inherit;font-size:12px;white-space:nowrap}.sbp:active{background:var(--seg)}.sbt{border:0;border-left:1px solid var(--line);background:transparent;padding:0 10px;opacity:.35;font-size:14px}.sbt.on{opacity:1;background:var(--gold2)}
+.sbw{margin:10px 0}.sbh{font-size:11px;color:var(--mut);margin-top:6px}.sbg{display:flex;flex-direction:row;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sbc{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}.sbp{border:0;background:transparent;color:var(--ink);padding:7px 8px 7px 12px;font-weight:600;font-family:inherit;font-size:12px;white-space:nowrap}.sbp:active{background:var(--seg)}.sbt{border:0;border-left:1px solid var(--line);background:transparent;padding:0 10px;opacity:.35;font-size:14px}.sbt.on{opacity:1;background:var(--gold2)}
 .lvq{display:flex;align-items:center;gap:7px;width:100%;margin:5px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:800;font-family:inherit;text-align:left}.lvq.on{border-color:var(--em2);background:var(--goodbg)}.lvq small{margin-left:auto;color:var(--mut);font-weight:600}
 .mvp{margin:14px 0;border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#4a1a0c,#a63a1d 55%,#f0a444)}.mvh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.5px;color:#ffe08a}.mvh i{margin-left:auto;font-style:normal;font-weight:800;background:#e8562a;border-radius:999px;padding:3px 12px;color:#fff}.mvn{font-size:24px;font-weight:800;margin:8px 0}.mvc{display:flex;gap:8px;flex-wrap:wrap}.mvc span{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 11px;font-weight:700;font-size:13px}
 .gno{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
@@ -1287,7 +1287,7 @@ function vStats(){
       teamsHtml(x.teams,false,x,leadOf(x.teams,null,x))+(x.games.length?tableHtml(x)+'<div style="margin-top:6px">'+x.games.map(function(g){return gameRow(g,x,false)}).join('')+'</div>':'')+
       (isAdmin()?'<div style="text-align:right;margin:6px 0 8px"><button class="btn danger sm" data-act="delses" data-id="'+x.id+'">Удалить субботу</button></div>':'')+'</details>';
   }).join('')+'</div>';
-  h+=boardCard()+soundCard();
+  h+=soundCard();
   return h;
 }
 /* --- звук, озвучка и живой матч --- */
@@ -1332,8 +1332,8 @@ function goalPhrase(name){
   if(!name)return 'Гооол!';
   return 'Гол от '+genit(name);
 }
-var SB=[['c01','№1 · 0,4 с',2],['c02','№2 · 0,6 с',2],['c03','№3 · 1,1 с',2],['c04','№4 · 1,4 с',2],['c05','№5 · 2,6 с',2],['c06','№6 · 59,6 с',2],['c07','№7 · 44,4 с',2],['c08','№8 · 42,8 с',2],['c09','№9 · 9,6 с',2],['c10','№10 · 18,5 с',2],['c11','№11 · 9,4 с',2],['c12','№12 · 5,5 с',2],['c13','№13 · 2,2 с',1],['c14','№14 · 4,8 с',1],['c15','№15 · 4,3 с',1],['c16','№16 · 3,1 с',1],['c17','№17 · 1,3 с',1],['c18','№18 · 2 с',1],['c19','№19 · 3,2 с',1],['c20','№20 · 21,4 с',2],['c21','№21 · 46,6 с',2],['c22','№22 · 10,1 с',1],['c23','№23 · 23,3 с',2],['c24','№24 · 14 с',2],['c25','№25 · 6,7 с',2],['c26','№26 · 14,1 с',2],['c27','№27 · 14,8 с',2],['c28','№28 · 12,6 с',2],['c29','№29 · 10,2 с',2],['c30','№30 · 20,9 с',2],['f07','Гол-музыка А · 8 с',2],['f15','Гол-музыка Б · 11 с',2]];
-var GDEF=['c05','c09','c10','c11','c12','c14','c15','c16','f07','f15'],WST='c03',WEN='c04';
+var SB=[['c02','Dop Tep'],['c03','Свисток №1'],['c04','Свисток №2'],['c05','Penalti a favor del Real Madrid'],['c06','Лига Чемпионов'],['c07','Freed From Desire'],['c08','Dai Dai World Cup'],['c09','Стадион Гооооол'],['c10','UO UO UO'],['c11','Аплодирует Стадион'],['c12','Аплодируют девушки'],['c13','Suiii'],['c14','Suiiiii Full'],['c15','Голь Голь Голь'],['c16','Уиии шебер гол (обрезано)'],['c17','Уиии қандай шебер гол'],['c18','Білгенін істеп жатыр'],['c19','Европа қарашы'],['c20','Сатпаев Гооооол'],['c21','Темирлан Анарбеков'],['c22','Не деген сейв'],['c23','Какой сейв'],['c24','Тони Кроос пас'],['c25','Қандай ғаламат пас'],['c26','Модричтың пасы'],['c27','Тоңдырып тастаған'],['c28','Шәріп комментатор']];
+var GDEF=['c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21'],WST='c03',WEN='c04';
 function sbName(id){var r=SB.filter(function(x){return x[0]===id})[0];return r?r[1]:id}
 function sbLoad(id,cb){
   var c=actx();if(!c){cb(null);return}SND.buf=SND.buf||{};
@@ -1421,7 +1421,7 @@ var KEEP={};
 document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.keep)KEEP[t.dataset.keep]=t.open},true);
 function boardCard(){
   var gs=goalSet();
-  return '<details class="card dcard" data-keep="sb"'+(KEEP.sb?' open':'')+'><summary><h3 style="display:inline">🔊 Звуки — послушать и выбрать</h3><small>'+SB.length+'</small></summary><div class="sub" style="margin-top:8px">▶ — послушать. ⚽ рядом — звук играет при голе (случайный из отмеченных, не дольше 9 с).</div><div class="sbh">Первая строка — на казахском, вторая — на русском и других. Листайте вбок ⟷</div>'+[1,2].map(function(rw){return '<div class="sbg">'+SB.filter(function(r){return r[2]===rw}).map(function(r){var on=gs.indexOf(r[0])>=0;return '<span class="sbc"><button class="sbp" data-act="snd" data-k="'+r[0]+'">▶ '+esc(r[1])+'</button><button class="sbt'+(on?' on':'')+'" data-act="gsel" data-k="'+r[0]+'" aria-label="Использовать при голе">⚽</button></span>'}).join('')+'</div>'}).join('')+'</div></details>';
+  return '<div class="sbw"><div class="sbh">🔊 Звуки: ▶ послушать, ⚽ — играет при голе. Листайте вбок ⟷</div><div class="sbg">'+SB.map(function(r){var on=gs.indexOf(r[0])>=0;return '<span class="sbc"><button class="sbp" data-act="snd" data-k="'+r[0]+'">▶ '+esc(r[1])+'</button><button class="sbt'+(on?' on':'')+'" data-act="gsel" data-k="'+r[0]+'" aria-label="Использовать при голе">⚽</button></span>'}).join('')+'</div></div>';
 }
 function actStats(ss){
   var m={};
@@ -1509,7 +1509,7 @@ function liveHtml(ses){
     if(ses.teams.length>3)['a','b'].forEach(function(x,k){var o=x==='a'?'b':'a';
       h+='<div class="gl">Команда '+(k+1)+'</div><div class="gtb">'+ses.teams.map(function(_,i){return '<button class="gt'+(s[x]===i?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="lvteam" data-s="'+x+'" data-i="'+i+'"'+(s[o]===i?' disabled':'')+'>'+TEAM[i].e+' '+esc(tname(i,ses))+ksm(i,ses)+'</button>'}).join('')+'</div>';
     });
-    h+='<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>';
+    h+='<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>'+boardCard();
     return h;
   }
   var A_=LV.a,B_=LV.b;
@@ -1518,7 +1518,7 @@ function liveHtml(ses){
     '<div class="lvclk" id="lvt">'+lvFmt(lvLeft())+'</div>'+(LV.win?'<div class="lvwin">'+esc(tname(LV[LV.win],ses))+' набрала '+LV['s'+LV.win]+' — матч закончен. Нажмите FINISH.</div>':'')+
     '<div class="acts"><button class="btn" data-act="lvpp"'+(LV.fe?' disabled':'')+'>'+(LV.run?'⏸ Пауза':'▶ Продолжить')+'</button><button class="btn danger" data-act="lvfin">FINISH 🏁</button></div>'+
     (LV.log.length?'<div class="acts"><button class="btn sm" data-act="lvundo">↩︎ Отменить последний гол</button></div>':'')+
-    '<div class="lvsb"><button class="btn sm" data-act="snd" data-k="c01">Удар</button><button class="btn sm" data-act="snd" data-k="c03">Свисток №1</button><button class="btn sm" data-act="snd" data-k="c04">Свисток №2</button></div></div>';
+    '</div>'+boardCard();
   return h;
 }
 /* --- запись счёта --- */
