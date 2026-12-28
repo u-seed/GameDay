@@ -432,7 +432,7 @@ details.how li{margin:5px 0}
 .lvclk{text-align:center;font-size:54px;font-weight:800;letter-spacing:2px;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .lvmin{display:flex;align-items:center;gap:10px;margin:14px 0}.lvmin b{min-width:70px;text-align:center}.lvsb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .gvl{display:flex;flex-wrap:wrap;gap:6px}.gvw{display:inline-flex;gap:3px;align-items:center}
-.sbw{margin:10px 0}.sbh{font-size:11px;color:var(--mut);margin-top:6px}.sbg{display:flex;flex-direction:row;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sbc{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}.sbp{border:0;background:transparent;color:var(--ink);padding:7px 8px 7px 12px;font-weight:600;font-family:inherit;font-size:12px;white-space:nowrap}.sbp:active{background:var(--seg)}.sbt{border:0;border-left:1px solid var(--line);background:transparent;padding:0 10px;opacity:.35;font-size:14px}.sbt.on{opacity:1;background:var(--gold2)}
+.sbw{margin:10px 0}.sbh{font-size:11px;color:var(--mut);margin-top:6px}.sbg{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sbc{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}.sbp{border:0;background:transparent;color:var(--ink);padding:7px 8px 7px 12px;font-weight:600;font-family:inherit;font-size:12px;white-space:nowrap}.sbp:active{background:var(--seg)}.sbt{border:0;border-left:1px solid var(--line);background:transparent;padding:0 10px;opacity:.35;font-size:14px}.sbt.on{opacity:1;background:var(--gold2)}
 .lvq{display:flex;align-items:center;gap:7px;width:100%;margin:5px 0;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:800;font-family:inherit;text-align:left}.lvq.on{border-color:var(--em2);background:var(--goodbg)}.lvq small{margin-left:auto;color:var(--mut);font-weight:600}
 .mvp{margin:14px 0;border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#4a1a0c,#a63a1d 55%,#f0a444)}.mvh{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.5px;color:#ffe08a}.mvh i{margin-left:auto;font-style:normal;font-weight:800;background:#e8562a;border-radius:999px;padding:3px 12px;color:#fff}.mvn{font-size:24px;font-weight:800;margin:8px 0}.mvc{display:flex;gap:8px;flex-wrap:wrap}.mvc span{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 11px;font-weight:700;font-size:13px}
 .gno{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
@@ -1293,7 +1293,7 @@ function vStats(){
 /* --- звук, озвучка и живой матч --- */
 var SND={ctx:null,cfg:null},LV=null,LVT=null,LVS=null;
 function sndCfg(){
-  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,fx:1,mn:6,gl:2,rule:'w'};
+  if(!SND.cfg){var d={all:1,start:1,end:1,m1:1,s10:1,say:1,fin:1,ka:1,mv:1,fx:1,mn:6,gl:2,rule:'w'};
     try{var j=JSON.parse(localStorage.getItem('gd.snd'));if(j)Object.keys(j).forEach(function(k){d[k]=j[k]})}catch(e){}
     SND.cfg=d}
   return SND.cfg;
@@ -1305,18 +1305,21 @@ function actx(){
   if(SND.ctx.state==='suspended'){try{SND.ctx.resume()}catch(e){}}
   return SND.ctx;
 }
+var MALE=/pavel|yuri|yury|dmitri|dmitry|maxim|nikolai|pyotr|male|мужск|-x-(rud|kkd|ruc)\b/i;
+function maleV(v){return MALE.test(v.name)&&!/female|женск/i.test(v.name)}
 function pickVoice(){
   var vs=(window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[],c=sndCfg();
   if(c.vn){var x=vs.filter(function(v){return v.name===c.vn})[0];if(x)return x}
-  var r=vs.filter(function(v){return /^ru/i.test(v.lang)});
-  return r.filter(function(v){return /google|yandex|milena|alena|katya|natural|online/i.test(v.name)})[0]||r[0]||null;
+  var k=vs.filter(function(v){return /^kk/i.test(v.lang)}),r=vs.filter(function(v){return /^ru/i.test(v.lang)}),pool=(c.ka&&k.length)?k:r;
+  if(c.mv){var m=pool.filter(maleV)[0];if(m)return m}
+  return pool.filter(function(v){return /google|yandex|milena|alena|katya|natural|online/i.test(v.name)})[0]||pool[0]||r[0]||null;
 }
 function say(text,cb){
   var done=false,fin=function(){if(done)return;done=true;if(cb)cb()};
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){fin();return}
   try{
     var u=new SpeechSynthesisUtterance(text),v=pickVoice(),c=sndCfg();
-    u.lang=v?v.lang:'ru-RU';if(v)u.voice=v;u.rate=1;u.pitch=1;u.volume=1;u.onend=fin;u.onerror=fin;
+    u.lang=v?v.lang:'ru-RU';if(v)u.voice=v;u.rate=1;u.pitch=(c.mv&&!(v&&maleV(v)))?0.6:1;u.volume=1;u.onend=fin;u.onerror=fin;
     speechSynthesis.speak(u);setTimeout(fin,Math.max(3000,text.length*140));
   }catch(e){fin()}
 }
@@ -1348,7 +1351,7 @@ function sbPre(){[WST,WEN].concat(goalSet()).forEach(function(id){sbLoad(id,func
 function goalSet(){var c=sndCfg();return Array.isArray(c.gs3)?c.gs3.filter(function(id){return SB.some(function(r){return r[0]===id})}):GDEF}
 function goalSnd(name,done){
   var pool=goalSet(),pick=null;
-  if(sndOn('fx')&&pool.length){var q=pool.filter(function(x){return x!==SND.last});if(!q.length)q=pool;pick=q[Math.floor(Math.random()*q.length)];SND.last=pick;sbLoad(pick,function(){})}
+  if(sndOn('fx')&&pool.length){SND.bag=(SND.bag||[]).filter(function(x){return pool.indexOf(x)>=0});if(!SND.bag.length){var q=pool.slice();for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=q[i];q[i]=q[j];q[j]=t}if(q.length>1&&q[q.length-1]===SND.last){q.unshift(q.pop())}SND.bag=q}pick=SND.bag.pop();SND.last=pick;sbLoad(pick,function(){})}
   var after=function(){if(pick)playSnd(pick,done,9000);else if(done)done()};
   if(sndOn('say'))say(goalPhrase(name),after);else after();
 }
@@ -1366,7 +1369,7 @@ function lvTick(){
   var l=lvLeft(),el=$('#lvt');if(el)el.textContent=lvFmt(l);
   if(l<=60000&&!LV.f1){LV.f1=1;if(sndOn('m1'))say('Осталась одна минута')}
   if(l<=10000&&!LV.f10){LV.f10=1;if(sndOn('s10'))say('Играем до аута')}
-  if(l<=0){LV.run=false;LV.left=0;LV.fe=1;clearInterval(LVT);if(sndOn('end'))playSnd(WEN);lvSave();render()}
+  if(l<=0){LV.run=false;LV.left=0;LV.fe=1;clearInterval(LVT);if(sndOn('end'))playSnd(WEN,sndOn('fin')?function(){say('Время вышло. Матч окончен')}:null);else if(sndOn('fin'))say('Время вышло. Матч окончен');lvSave();render()}
 }
 var DRW={};
 function lvNext(ses){
@@ -1411,6 +1414,9 @@ function soundCard(){
     swHtml('end','Конец матча','Свисток, когда время вышло')+
     swHtml('m1','Осталась 1 минута','Голос «Осталась одна минута»')+
     swHtml('s10','Осталось 10 секунд','Голос «Играем до аута»')+
+    swHtml('fin','Матч окончен','Голос «Матч окончен» после финального свистка')+
+    swHtml('ka','Казахский акцент','Казахский голос читает русские имена (если на телефоне есть)')+
+    swHtml('mv','Мужской голос','Выбирает мужской голос, а если его нет — делает голос ниже')+
     swHtml('say','Озвучка гола','Голос называет автора гола: «Гол от Марата»')+
     voiceSel()+
     swHtml('fx','Звук после гола','Один из отмеченных ⚽ звуков в панели «Звуки»')+
@@ -1949,7 +1955,7 @@ var A={
     var gl=sndCfg().gl,win=gl>0&&LV['s'+s]>=gl&&!LV.fe;
     if(win){LV.left=lvLeft();LV.run=false;LV.fe=1;LV.win=s;clearInterval(LVT)}
     closeSheet();lvSave();render();
-    goalSnd(id?nameOf(id,ses):'',win?function(){if(sndOn('end'))playSnd(WEN)}:null);
+    goalSnd(id?nameOf(id,ses):'',win?function(){if(sndOn('end'))playSnd(WEN,sndOn('fin')?function(){say('Матч окончен')}:null);else if(sndOn('fin'))say('Матч окончен')}:null);
   },
   lvundo:function(){
     if(!LV||!LV.log.length)return;var e=LV.log.pop(),k=e.k||'g';
@@ -1960,7 +1966,7 @@ var A={
   },
   lvfin:function(){
     if(!LV)return;if(!confirm('Вы точно хотите завершить этот матч?'))return;
-    var l=LV;if(sndOn('end')&&!l.fe)playSnd(WEN);
+    var l=LV;if(!l.fe){if(sndOn('end'))playSnd(WEN,sndOn('fin')?function(){say('Матч окончен')}:null);else if(sndOn('fin'))say('Матч окончен')}
     var du=Math.max(0,Math.round(l.min*60-lvLeft()/1000));GS={id:null,sid:l.sid,a:l.a,b:l.b,sa:l.sa,sb:l.sb,g:Object.assign({},l.g),x:JSON.parse(JSON.stringify(l.x||{})),du:du};
     LV=null;clearInterval(LVT);lvSave();LVS=null;render();gsOpen();
   },
