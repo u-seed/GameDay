@@ -436,6 +436,7 @@ html[data-heat=soft] .tile,html[data-heat=soft] .team,html[data-heat=soft] .cham
 html[data-heat=bright] .tile,html[data-heat=bright] .team,html[data-heat=bright] .champ,html[data-heat=bright] .aw,html[data-heat=bright] .pd{filter:saturate(1.45)}
 html{zoom:var(--zm)}
 
+.lvheld{background:var(--warnbg);border:1px solid var(--warn);border-radius:14px;padding:10px 12px;margin:10px 0}
 /* шторка и тосты */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -886,6 +887,7 @@ function adminDefaults(){
   }
 }
 function applyPub(pub,lvr,cnt){
+  LVR=pub&&pub.live?pub.live:null;
   var adm=isAdmin(),lvok=!!(lvr&&lvr.ok),lv=lvok?lvr.v:null;
   if(adm&&lvok){SY.lvOk=true;if(lv&&Object.keys(lv).some(function(k){return lv[k]&&(+lv[k].l!==3||+lv[k].a)}))SY.lvNon=true}
   if(adm&&!lvok&&!SY.warnLv){SY.warnLv=true;toast('Уровни не загрузились — пока ничего не меняю. Обновите страницу')}
@@ -1453,6 +1455,7 @@ function vStats(){
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   if(S.cur.sid&&ses.id===S.cur.sid)h+=infoCard(ses)+liveHtml(ses);else if(!S.cur.sid)h+=boardCard();
+  if(pend)return h+menuHtml()+soundCard();
 
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
@@ -1564,6 +1567,20 @@ function lvTick(){
   if(l<=10000&&!LV.f10){LV.f10=1;if(sndOn('s10'))say('Играем до аута')}
   if(l<=0){LV.run=false;LV.left=0;LV.fe=1;clearInterval(LVT);if(sndOn('end'))playSnd(WEN,sndOn('fin')?function(){say('Время вышло. Матч окончен')}:null);else if(sndOn('fin'))say('Время вышло. Матч окончен');lvSave();render()}
 }
+var DEV=(function(){try{var d=localStorage.getItem('gd.dev');if(!d){d=uid();localStorage.setItem('gd.dev',d)}return d}catch(e){return uid()}})(),LVR=null,LVSEEN={t:0,at:0};
+function whoAmI(){return (myId()&&nameOf(myId(),null))||(isOwner()?'владелец':isAdmin()?'админ':'игрок')}
+function liveHeld(){
+  if(!LVR||LVR.d===DEV||!LVR.t)return null;
+  if(LVR.t!==LVSEEN.t){LVSEEN={t:LVR.t,at:Date.now()}}
+  return Date.now()-LVSEEN.at<30000?LVR:null;
+}
+function lvBeat(){
+  if(!LV){return}
+  var ses=SES(LV.sid);
+  fbReq('PUT','pub/live',{d:DEV,n:whoAmI(),sid:LV.sid,t:Date.now(),a:LV.a,b:LV.b,sa:LV.sa,sb:LV.sb,r:LV.run?1:0,fe:LV.fe?1:0},isAdmin()).catch(function(){});
+}
+function lvRelease(){fbReq('GET','pub/live',undefined,false).then(function(x){if(x&&x.d===DEV)return fbReq('DELETE','pub/live',undefined,isAdmin())}).catch(function(){})}
+setInterval(function(){if(LV&&!document.hidden)lvBeat()},8000);
 var DRW={};
 function lvNext(ses){
   var k=ses.teams.length,gs=ses.games,r=sndCfg().rule||'w',i,j;
@@ -1726,7 +1743,9 @@ function liveHtml(ses){
     if(ses.teams.length>3)['a','b'].forEach(function(x,k){var o=x==='a'?'b':'a';
       h+='<div class="gl">Команда '+(k+1)+'</div><div class="gtb">'+ses.teams.map(function(_,i){return '<button class="gt'+(s[x]===i?' on':'')+'" style="--tc:'+tcol(i)+'" data-act="lvteam" data-s="'+x+'" data-i="'+i+'"'+(s[o]===i?' disabled':'')+'>'+TEAM[i].e+' '+esc(tname(i,ses))+ksm(i,ses)+'</button>'}).join('')+'</div>';
     });
-    h+='<button class="btn primary big" data-act="lvgo">GO ⚽</button></div>'+boardCard();
+    var hd=liveHeld();
+    if(hd)h+='<div class="lvheld"><span class="chip live">● идёт матч</span> <b>'+esc(tname(hd.a,ses))+' '+hd.sa+' : '+hd.sb+' '+esc(tname(hd.b,ses))+'</b><div class="sub" style="margin:4px 0 0">Ведёт: '+esc(hd.n)+'. Пока он не завершит матч, запускать второй не нужно.</div></div>';
+    h+='<button class="btn primary big'+(hd?' lockd':'')+'" data-act="lvgo">'+(hd?'Матч уже идёт':'GO ⚽')+'</button></div>'+boardCard();
     return h;
   }
   var A_=LV.a,B_=LV.b;
@@ -2138,9 +2157,15 @@ var A={
   lvteam:function(el){var s=lvSel(),x=el.dataset.s,i=+el.dataset.i,o=x==='a'?'b':'a';if(s[o]===i)return;s[x]=i;render()},
   lvgo:function(){
     var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
+    var hd=liveHeld();if(hd){toast('Матч уже идёт — его ведёт '+hd.n);render();return}
     var s=lvSel(),m=sndCfg().mn;actx();say('');
     LV={sid:ses.id,a:s.a,b:s.b,sa:0,sb:0,g:{},x:{},win:null,log:[],min:m,left:m*60000,run:true,end:Date.now()+m*60000,f1:m<=1?1:0,f10:0,fe:0};
     if(sndOn('start')){playSnd(WST)}sbPre();lvSave();lvStart();render();
+    lvBeat();
+    setTimeout(function(){fbReq('GET','pub/live',undefined,false).then(function(x){
+      if(LV&&x&&x.d&&x.d!==DEV&&Date.now()-x.t<12000&&x.sid===LV.sid){
+        LV=null;clearInterval(LVT);lvSave();render();toast('Матч одновременно запустил '+x.n+' — у него управление. Следите за счётом здесь');
+      }}).catch(function(){})},1200);
   },
   lvpp:function(){
     if(!LV||LV.fe)return;
@@ -2180,7 +2205,7 @@ var A={
     if(!LV)return;if(!confirm('Вы точно хотите завершить этот матч?'))return;
     var l=LV;if(!l.fe){if(sndOn('end'))playSnd(WEN,sndOn('fin')?function(){say('Матч окончен')}:null);else if(sndOn('fin'))say('Матч окончен')}
     var du=Math.max(0,Math.round(l.min*60-lvLeft()/1000));GS={id:null,sid:l.sid,a:l.a,b:l.b,sa:l.sa,sb:l.sb,g:Object.assign({},l.g),x:JSON.parse(JSON.stringify(l.x||{})),du:du};
-    LV=null;clearInterval(LVT);lvSave();LVS=null;render();gsOpen();
+    LV=null;clearInterval(LVT);lvSave();LVS=null;lvRelease();render();gsOpen();
   },
   gnew:function(){
     var ses=SES(S.cur.sid);if(!ses){toast('Состав ещё не зафиксирован');return}
@@ -2210,6 +2235,8 @@ var A={
     if(GS.a===GS.b){toast('Выберите две разные команды');return}
     var g={id:GS.id||uid(),a:GS.a,b:GS.b,sa:GS.sa,sb:GS.sb,g:Object.assign({},GS.g),x:JSON.parse(JSON.stringify(GS.x||{})),du:GS.du||0,t:GS.t||Date.now()};
     var i=ses.games.findIndex(function(x){return x.id===g.id});
+    if(i<0){var dup=ses.games.filter(function(x){return ((x.a===g.a&&x.b===g.b)||(x.a===g.b&&x.b===g.a))&&Math.abs((x.t||0)-g.t)<15*60000})[0];
+      if(dup&&!confirm('Матч '+tname(dup.a,ses)+' — '+tname(dup.b,ses)+' ('+dup.sa+':'+dup.sb+') уже записан несколько минут назад (возможно, другим человеком). Записать ещё один?'))return}
     if(i>=0){if(ses.games[i].d&&isOwner())revertGame(ses.games[i],ses);ses.games[i]=g}else ses.games.push(g);
     ses.games.sort(function(u,v){return (u.t||0)-(v.t||0)});
     var sid=ses.id;GS=null;LVS=null;closeSheet();
@@ -2230,7 +2257,7 @@ var A={
     if(!confirm('Отменить фиксацию? Составы и записанные матчи этой игры будут удалены, и можно делить заново.'))return;
     ses.games.forEach(function(g){if(g.d)revertGame(g,ses)});
     fbReq('DELETE','pub/games/'+ses.id,undefined,true).catch(function(){});
-    S.sessions=S.sessions.filter(function(x){return x!==ses});S.cur.sid=null;S.cur.variants=null;S.cur.draft=null;S.cur.sel=null;
+    S.sessions=S.sessions.filter(function(x){return x!==ses});S.cur.sid=null;S.cur.variants=null;S.cur.draft=null;S.cur.sel=null;stSid='';if(S.cfg.k<3)S.cfg.k=3;LV=null;lvSave();lvRelease();
     if(isOwner()&&learn())SY.dirtyP=true;
     commit();window.scrollTo(0,0);toast('Фиксация отменена — делите заново');
   },
