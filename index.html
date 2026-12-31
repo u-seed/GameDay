@@ -856,6 +856,7 @@ function schedulePush(){
 }
 function pushNow(){
   if(!isAdmin()||!SY.ready)return;
+  if(SY.stale){clearTimeout(SY.t);SY.t=setTimeout(pushNow,1200);return}
   var body=toPub(),dp=SY.dirtyP,lv={},ro={};
   if(dp){var pr={};S.cur.present.forEach(function(id){pr[id]=true});body.present=Object.keys(pr).length?pr:null}
   S.players.forEach(function(p){lv[p.id]={l:Math.round((+p.lvl||3)*10)/10,a:Math.round((+p.adj||0)*100)/100};if(p.own!=null)lv[p.id].o=Math.round(+p.own*10)/10;ro[p.id]=p.name});
@@ -967,13 +968,17 @@ function rollover(){
   S.cur.date=d;S.cur.present=[];S.cur.sid=null;S.cur.draft=null;S.cur.variants=null;SY.sig='';
   fbReq('DELETE','pub/present',undefined,au).then(function(){return fbReq('DELETE','pub/sid',undefined,au)}).then(function(){return fbReq('DELETE','pub/draft',undefined,au)}).then(function(){return fbReq('PUT','pub/date',d,au)}).catch(function(){});
 }
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){SY.hiddenAt=Date.now();return}
+  if(SY.hiddenAt&&Date.now()-SY.hiddenAt>20000&&isAdmin()){SY.stale=true;SY.sig='';setTimeout(function(){SY.stale=false},8000);pull()}
+});
 function pull(){
   if(RATE||SY.pulling)return;
   SY.pulling=true;
   var p1=fetch(FB.db+'/pub.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
   var p2=isAdmin()?fbReq('GET','priv/levels',undefined,true).then(function(x){return{ok:1,v:x}}).catch(function(){return{ok:0}}):Promise.resolve({ok:1,v:null});
   var p3=isOwner()?fbReq('GET','priv/cnt',undefined,true).then(function(x){return x||{}}).catch(function(){return undefined}):Promise.resolve(undefined);
-  Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;applyPub(a[0],a[1],a[2]);ownerWeekly();if(isOwner()&&SY.lvOk&&!SY.crowdAuto){SY.crowdAuto=1;A.fbpull(true)}}).catch(function(){SY.pulling=false});
+  Promise.all([p1,p2,p3]).then(function(a){SY.pulling=false;SY.stale=false;applyPub(a[0],a[1],a[2]);ownerWeekly();if(isOwner()&&SY.lvOk&&!SY.crowdAuto){SY.crowdAuto=1;A.fbpull(true)}}).catch(function(){SY.pulling=false});
 }
 
 
