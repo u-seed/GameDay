@@ -381,6 +381,38 @@ html[data-ds=n] .sbp,html[data-ds=n] .sbc{background:#16211c}
 .dsp .zs button{padding:10px 4px}
 #dsbtn{font-size:17px;line-height:1;padding:7px 11px}
 
+
+/* поле, форма, профиль (новый дизайн) */
+.pitchc .pitch{position:relative;aspect-ratio:5/4;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.55);
+  background:
+   radial-gradient(circle at 50% 0,transparent 0 17%,rgba(255,255,255,.5) 17% 17.8%,transparent 18%) 0 0/100% 100% no-repeat,
+   linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 50% 50%/100% 2px no-repeat,
+   repeating-linear-gradient(180deg,#2f7a3a 0 12.5%,#2a6e34 12.5% 25%)}
+.pitchc .pitch::before{content:"";position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.45);border-radius:50%}
+.pitchc .pitch::after{content:"";position:absolute;left:25%;right:25%;bottom:0;height:20%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
+.pt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:2px;color:#fff;z-index:2;max-width:25%}
+.pt .jr{width:34px;height:34px;color:var(--tc);filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.pt b{font-size:11.5px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pt .gkb{position:absolute;top:-2px;right:-6px;font-style:normal;font-size:8px;font-weight:800;background:var(--gold);color:#222;border-radius:5px;padding:1px 3px}
+.pt.sel .jr{filter:drop-shadow(0 0 8px var(--gold2)) drop-shadow(0 0 3px var(--gold2))}.pt.sel b{color:var(--gold2)}
+.pt .lvt{font-size:9px;padding:0 4px;margin:0}
+.bench{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.bench small{color:var(--mut);font-weight:800}
+.fm{display:inline-flex;gap:3px}.fm i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;color:#06150f}
+.fm i.w{background:#8fdc4f}.fm i.d{background:#9aa3b2}.fm i.l{background:#ff7a69}
+.ndt td.rk b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#18241f;font-size:12px}
+.ndt tr.lead td.rk b{background:var(--gold);color:#222}
+.ndt tr.lead td{background:rgba(232,185,74,.07)}
+.ndt td.up{color:var(--good)}.ndt td.dn{color:var(--bad)}
+.ndt td{text-align:center}.ndt th{text-align:center}.ndt td.nm,.ndt th:nth-child(2){text-align:left}
+.prof .pfh{display:flex;align-items:center;gap:12px}.prof .pfh .jr{width:54px;height:54px;color:var(--em)}
+.prof .tiles{margin:12px 0}
+.wdl{display:flex;gap:3px;height:34px;border-radius:10px;overflow:hidden;margin-top:4px}
+.wdl>div{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800;color:#06150f;min-width:62px}
+.wdl .bw{background:#8fdc4f}.wdl .bd{background:#9aa3b2}.wdl .bl{background:#ff7a69}
+.awd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.awd span{background:var(--warnbg);color:var(--gold2);border:1px solid rgba(232,185,74,.35);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
+html[data-ds=n] .hk{font-size:0}html[data-ds=n] .hk::before{content:"SATURDAY MATCHDAY";font-size:12px}
+@media (min-width:1000px){html[data-ds=n] #view{display:block}html[data-ds=n] .pitchc{display:inline-block;width:calc(33.3% - 10px);vertical-align:top;margin:6px 4px}}
+
 /* шторка и тосты */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -1141,7 +1173,33 @@ function leadOf(teams,v,ses){
   return isAdmin()?{ids:topLeads(teams),t:'команда'}:null;
 }
 var revealNow=false;
+function isND(){return document.documentElement.getAttribute('data-ds')==='n'}
+var JER='<svg class="jr" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="rgba(0,0,0,.35)" stroke-width=".7" d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.6-2 2.5-4 2.5S8.5 4.600 8 3z"/></svg>';
+function pitchHtml(teams,edit,ses,lead){
+  var per=S.cfg.per,rs3=teams.length===3,plan=fillPlan(teams);
+  return teams.map(function(t,i){
+    var main=rs3?t.slice(0,per):t.slice(),bench=rs3?t.slice(per):[];
+    var gi=-1;main.forEach(function(id,j){var p=P(id);if(gi<0&&p&&p.gk)gi=j});if(gi<0)gi=main.length-1;
+    var gk=main.splice(gi,1)[0],m=main.length,a=Math.ceil(m/2),rows=[main.slice(0,m-a),main.slice(m-a)].filter(function(r){return r.length});
+    function tok(id,x,y){
+      var gkf=id===gk;
+      var inner=JER+'<b>'+esc(nameOf(id,ses))+'</b>'+(gkf?'<i class="gkb">GK</i>':'');
+      var st=' style="left:'+x+'%;top:'+y+'%"';
+      if(edit)return '<button class="pt'+(S.cur.sel===id?' sel':'')+'"'+st+' data-act="pick" data-id="'+id+'">'+inner+lvTag(id)+'</button>';
+      return '<button class="pt"'+st+' data-act="prof" data-id="'+id+'">'+inner+'</button>';
+    }
+    var ys=rows.length===2?[24,56]:[40],h='';
+    rows.forEach(function(r,ri){r.forEach(function(id,k){h+=tok(id,(k+1)*100/(r.length+1),ys[ri])})});
+    h+=tok(gk,50,88);
+    var avg=t.length?(t.reduce(function(a,id){var q=P(id);return a+(q?B.eff(q):0)},0)/t.length):0;
+    return '<div class="team pitchc" style="--tc:'+tcol(i)+'"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+t.length+' игр.'+(unlocked?' · ср. '+avg.toFixed(2):'')+'</span></div>'+
+      '<div class="pitch">'+h+'</div>'+
+      (bench.length?'<div class="bench"><small>Резерв</small>'+bench.map(function(id){return edit?'<button class="pl'+(S.cur.sel===id?' sel':'')+'" data-act="pick" data-id="'+id+'">'+esc(nameOf(id,ses))+lvTag(id)+'</button>':'<button class="pl" data-act="prof" data-id="'+id+'">'+esc(nameOf(id,ses))+'</button>'}).join('')+'</div>':'')+
+      fillHtml(plan,i,ses)+'</div>';
+  }).join('');
+}
 function teamsHtml(teams,edit,ses,lead){
+  if(isND())return pitchHtml(teams,edit,ses,lead);
   var rv=!ses&&revealNow;revealNow=false;var q=0,plan=fillPlan(teams),per=S.cfg.per,rs3=teams.length===3;
   return teams.map(function(t,i){
     return '<div class="team'+(rv?' rv':'')+'" style="--tc:'+tcol(i)+';animation-delay:'+(i*.35)+'s"><div class="th">'+BIB+'<b>'+esc(tname(i,ses))+'</b>'+(lead&&lead.ids[i]?'<em class="kh">— '+lead.t+' '+esc(nameOf(lead.ids[i],ses))+'</em>':'')+'<span>'+(unlocked?tStat(t)+' · ':'')+(rs3&&t.length>per?per+' + '+(t.length-per)+' резерв':plural(t.length,'игрок','игрока','игроков'))+'</span></div><div class="tp">'+
@@ -1183,8 +1241,11 @@ function gameRow(g,ses,edit){
   return '<div class="gmc"><div class="gno">Игра #'+(ses.games.indexOf(g)+1)+(g.du?' · ⏱ '+lvFmt(g.du*1000):'')+'</div><div class="gmt"><span class="tn"><i class="dot" style="--tc:'+tcol(g.a)+'"></i>'+esc(tname(g.a,ses))+ksm(g.a,ses)+'</span><span class="gsc"><b class="'+(wa?'w':'')+'">'+g.sa+'</b><i>:</i><b class="'+(wb?'w':'')+'">'+g.sb+'</b></span><span class="tn r">'+esc(tname(g.b,ses))+ksm(g.b,ses)+'<i class="dot" style="--tc:'+tcol(g.b)+'"></i></span></div>'+
     scorerLine(g,ses)+(edit?'<div class="gact"><button class="btn sm" data-act="gedit" data-sid="'+ses.id+'" data-id="'+g.id+'">✏️ Изменить</button><button class="btn sm danger" data-act="gdel" data-sid="'+ses.id+'" data-id="'+g.id+'">Удалить</button></div>':'')+'</div>';
 }
+function formDots(f){return '<span class="fm">'+f.slice(-5).map(function(x){return '<i class="'+x+'">'+({w:'В',d:'Н',l:'П'})[x]+'</i>'}).join('')+'</span>'}
 function tableHtml(ses){
   var rows=teamTable(ses);if(!ses.games.length)return '';
+  if(isND())return '<div class="tw ndt"><table><thead><tr><th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>РМ</th><th>Форма</th><th>О</th></tr></thead><tbody>'+
+    rows.map(function(r,k){var d=r.gf-r.ga;return '<tr class="'+(k===0?'lead':'')+'"><td class="rk"><b>'+(k+1)+'</b></td><td class="nm"><i class="dot" style="--tc:'+tcol(r.i)+';display:inline-block;margin-right:6px"></i>'+esc(tname(r.i,ses))+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+d+'</td><td>'+formDots(r.f)+'</td><td class="pt">'+r.pts+'</td></tr>'}).join('')+'</tbody></table></div>';
   return '<div class="tw"><table><thead><tr><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr></thead><tbody>'+
     rows.map(function(r){return '<tr><td class="nm"><i class="dot" style="--tc:'+tcol(r.i)+';display:inline-block;margin-right:6px"></i>'+esc(tname(r.i,ses))+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td class="pt">'+r.pts+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
@@ -1532,6 +1593,20 @@ function rulesHtml(){
 }
 function menuHtml(){
   return '<div class="mnu">'+[['mbest','👍','Лучшие игроки'],['mchamp','🏆','Чемпионы'],['mhist','🕘','История игр'],['minfo','ℹ️','Инфо'],['mall','📅','Результаты всех игр']].map(function(m){return '<button class="mi" data-act="'+m[0]+'"><span>'+m[1]+'</span>'+m[2]+'<i>›</i></button>'}).join('')+'</div>';
+}
+function profSheet(id){
+  var pt=playerTable(S.sessions).filter(function(r){return r.id===id})[0]||{sat:0,g:0,w:0,d:0,l:0,pts:0},sc=scorers(S.sessions),me=sc.filter(function(r){return r.id===id})[0],goals=me?me.n:0,top=sc[0],bp=playerTable(S.sessions)[0];
+  var name=nameOf(id,null),pr=pt.g?Math.round(pt.w/pt.g*100):0,aw=[];
+  if(top&&top.id===id&&goals>0)aw.push('👑 Король голов');
+  if(bp&&bp.id===id&&pt.g>0)aw.push('🏆 Лидер по очкам');
+  if(pt.sat>=5)aw.push('🔥 Постоянный игрок');
+  if(pt.w>=3&&pt.w>pt.l)aw.push('📈 В форме');
+  return '<div class="prof"><div class="pfh">'+JER+'<div><h3>'+esc(name)+'</h3><div class="sub">Статистика за все субботы</div></div></div>'+
+    '<div class="tiles"><div class="tile"><b>'+pt.sat+'</b><span>Суббот</span></div><div class="tile"><b>'+pt.g+'</b><span>Матчей</span></div><div class="tile"><b>'+goals+'</b><span>Голов</span></div><div class="tile"><b>'+pt.pts+'</b><span>Очков</span></div></div>'+
+    '<div class="wdl"><div class="bw" style="flex:'+(pt.w||0.001)+'"><b>'+pt.w+'</b> В</div><div class="bd" style="flex:'+(pt.d||0.001)+'"><b>'+pt.d+'</b> Н</div><div class="bl" style="flex:'+(pt.l||0.001)+'"><b>'+pt.l+'</b> П</div></div>'+
+    '<div class="sub" style="margin-top:6px">Побед: '+pr+'%</div>'+
+    '<div class="gl">Достижения</div>'+(aw.length?'<div class="awd">'+aw.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>':'<div class="note">Пока нет — они появятся по мере игр.</div>')+
+    '<div class="acts"><button class="btn" data-act="closesheet">Закрыть</button></div></div>';
 }
 function bestSheet(ses){
   var sc=scorers([ses]),b=sc[0];
@@ -2095,11 +2170,12 @@ var A={
     commit();
   },
   range:function(el){statRange=el.dataset.r;render()},
+  prof:function(el){sheet(profSheet(el.dataset.id))},
   dsp:function(){
     var d=document.documentElement.getAttribute('data-ds')==='n'?'n':'o',z=getComputedStyle(document.documentElement).getPropertyValue('--zm').trim()||'1';
     sheet('<div class="dsp"><h3>Оформление</h3><div class="sub">Прежний вариант сохранён — можно переключаться в любой момент.</div><div class="opt"><button data-act="dsset" data-v="o" class="'+(d==='o'?'on':'')+'">Прежний<small>как было</small></button><button data-act="dsset" data-v="n" class="'+(d==='n'?'on':'')+'">Новый<small>Premium Club · тёмный</small></button></div><div class="sub" style="margin-top:12px">Размер текста</div><div class="opt zs">'+['0.86','0.93','1','1.08'].map(function(v,i){return '<button data-act="zmset" data-v="'+v+'" class="'+(parseFloat(z)===parseFloat(v)?'on':'')+'" style="font-size:'+(12+i*2)+'px">A</button>'}).join('')+'</div></div>');
   },
-  dsset:function(el){var v=el.dataset.v;try{localStorage.setItem('gd.ds',v)}catch(e){}if(v==='n')document.documentElement.setAttribute('data-ds','n');else document.documentElement.removeAttribute('data-ds');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='n'?'#060b09':'#0b3d2e';A.dsp()},
+  dsset:function(el){var v=el.dataset.v;try{localStorage.setItem('gd.ds',v)}catch(e){}if(v==='n')document.documentElement.setAttribute('data-ds','n');else document.documentElement.removeAttribute('data-ds');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='n'?'#060b09':'#0b3d2e';render();A.dsp()},
   zmset:function(el){var v=el.dataset.v;try{localStorage.setItem('gd.zm',v)}catch(e){}document.documentElement.style.setProperty('--zm',v);A.dsp()},
   refresh:function(){posSave();location.reload()},
   lockbtn:function(){if(isAdmin())adminSheet();else askCode()},
