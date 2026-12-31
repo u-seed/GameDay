@@ -1455,7 +1455,6 @@ function vStats(){
   h+='<button class="btn big goal'+(S.cur.sid?'':' lockd')+'" style="width:100%" data-act="gnew">➕ Записать счёт матча</button>';
   if(!S.cur.sid)h+='<div class="note">Состав ещё не зафиксирован — счёт можно будет записывать после фиксации составов</div>';
   if(S.cur.sid&&ses.id===S.cur.sid)h+=infoCard(ses)+liveHtml(ses);else if(!S.cur.sid)h+=boardCard();
-  if(pend)return h+menuHtml()+soundCard();
 
   var tr=teamTable(ses),lead=gs.length?tr[0]:null;
   if(lead)h+='<div class="champ" style="--tc:'+tcol(lead.i)+'"><span class="cup">🏆</span><div><small>'+(live?'Лидирует':'Победитель дня')+'</small><b>'+esc(tname(lead.i,ses))+'</b>'+ksm(lead.i,ses)+'</div><div class="cp">'+lead.pts+'<small>очк.</small></div></div>';
