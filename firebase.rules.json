@@ -18,9 +18,6 @@
         ".write": true,
         ".validate": "newData.isString() && newData.val().length === 10"
       },
-      "sid": {
-        ".write": true
-      },
       "present": {
         ".write": true,
         "$id": {
